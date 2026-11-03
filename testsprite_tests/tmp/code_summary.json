@@ -1,0 +1,40 @@
+{
+  "tech_stack": [
+    "Dart",
+    "Flutter",
+    "Supabase",
+    "Android",
+    "iOS",
+    "Web"
+  ],
+  "features": [
+    {
+      "name": "User Authentication (Login)",
+      "description": "Authenticates users via email and custom passwords stored in the Supabase public.users table, establishing session metadata.",
+      "files": [
+        "lib/main.dart"
+      ]
+    },
+    {
+      "name": "Wali Santri Dashboard",
+      "description": "Allows parents to view student profiles, tahfidz learning logs, pocket money balances, submit permission requests, view health logs, and check the calendar.",
+      "files": [
+        "lib/wali_dashboard.dart"
+      ]
+    },
+    {
+      "name": "Admin & Wali Kelas Dashboard",
+      "description": "Provides classes administration, student records management, transaction entries validation, permission verification (approve/reject with reasoning), and healthcare logs recording.",
+      "files": [
+        "lib/admin_dashboard.dart"
+      ]
+    },
+    {
+      "name": "Classroom Management (Assign Santri)",
+      "description": "Enables administrators to create classes, assign class advisers (wali kelas), and register students into specific classes.",
+      "files": [
+        "lib/admin_kelas_page.dart"
+      ]
+    }
+  ]
+}

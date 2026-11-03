@@ -1,0 +1,17 @@
+{
+  "status": "init",
+  "type": "frontend",
+  "scope": "codebase",
+  "localEndpoint": "http://localhost:5173/?enable-semantics=true",
+  "executionArgs": {
+    "projectName": "myapp",
+    "projectPath": "c:\\Users\\Asus\\myapp",
+    "testIds": [],
+    "additionalInstruction": "CRITICAL FLUTTER WEB INTERACTION RULE:\n1. Every URL navigation in the test scripts MUST start with exactly 'http://localhost:5173/?enable-semantics=true' (e.g., 'http://localhost:5173/?enable-semantics=true#/login' or 'http://localhost:5173/?enable-semantics=true'). NEVER append any local workspace folder path (like 'c:\\Users\\Asus\\myapp') to the host or url path.\n2. Flutter Web only renders standard HTML input fields dynamically. Specifically, it mounts a single transparent '<input class=\"flt-text-editing\">' element when a field is focused. Only the currently focused input field exists in the DOM. Non-focused fields and buttons (like 'Masuk') do not exist as HTML elements in the DOM.\n3. Therefore, to input text or submit, the test scripts MUST interact using keyboard actions:\n   - To fill email: Click the body to focus the page (or click at coords X=500, Y=584), then press the Tab key to focus the first input field, then type the email into the transparent input.\n   - To fill password: Press the Tab key to shift focus to the password field, wait 500ms for the DOM input to mount, then type the password into the transparent input.\n   - To submit: Press Tab to shift focus to the next elements (like 'Lupa Password' then the 'Masuk' button), or press Enter, or press Tab until the 'Masuk' button is focused and press Enter.\n   - Alternatively, use page.keyboard.press('Tab') and page.keyboard.type(...) to input credentials sequentially.\n4. The login credentials to use are:\n   - For parent/wali: email 'wali@santriq.com', password '123456'\n   - For admin/wali kelas: email 'walikelas@santriq.com', password '123456'\n   - For super admin/admin: email 'admin@santriq.com', password '123456'\n5. Please regenerate all the test cases (TC001 to TC021) using the above rules and execute them against the running port 5173.",
+    "envs": {
+      "API_KEY": "sk-user-0O0t5I6tmJnvO9Dm8bEk63V7FBygUuucE0JAhPMWjM_wJcoDWL69RezAm0bR5KojMJww5KWE8oejCsdnC-c9_hsNYi_ko0hMJ2H5FFo3VsXO1ADwhkAnhZDqWzircI7j0Es"
+    }
+  },
+  "serverPort": 26260,
+  "proxy": "http://a7a1a414-2e2e-40c0-8548-b52de6be4911:1Tz9wtnuZI1IhzgFSBhzTHMxE4Dm0GC3@tun.testsprite.com:8080"
+}

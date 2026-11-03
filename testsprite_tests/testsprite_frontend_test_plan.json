@@ -1,0 +1,791 @@
+[
+  {
+    "id": "TC001",
+    "title": "Sign in and reach the correct dashboard",
+    "description": "This verifies that a user can log in with valid credentials and land on the dashboard for their assigned role.",
+    "category": "User Authentication (Login)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the appropriate role-based dashboard is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Approve a permission request and see the updated status",
+    "description": "This verifies that an administrator or class guardian can review a submitted permission request and approve it from the dashboard.",
+    "category": "Admin & Wali Kelas Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the permissions section"
+      },
+      {
+        "type": "action",
+        "description": "Open a submitted permission request"
+      },
+      {
+        "type": "action",
+        "description": "Approve the permission request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the permission status is updated"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Submit a new permission request as a parent",
+    "description": "This verifies that a parent can create and submit a new permission request from the wali santri dashboard.",
+    "category": "Wali Santri Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the permissions section"
+      },
+      {
+        "type": "action",
+        "description": "Start a new permission request"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the required permission details"
+      },
+      {
+        "type": "action",
+        "description": "Submit the permission request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new permission request is listed in the permissions section"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Reject a permission request with a reason and see the updated status",
+    "description": "This verifies that an administrator or class guardian can reject a submitted permission request with a reason and see the result reflected in the dashboard.",
+    "category": "Admin & Wali Kelas Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the permissions section"
+      },
+      {
+        "type": "action",
+        "description": "Open a submitted permission request"
+      },
+      {
+        "type": "action",
+        "description": "Reject the permission request"
+      },
+      {
+        "type": "action",
+        "description": "Fill in a rejection reason"
+      },
+      {
+        "type": "action",
+        "description": "Submit the rejection"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the permission status is updated"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Open the student overview on the parent dashboard",
+    "description": "This verifies that a parent can view the student profile and learning activity from the wali santri dashboard.",
+    "category": "Wali Santri Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the student profile section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the student profile and learning logs are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "Add a health note for a student",
+    "description": "This verifies that an administrator or class guardian can create a new health note and see it added to the health log.",
+    "category": "Admin & Wali Kelas Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the health section"
+      },
+      {
+        "type": "action",
+        "description": "Start a new health note"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the required health note details"
+      },
+      {
+        "type": "action",
+        "description": "Save the health note"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new health log entry is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Review wallet information and money records as a parent",
+    "description": "This verifies that a parent can open the wallet area and view the balance together with transaction records.",
+    "category": "Wali Santri Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the wallet section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the wallet balance and money records are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC008",
+    "title": "View the assigned class student list",
+    "description": "This verifies that an administrator or class guardian can open the student management section and see the students in their assigned class scope.",
+    "category": "Admin & Wali Kelas Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the student management section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the assigned class student list is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC009",
+    "title": "Review health logs, announcements, and calendar as a parent",
+    "description": "This verifies that a parent can access the health, announcements, and calendar sections and see their content on the wali santri dashboard.",
+    "category": "Wali Santri Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the health section"
+      },
+      {
+        "type": "action",
+        "description": "Open the announcements section"
+      },
+      {
+        "type": "action",
+        "description": "Open the calendar view"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify health logs, announcements, and scheduled dates are displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC010",
+    "title": "Create a class and assign a wali kelas",
+    "description": "This verifies that an administrator can create a new class and assign a class guardian from the classroom management area.",
+    "category": "Admin & Wali Kelas Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the classroom management section"
+      },
+      {
+        "type": "action",
+        "description": "Create a new class"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the required class details"
+      },
+      {
+        "type": "action",
+        "description": "Select a wali kelas"
+      },
+      {
+        "type": "action",
+        "description": "Save the class"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new class is displayed with an assigned wali kelas"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC011",
+    "title": "Assign a santri to a class",
+    "description": "This verifies that an administrator can assign a student to an existing class from classroom management.",
+    "category": "Admin & Wali Kelas Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the classroom management section"
+      },
+      {
+        "type": "action",
+        "description": "Open an existing class"
+      },
+      {
+        "type": "action",
+        "description": "Assign a santri to the class"
+      },
+      {
+        "type": "action",
+        "description": "Save the assignment"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the santri appears in the class assignment list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC012",
+    "title": "Create a class with a guardian assigned",
+    "description": "An administrator can create a new class, choose an available class guardian, save it, and see the class appear in the list.",
+    "category": "Classroom Management (Assign Santri)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the classroom management page"
+      },
+      {
+        "type": "action",
+        "description": "Create a new class"
+      },
+      {
+        "type": "action",
+        "description": "Select a class guardian from the available list"
+      },
+      {
+        "type": "action",
+        "description": "Save the class"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new class is displayed in the class list"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected guardian is associated with the class"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC013",
+    "title": "Review money transaction validation entries",
+    "description": "This verifies that an administrator or class guardian can open the transaction section and inspect validation status entries.",
+    "category": "Admin & Wali Kelas Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the money transaction section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify transaction entries and validation status are displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC014",
+    "title": "Assign a student to a class",
+    "description": "An administrator can open class assignment, select a student, assign them to a class, and see the student registered in that class.",
+    "category": "Classroom Management (Assign Santri)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the classroom management page"
+      },
+      {
+        "type": "action",
+        "description": "Open the class assignment dialog"
+      },
+      {
+        "type": "action",
+        "description": "Select a student from the available list"
+      },
+      {
+        "type": "action",
+        "description": "Assign the student to a class"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the student is displayed as registered in the selected class"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the class roster reflects the new student assignment"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC015",
+    "title": "View a rejected permission and its reason as a parent",
+    "description": "This verifies that a parent can open a rejected permission request and see the rejection reason on the wali santri dashboard.",
+    "category": "Wali Santri Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the permissions section"
+      },
+      {
+        "type": "action",
+        "description": "Open a rejected permission request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the rejection reason is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC016",
+    "title": "Browse announcements from the dashboard",
+    "description": "This verifies that a user in the supported dashboard can open announcements and view the available posts.",
+    "category": "Wali Santri Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the announcements section"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify announcements are displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC017",
+    "title": "Keep the class list updated after creating multiple classes",
+    "description": "An administrator can create more than one class in sequence and see each newly created class reflected in the list.",
+    "category": "Classroom Management (Assign Santri)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the classroom management page"
+      },
+      {
+        "type": "action",
+        "description": "Create a new class"
+      },
+      {
+        "type": "action",
+        "description": "Select a class guardian from the available list"
+      },
+      {
+        "type": "action",
+        "description": "Save the class"
+      },
+      {
+        "type": "action",
+        "description": "Create another new class"
+      },
+      {
+        "type": "action",
+        "description": "Select a class guardian from the available list"
+      },
+      {
+        "type": "action",
+        "description": "Save the class"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify both newly created classes are displayed in the class list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC018",
+    "title": "See validation feedback when required permission details are missing",
+    "description": "This verifies that a parent is shown validation feedback when attempting to submit a permission request without completing the required fields.",
+    "category": "Wali Santri Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open the permissions section"
+      },
+      {
+        "type": "action",
+        "description": "Start a new permission request"
+      },
+      {
+        "type": "action",
+        "description": "Submit the permission request without completing required details"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a permission validation error is displayed"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC019",
+    "title": "Reject an assignment when no student is selected",
+    "description": "An administrator sees validation feedback and no class assignment is created when the student selection is left empty.",
+    "category": "Classroom Management (Assign Santri)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the classroom management page"
+      },
+      {
+        "type": "action",
+        "description": "Open the class assignment dialog"
+      },
+      {
+        "type": "action",
+        "description": "Leave the student selection empty"
+      },
+      {
+        "type": "action",
+        "description": "Assign the student to a class"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a validation error is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify no new student appears in the class roster"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC020",
+    "title": "Prevent saving a class without required details",
+    "description": "An administrator sees validation feedback and the class is not created when required class information is missing.",
+    "category": "Classroom Management (Assign Santri)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the classroom management page"
+      },
+      {
+        "type": "action",
+        "description": "Create a new class"
+      },
+      {
+        "type": "action",
+        "description": "Leave the required class details empty"
+      },
+      {
+        "type": "action",
+        "description": "Save the class"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a validation error is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the class is not added to the class list"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC021",
+    "title": "Handle missing guardian options when creating a class",
+    "description": "An administrator sees an empty-state style warning and cannot complete class creation when no guardian is available to assign.",
+    "category": "Classroom Management (Assign Santri)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the classroom management page"
+      },
+      {
+        "type": "action",
+        "description": "Create a new class"
+      },
+      {
+        "type": "action",
+        "description": "Open the guardian selection list"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an empty state message is visible for available guardians"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the class cannot be saved without a guardian"
+      }
+    ],
+    "priority": "Low"
+  }
+]
