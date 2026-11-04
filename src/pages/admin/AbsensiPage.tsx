@@ -80,10 +80,20 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
     if (!selectedKelasId || !tanggal) return;
     setIsLoading(true);
     try {
-      const [santri, absensiList] = await Promise.all([
-        santriService.getAllSantri(undefined, undefined),
-        absensiService.getAbsensiByTanggal(tanggal),
-      ]);
+      let santri: Santri[] = [];
+      try {
+        santri = await santriService.getAllSantri(undefined, undefined);
+      } catch (e) {
+        console.error('Gagal memuat daftar santri:', e);
+      }
+
+      let absensiList: Absensi[] = [];
+      try {
+        absensiList = await absensiService.getAbsensiByTanggal(tanggal);
+      } catch (e) {
+        console.warn('Gagal memuat catatan absensi:', e);
+      }
+
       const filtered = santri.filter((s) => s.kelas_id === selectedKelasId && s.is_active);
       setSantriList(filtered);
 
@@ -138,8 +148,13 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
     try {
       await absensiService.batchSaveAbsensi(items);
       toast('Absensi berhasil disimpan!', 'success');
-    } catch (e) {
-      toast('Gagal menyimpan absensi. Coba lagi.', 'error');
+    } catch (e: any) {
+      console.error('Error saving absensi:', e);
+      if (e?.message?.includes('absensi') || e?.message?.includes('schema cache')) {
+        toast('Tabel absensi belum ada di database. Silakan jalankan absensi_schema.sql di Supabase SQL Editor.', 'error');
+      } else {
+        toast('Gagal menyimpan absensi: ' + (e?.message || 'Coba lagi'), 'error');
+      }
     } finally {
       setIsSaving(false);
     }
