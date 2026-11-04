@@ -11,7 +11,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { kesehatanService } from '../../services/kesehatanService';
 import { santriService } from '../../services/santriService';
-import { KesehatanSantri, Santri } from '../../types/database.types';
+import { masterService } from '../../services/masterService';
+import { KesehatanSantri, Santri, Kelas, Asrama } from '../../types/database.types';
 import { formatDate } from '../../utils/formatters';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
@@ -24,8 +25,12 @@ export const KesehatanPage: React.FC = () => {
   const { alert, toast } = useDialog();
   const [kesehatanList, setKesehatanList] = useState<KesehatanSantri[]>([]);
   const [santriList, setSantriList] = useState<Santri[]>([]);
+  const [kelasList, setKelasList] = useState<Kelas[]>([]);
+  const [asramaList, setAsramaList] = useState<Asrama[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'Semua' | 'Dipantau' | 'Sembuh'>('Dipantau');
+  const [selectedKelasFilter, setSelectedKelasFilter] = useState('Semua');
+  const [selectedAsramaFilter, setSelectedAsramaFilter] = useState('Semua');
   const [isLoading, setIsLoading] = useState(true);
 
   // Modal State
@@ -44,15 +49,19 @@ export const KesehatanPage: React.FC = () => {
   const loadData = async () => {
     try {
       setIsLoading(true);
-      const [kData, sData] = await Promise.all([
+      const [kData, sData, kList, aList] = await Promise.all([
         kesehatanService.getKesehatanList({
           role: role || undefined,
           currentUserId: user?.id,
         }),
         santriService.getAllSantri(role || undefined, user?.id),
+        masterService.getKelasList(),
+        masterService.getAsramaList(),
       ]);
       setKesehatanList(kData);
       setSantriList(sData);
+      setKelasList(kList);
+      setAsramaList(aList);
       if (sData.length > 0) {
         setFormSantriId(sData[0].id);
       }
@@ -130,7 +139,14 @@ export const KesehatanPage: React.FC = () => {
       (k.santri?.nama || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (k.keluhan || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (k.tindakan || '').toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesStatus && matchesSearch;
+    const matchesKelas =
+      selectedKelasFilter === 'Semua' ||
+      k.santri?.kelas?.nama === selectedKelasFilter ||
+      (k.santri as any)?.kelas_id === selectedKelasFilter;
+    const matchesAsrama =
+      selectedAsramaFilter === 'Semua' || k.santri?.asrama === selectedAsramaFilter;
+
+    return matchesStatus && matchesSearch && matchesKelas && matchesAsrama;
   });
 
   const sickCount = kesehatanList.filter((k) => k.status === 'Dipantau').length;
@@ -173,33 +189,65 @@ export const KesehatanPage: React.FC = () => {
       )}
 
       {/* Filter Tabs & Search */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex border-b border-slate-200 gap-2 w-full sm:w-auto">
-          {(['Dipantau', 'Sembuh', 'Semua'] as const).map((st) => (
-            <button
-              key={st}
-              onClick={() => setStatusFilter(st)}
-              className={`px-4 py-2 text-xs sm:text-sm font-bold border-b-2 transition-all ${
-                statusFilter === st
-                  ? 'border-[#435B48] text-[#435B48]'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              {st} (
-              {st === 'Semua'
-                ? kesehatanList.length
-                : kesehatanList.filter((k) => k.status === st).length}
-              )
-            </button>
-          ))}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex border-b border-slate-200 gap-2 w-full sm:w-auto">
+            {(['Dipantau', 'Sembuh', 'Semua'] as const).map((st) => (
+              <button
+                key={st}
+                onClick={() => setStatusFilter(st)}
+                className={`px-4 py-2 text-xs sm:text-sm font-bold border-b-2 transition-all ${
+                  statusFilter === st
+                    ? 'border-[#435B48] text-[#435B48]'
+                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                {st} (
+                {st === 'Semua'
+                  ? kesehatanList.length
+                  : kesehatanList.filter((k) => k.status === st).length}
+                )
+              </button>
+            ))}
+          </div>
+
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Cari santri, keluhan, obat..."
+            className="w-full sm:w-72"
+          />
         </div>
 
-        <SearchInput
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Cari santri, keluhan, obat..."
-          className="w-full sm:w-72"
-        />
+        {/* Filter Per Kelas & Per Asrama */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-semibold text-slate-500">Filter:</span>
+          <select
+            value={selectedKelasFilter}
+            onChange={(e) => setSelectedKelasFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+          >
+            <option value="Semua">🏫 Semua Kelas</option>
+            {kelasList.map((k) => (
+              <option key={k.id} value={k.nama}>
+                {k.nama}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedAsramaFilter}
+            onChange={(e) => setSelectedAsramaFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+          >
+            <option value="Semua">🏠 Semua Asrama</option>
+            {asramaList.map((a) => (
+              <option key={a.id} value={a.nama}>
+                {a.nama}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Cards List */}
@@ -219,10 +267,20 @@ export const KesehatanPage: React.FC = () => {
                 className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors"
               >
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 flex-wrap">
                     <h3 className="font-bold text-base text-slate-900">
                       {item.santri?.nama || 'Santri'}
                     </h3>
+                    {item.santri?.kelas?.nama && (
+                      <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-medium border border-emerald-100">
+                        🏫 {item.santri.kelas.nama}
+                      </span>
+                    )}
+                    {item.santri?.asrama && (
+                      <span className="text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-medium border border-blue-100">
+                        🏠 {item.santri.asrama}
+                      </span>
+                    )}
                     <Badge variant={item.status === 'Dipantau' ? 'danger' : 'success'}>
                       {item.status}
                     </Badge>

@@ -10,7 +10,7 @@ export const perizinanService = {
   }): Promise<Perizinan[]> {
     let query = supabase
       .from('perizinan')
-      .select('*, santri:santri_id(id, nama, kelas:kelas_id(nama, wali_kelas_id))')
+      .select('*, santri:santri_id(id, nama, asrama, kelas:kelas_id(id, nama, wali_kelas_id))')
       .order('created_at', { ascending: false });
 
     if (filter?.santriId) {

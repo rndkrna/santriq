@@ -33,6 +33,7 @@ export const SantriManagementPage: React.FC = () => {
   const [waliList, setWaliList] = useState<User[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedKelasFilter, setSelectedKelasFilter] = useState('Semua');
+  const [selectedAsramaFilter, setSelectedAsramaFilter] = useState('Semua');
   const [isLoading, setIsLoading] = useState(true);
 
   // Modal State
@@ -181,7 +182,10 @@ export const SantriManagementPage: React.FC = () => {
     const matchesKelas =
       selectedKelasFilter === 'Semua' || s.kelas_id === selectedKelasFilter;
 
-    return matchesSearch && matchesKelas;
+    const matchesAsrama =
+      selectedAsramaFilter === 'Semua' || s.asrama === selectedAsramaFilter;
+
+    return matchesSearch && matchesKelas && matchesAsrama;
   });
 
   return (
@@ -215,16 +219,29 @@ export const SantriManagementPage: React.FC = () => {
           className="w-full sm:flex-1"
         />
 
-        <div className="w-full sm:w-auto shrink-0">
+        <div className="w-full sm:w-auto shrink-0 flex flex-col sm:flex-row gap-2">
           <select
             value={selectedKelasFilter}
             onChange={(e) => setSelectedKelasFilter(e.target.value)}
-            className="w-full sm:w-48 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+            className="w-full sm:w-44 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
           >
             <option value="Semua">Semua Kelas</option>
             {kelasList.map((k) => (
               <option key={k.id} value={k.id}>
                 {k.nama}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedAsramaFilter}
+            onChange={(e) => setSelectedAsramaFilter(e.target.value)}
+            className="w-full sm:w-44 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+          >
+            <option value="Semua">Semua Asrama</option>
+            {asramaList.map((a) => (
+              <option key={a.id} value={a.nama}>
+                {a.nama}
               </option>
             ))}
           </select>

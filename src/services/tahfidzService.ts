@@ -5,7 +5,7 @@ export const tahfidzService = {
   async getTahfidzList(filter?: { santriId?: string }): Promise<TahfidzEvaluasi[]> {
     let query = supabase
       .from('tahfidz_evaluasi')
-      .select('*, santri:santri_id(id, nama), penilai:penilai_id(id, name)')
+      .select('*, santri:santri_id(id, nama, asrama, kelas:kelas_id(id, nama)), penilai:penilai_id(id, name)')
       .order('created_at', { ascending: false });
 
     if (filter?.santriId) {

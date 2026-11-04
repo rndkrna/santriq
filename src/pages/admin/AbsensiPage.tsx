@@ -1,21 +1,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   ClipboardList,
-  CheckCircle2,
-  XCircle,
   FileText,
-  AlertTriangle,
   Download,
-  ChevronLeft,
-  ChevronRight,
   Search,
+  Building,
+  DoorOpen,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { absensiService, AbsensiItem, RekapAbsensi } from '../../services/absensiService';
 import { masterService } from '../../services/masterService';
 import { santriService } from '../../services/santriService';
-import { Absensi, Kelas, Santri } from '../../types/database.types';
+import { Absensi, Kelas, Asrama, Santri } from '../../types/database.types';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
@@ -55,16 +52,19 @@ function formatTanggalIndo(tanggal: string): string {
   return `${d} ${bulan[m - 1]} ${y}`;
 }
 
-// --- Tab: Absensi Harian ---
+// --- Tab 1: Absensi Harian (Bisa Per Kelas / Per Asrama) ---
 interface AbsensiHarianTabProps {
   kelasList: Kelas[];
+  asramaList: Asrama[];
   userId: string;
 }
 
-const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }) => {
+const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaList, userId }) => {
   const { toast } = useDialog();
   const [tanggal, setTanggal] = useState(getTodayString());
+  const [filterMode, setFilterMode] = useState<'kelas' | 'asrama'>('kelas');
   const [selectedKelasId, setSelectedKelasId] = useState('');
+  const [selectedAsrama, setSelectedAsrama] = useState('');
   const [santriList, setSantriList] = useState<Santri[]>([]);
   const [absensiMap, setAbsensiMap] = useState<Record<string, { status: StatusAbsensi; keterangan: string }>>({});
   const [isLoading, setIsLoading] = useState(false);
@@ -74,10 +74,19 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
     if (kelasList.length > 0 && !selectedKelasId) {
       setSelectedKelasId(kelasList[0].id);
     }
-  }, [kelasList]);
+  }, [kelasList, selectedKelasId]);
+
+  useEffect(() => {
+    if (asramaList.length > 0 && !selectedAsrama) {
+      setSelectedAsrama(asramaList[0].nama);
+    }
+  }, [asramaList, selectedAsrama]);
 
   const loadData = useCallback(async () => {
-    if (!selectedKelasId || !tanggal) return;
+    if (!tanggal) return;
+    if (filterMode === 'kelas' && !selectedKelasId) return;
+    if (filterMode === 'asrama' && !selectedAsrama) return;
+
     setIsLoading(true);
     try {
       let santri: Santri[] = [];
@@ -94,7 +103,13 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
         console.warn('Gagal memuat catatan absensi:', e);
       }
 
-      const filtered = santri.filter((s) => s.kelas_id === selectedKelasId && s.is_active);
+      const filtered = santri.filter((s) => {
+        if (!s.is_active) return false;
+        if (filterMode === 'kelas') {
+          return s.kelas_id === selectedKelasId;
+        }
+        return s.asrama === selectedAsrama;
+      });
       setSantriList(filtered);
 
       const map: Record<string, { status: StatusAbsensi; keterangan: string }> = {};
@@ -110,7 +125,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
     } finally {
       setIsLoading(false);
     }
-  }, [selectedKelasId, tanggal]);
+  }, [filterMode, selectedKelasId, selectedAsrama, tanggal]);
 
   useEffect(() => {
     loadData();
@@ -140,7 +155,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
     }));
 
     if (items.length === 0) {
-      toast('Tidak ada santri di kelas ini.', 'info');
+      toast('Tidak ada santri pada filter ini.', 'info');
       return;
     }
 
@@ -171,7 +186,38 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
   return (
     <div className="space-y-5">
       {/* Filter Bar */}
-      <Card className="p-4">
+      <Card className="p-4 space-y-4">
+        {/* Toggle Mode: Per Kelas / Per Asrama */}
+        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+          <span className="text-xs font-semibold text-slate-500">Mode Absensi:</span>
+          <div className="flex bg-slate-100 p-0.5 rounded-xl">
+            <button
+              type="button"
+              onClick={() => setFilterMode('kelas')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                filterMode === 'kelas'
+                  ? 'bg-white text-[#435B48] shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <DoorOpen className="h-3.5 w-3.5" />
+              <span>Per Kelas</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('asrama')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                filterMode === 'asrama'
+                  ? 'bg-white text-[#435B48] shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Building className="h-3.5 w-3.5" />
+              <span>Per Asrama</span>
+            </button>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5">Tanggal</label>
@@ -182,18 +228,34 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
               className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
             />
           </div>
+
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Kelas</label>
-            <select
-              value={selectedKelasId}
-              onChange={(e) => setSelectedKelasId(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
-            >
-              <option value="">Pilih Kelas</option>
-              {kelasList.map((k) => (
-                <option key={k.id} value={k.id}>{k.nama}</option>
-              ))}
-            </select>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+              {filterMode === 'kelas' ? 'Pilih Ruang Kelas' : 'Pilih Gedung Asrama'}
+            </label>
+            {filterMode === 'kelas' ? (
+              <select
+                value={selectedKelasId}
+                onChange={(e) => setSelectedKelasId(e.target.value)}
+                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              >
+                <option value="">Pilih Kelas</option>
+                {kelasList.map((k) => (
+                  <option key={k.id} value={k.id}>{k.nama}</option>
+                ))}
+              </select>
+            ) : (
+              <select
+                value={selectedAsrama}
+                onChange={(e) => setSelectedAsrama(e.target.value)}
+                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              >
+                <option value="">Pilih Asrama</option>
+                {asramaList.map((a) => (
+                  <option key={a.id} value={a.nama}>{a.nama}</option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
       </Card>
@@ -223,8 +285,10 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
         ) : santriList.length === 0 ? (
           <div className="text-center py-16 text-slate-400">
             <ClipboardList className="h-10 w-10 mx-auto mb-3 opacity-30" />
-            <p className="font-semibold text-sm">Belum ada santri di kelas ini</p>
-            <p className="text-xs mt-1">Pilih kelas lain atau tambahkan santri terlebih dahulu</p>
+            <p className="font-semibold text-sm">
+              Belum ada santri di {filterMode === 'kelas' ? 'kelas ini' : 'asrama ini'}
+            </p>
+            <p className="text-xs mt-1">Pilih filter lain atau tambahkan data santri terlebih dahulu</p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
@@ -237,7 +301,20 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
                       {idx + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-slate-800 text-sm">{santri.nama}</p>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-semibold text-slate-800 text-sm">{santri.nama}</p>
+                        {santri.kelas?.nama && (
+                          <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-medium border border-emerald-100">
+                            🏫 {santri.kelas.nama}
+                          </span>
+                        )}
+                        {santri.asrama && (
+                          <span className="text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-medium border border-blue-100">
+                            🏠 {santri.asrama}
+                          </span>
+                        )}
+                      </div>
+
                       {/* Status Buttons */}
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         {(Object.keys(STATUS_CONFIG) as StatusAbsensi[]).map((s) => {
@@ -245,21 +322,25 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
                           return (
                             <button
                               key={s}
+                              type="button"
                               onClick={() => handleSetStatus(santri.id, s)}
-                              className={`text-xs px-2.5 py-1 rounded-full font-semibold border transition-all ${isActive ? STATUS_CONFIG[s].activeBg : STATUS_CONFIG[s].bg}`}
+                              className={`text-xs px-3 py-1.5 rounded-xl font-semibold border transition-all ${
+                                isActive ? STATUS_CONFIG[s].activeBg : STATUS_CONFIG[s].bg
+                              }`}
                             >
                               {STATUS_CONFIG[s].emoji} {STATUS_CONFIG[s].label}
                             </button>
                           );
                         })}
                       </div>
-                      {/* Keterangan */}
+
+                      {/* Keterangan Input (opsional) */}
                       <input
                         type="text"
-                        placeholder="Keterangan (opsional)..."
+                        placeholder="Keterangan (opsional, misal: Sakit flu, Izin pulang)"
                         value={current?.keterangan || ''}
                         onChange={(e) => handleSetKeterangan(santri.id, e.target.value)}
-                        className="mt-2 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#435B48]/30 focus:border-[#435B48] text-slate-700 placeholder:text-slate-300"
+                        className="mt-2 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-[#435B48]"
                       />
                     </div>
                   </div>
@@ -268,48 +349,56 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }
             })}
           </div>
         )}
-      </Card>
 
-      {/* Save Button */}
-      {!isLoading && santriList.length > 0 && (
-        <div className="flex justify-end">
-          <Button
-            variant="primary"
-            isLoading={isSaving}
-            onClick={handleSimpan}
-            icon={<CheckCircle2 className="h-4 w-4" />}
-            size="lg"
-          >
-            Simpan Absensi ({santriList.length} Santri)
-          </Button>
-        </div>
-      )}
+        {/* Footer Simpan */}
+        {!isLoading && santriList.length > 0 && (
+          <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+            <span className="text-xs text-slate-500 font-medium">
+              Total {santriList.length} santri ({filterMode === 'kelas' ? 'Per Kelas' : 'Per Asrama'})
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              isLoading={isSaving}
+              onClick={handleSimpan}
+            >
+              Simpan Absensi
+            </Button>
+          </div>
+        )}
+      </Card>
     </div>
   );
 };
 
-// --- Tab: Rekap Absensi ---
+// --- Tab 2: Rekap Absensi (Per Kelas & Per Asrama) ---
 interface RekapTabProps {
   kelasList: Kelas[];
+  asramaList: Asrama[];
 }
 
-const RekapTab: React.FC<RekapTabProps> = ({ kelasList }) => {
+const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
   const [bulan, setBulan] = useState(getThisMonthString());
   const [selectedKelasId, setSelectedKelasId] = useState('');
+  const [selectedAsrama, setSelectedAsrama] = useState('');
   const [rekapList, setRekapList] = useState<RekapAbsensi[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const loadRekap = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await absensiService.getRekapAbsensi(bulan, selectedKelasId || undefined);
+      const data = await absensiService.getRekapAbsensi(
+        bulan,
+        selectedKelasId || undefined,
+        selectedAsrama || undefined
+      );
       setRekapList(data);
     } catch (e) {
       console.error('Gagal memuat rekap:', e);
     } finally {
       setIsLoading(false);
     }
-  }, [bulan, selectedKelasId]);
+  }, [bulan, selectedKelasId, selectedAsrama]);
 
   useEffect(() => {
     loadRekap();
@@ -325,7 +414,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList }) => {
     <div className="space-y-5">
       {/* Filter */}
       <Card className="p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5">Bulan</label>
             <input
@@ -336,7 +425,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList }) => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Kelas (Opsional)</label>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Filter Kelas</label>
             <select
               value={selectedKelasId}
               onChange={(e) => setSelectedKelasId(e.target.value)}
@@ -345,6 +434,19 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList }) => {
               <option value="">Semua Kelas</option>
               {kelasList.map((k) => (
                 <option key={k.id} value={k.id}>{k.nama}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Filter Asrama</label>
+            <select
+              value={selectedAsrama}
+              onChange={(e) => setSelectedAsrama(e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+            >
+              <option value="">Semua Asrama</option>
+              {asramaList.map((a) => (
+                <option key={a.id} value={a.nama}>{a.nama}</option>
               ))}
             </select>
           </div>
@@ -368,7 +470,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList }) => {
           <div className="text-center py-16 text-slate-400">
             <FileText className="h-10 w-10 mx-auto mb-3 opacity-30" />
             <p className="font-semibold text-sm">Belum ada data rekap</p>
-            <p className="text-xs mt-1">Belum ada absensi yang diinput pada periode ini</p>
+            <p className="text-xs mt-1">Belum ada absensi yang diinput pada periode atau filter ini</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -376,6 +478,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList }) => {
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-100">
                   <th className="text-left px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Nama Santri</th>
+                  <th className="text-left px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Kelas & Asrama</th>
                   <th className="text-center px-3 py-3 text-xs font-bold text-emerald-600 uppercase">Hadir</th>
                   <th className="text-center px-3 py-3 text-xs font-bold text-amber-600 uppercase">Sakit</th>
                   <th className="text-center px-3 py-3 text-xs font-bold text-sky-600 uppercase">Izin</th>
@@ -388,7 +491,12 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList }) => {
                   <tr key={r.santri_id} className="hover:bg-slate-50/50 transition-colors">
                     <td className="px-4 py-3">
                       <p className="font-semibold text-slate-800 text-sm">{r.nama}</p>
-                      <p className="text-xs text-slate-400">{r.kelas_nama}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="text-xs font-medium text-slate-600">🏫 {r.kelas_nama}</p>
+                      {r.asrama && r.asrama !== '-' && (
+                        <p className="text-xs text-slate-400">🏠 {r.asrama}</p>
+                      )}
                     </td>
                     <td className="text-center px-3 py-3">
                       <span className="font-bold text-emerald-600">{r.hadir}</span>
@@ -418,21 +526,28 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList }) => {
   );
 };
 
-// --- Tab: Riwayat per Santri ---
+// --- Tab 3: Riwayat per Santri (dengan Filter Kelas & Asrama) ---
 interface RiwayatTabProps {
   allSantri: Santri[];
+  kelasList: Kelas[];
+  asramaList: Asrama[];
 }
 
-const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri }) => {
+const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri, kelasList, asramaList }) => {
   const [search, setSearch] = useState('');
+  const [filterKelasId, setFilterKelasId] = useState('');
+  const [filterAsrama, setFilterAsrama] = useState('');
   const [selectedSantriId, setSelectedSantriId] = useState('');
   const [bulan, setBulan] = useState(getThisMonthString());
   const [absensiList, setAbsensiList] = useState<Absensi[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const filteredSantri = allSantri.filter((s) =>
-    s.nama.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredSantri = allSantri.filter((s) => {
+    const matchesSearch = s.nama.toLowerCase().includes(search.toLowerCase());
+    const matchesKelas = !filterKelasId || s.kelas_id === filterKelasId;
+    const matchesAsrama = !filterAsrama || s.asrama === filterAsrama;
+    return matchesSearch && matchesKelas && matchesAsrama;
+  });
 
   const loadRiwayat = useCallback(async () => {
     if (!selectedSantriId) return;
@@ -474,35 +589,50 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri }) => {
   return (
     <div className="space-y-5">
       {/* Filter */}
-      <Card className="p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <Card className="p-4 space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Filter Kelas</label>
+            <select
+              value={filterKelasId}
+              onChange={(e) => setFilterKelasId(e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+            >
+              <option value="">Semua Kelas</option>
+              {kelasList.map((k) => (
+                <option key={k.id} value={k.id}>{k.nama}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Filter Asrama</label>
+            <select
+              value={filterAsrama}
+              onChange={(e) => setFilterAsrama(e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+            >
+              <option value="">Semua Asrama</option>
+              {asramaList.map((a) => (
+                <option key={a.id} value={a.nama}>{a.nama}</option>
+              ))}
+            </select>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5">Cari Santri</label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Nama santri..."
+                placeholder="Ketik nama santri..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-3 border border-slate-200 rounded-xl py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
               />
             </div>
-            {search && (
-              <div className="mt-1 border border-slate-200 rounded-xl bg-white shadow-sm max-h-40 overflow-y-auto">
-                {filteredSantri.slice(0, 10).map((s) => (
-                  <button
-                    key={s.id}
-                    onClick={() => { setSelectedSantriId(s.id); setSearch(''); }}
-                    className={`w-full text-left px-3 py-2 text-sm transition-colors ${selectedSantriId === s.id ? 'bg-[#435B48] text-white' : 'hover:bg-slate-50 text-slate-700'}`}
-                  >
-                    {s.nama}
-                    <span className="ml-1 text-xs opacity-60">{s.kelas?.nama}</span>
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
+
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5">Bulan</label>
             <input
@@ -513,9 +643,43 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri }) => {
             />
           </div>
         </div>
+
+        {/* List Hasil Pencarian Santri */}
+        <div className="border border-slate-100 rounded-xl p-2 bg-slate-50/50 max-h-48 overflow-y-auto">
+          <p className="text-[11px] font-semibold text-slate-400 mb-1.5 px-1">
+            Pilih Santri ({filteredSantri.length} ditemukan):
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {filteredSantri.map((s) => {
+              const isSelected = selectedSantriId === s.id;
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => setSelectedSantriId(s.id)}
+                  className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-all text-left flex items-center gap-1.5 ${
+                    isSelected
+                      ? 'bg-[#435B48] text-white shadow-sm'
+                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <span>{s.nama}</span>
+                  <span className={`text-[10px] ${isSelected ? 'text-white/80' : 'text-slate-400'}`}>
+                    ({s.kelas?.nama || '-'})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {selectedSantriId && (
-          <div className="mt-3 pt-3 border-t border-slate-100">
-            <p className="text-xs text-slate-500">Santri dipilih: <span className="font-bold text-[#435B48]">{allSantri.find(s => s.id === selectedSantriId)?.nama || '-'}</span></p>
+          <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+            <p className="text-xs text-slate-500">
+              Santri dipilih: <span className="font-bold text-[#435B48]">{allSantri.find((s) => s.id === selectedSantriId)?.nama || '-'}</span>
+            </p>
+            <span className="text-xs text-slate-400">
+              Asrama: {allSantri.find((s) => s.id === selectedSantriId)?.asrama || '-'}
+            </span>
           </div>
         )}
       </Card>
@@ -524,7 +688,7 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri }) => {
         <div className="text-center py-16 text-slate-400">
           <Search className="h-10 w-10 mx-auto mb-3 opacity-30" />
           <p className="font-semibold text-sm">Pilih santri terlebih dahulu</p>
-          <p className="text-xs mt-1">Ketik nama santri di kolom pencarian di atas</p>
+          <p className="text-xs mt-1">Pilih santri dari daftar di atas untuk melihat kalender kehadiran</p>
         </div>
       ) : isLoading ? (
         <div className="flex items-center justify-center py-16">
@@ -534,7 +698,7 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri }) => {
         <>
           {/* Mini Calendar */}
           <Card className="p-4">
-            <h3 className="text-sm font-bold text-slate-700 mb-3">Kalender Absensi</h3>
+            <h3 className="text-sm font-bold text-slate-700 mb-3">Kalender Kehadiran Santri</h3>
             <div className="grid grid-cols-7 gap-1">
               {dayNames.map((d) => (
                 <div key={d} className="text-center text-xs font-bold text-slate-400 py-1">{d}</div>
@@ -572,7 +736,7 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri }) => {
           {/* Daftar Riwayat */}
           <Card className="p-0 overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-100">
-              <p className="text-sm font-bold text-slate-700">Detail Riwayat</p>
+              <p className="text-sm font-bold text-slate-700">Detail Riwayat Absensi</p>
             </div>
             {absensiList.length === 0 ? (
               <div className="text-center py-10 text-slate-400">
@@ -609,6 +773,7 @@ export const AbsensiPage: React.FC = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<TabType>('harian');
   const [kelasList, setKelasList] = useState<Kelas[]>([]);
+  const [asramaList, setAsramaList] = useState<Asrama[]>([]);
   const [allSantri, setAllSantri] = useState<Santri[]>([]);
   const [isLoadingMaster, setIsLoadingMaster] = useState(true);
 
@@ -616,11 +781,13 @@ export const AbsensiPage: React.FC = () => {
     const loadMaster = async () => {
       setIsLoadingMaster(true);
       try {
-        const [kelas, santri] = await Promise.all([
+        const [kelas, asrama, santri] = await Promise.all([
           masterService.getKelasList(),
+          masterService.getAsramaList(),
           santriService.getAllSantri(),
         ]);
         setKelasList(kelas);
+        setAsramaList(asrama);
         setAllSantri(santri);
       } catch (e) {
         console.error('Gagal memuat data master:', e);
@@ -654,7 +821,7 @@ export const AbsensiPage: React.FC = () => {
         </div>
         <div>
           <h1 className="text-xl font-bold text-slate-800">Absensi Santri</h1>
-          <p className="text-sm text-slate-500">Kelola kehadiran santri harian dan rekap bulanan</p>
+          <p className="text-sm text-slate-500">Kelola kehadiran santri harian & rekap (Per Kelas & Per Asrama)</p>
         </div>
       </div>
 
@@ -678,10 +845,12 @@ export const AbsensiPage: React.FC = () => {
 
       {/* Tab Content */}
       {activeTab === 'harian' && (
-        <AbsensiHarianTab kelasList={kelasList} userId={user?.id || ''} />
+        <AbsensiHarianTab kelasList={kelasList} asramaList={asramaList} userId={user?.id || ''} />
       )}
-      {activeTab === 'rekap' && <RekapTab kelasList={kelasList} />}
-      {activeTab === 'riwayat' && <RiwayatTab allSantri={allSantri} />}
+      {activeTab === 'rekap' && <RekapTab kelasList={kelasList} asramaList={asramaList} />}
+      {activeTab === 'riwayat' && (
+        <RiwayatTab allSantri={allSantri} kelasList={kelasList} asramaList={asramaList} />
+      )}
     </div>
   );
 };

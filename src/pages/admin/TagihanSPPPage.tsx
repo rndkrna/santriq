@@ -9,7 +9,8 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { sppService } from '../../services/sppService';
-import { TagihanSPP } from '../../types/database.types';
+import { masterService } from '../../services/masterService';
+import { TagihanSPP, Kelas, Asrama } from '../../types/database.types';
 import { formatRupiah, formatDate } from '../../utils/formatters';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
@@ -23,8 +24,12 @@ export const TagihanSPPPage: React.FC = () => {
   const isSuperAdmin = role === 'super_admin' || role === 'admin';
 
   const [tagihanList, setTagihanList] = useState<TagihanSPP[]>([]);
+  const [kelasList, setKelasList] = useState<Kelas[]>([]);
+  const [asramaList, setAsramaList] = useState<Asrama[]>([]);
   const [activeTab, setActiveTab] = useState<'Semua' | 'belum_bayar' | 'menunggu_konfirmasi' | 'lunas'>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedKelasFilter, setSelectedKelasFilter] = useState('Semua');
+  const [selectedAsramaFilter, setSelectedAsramaFilter] = useState('Semua');
   const [isLoading, setIsLoading] = useState(true);
 
   // Bulk Modal
@@ -46,8 +51,14 @@ export const TagihanSPPPage: React.FC = () => {
   const loadData = async () => {
     try {
       setIsLoading(true);
-      const data = await sppService.getTagihanList();
+      const [data, kList, aList] = await Promise.all([
+        sppService.getTagihanList(),
+        masterService.getKelasList(),
+        masterService.getAsramaList(),
+      ]);
       setTagihanList(data);
+      setKelasList(kList);
+      setAsramaList(aList);
     } catch (e) {
       console.error('Failed to load SPP:', e);
     } finally {
@@ -116,7 +127,14 @@ export const TagihanSPPPage: React.FC = () => {
     const matchesSearch =
       (item.santri?.nama || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (item.bulan || '').toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesTab && matchesSearch;
+    const matchesKelas =
+      selectedKelasFilter === 'Semua' ||
+      item.santri?.kelas?.nama === selectedKelasFilter ||
+      item.santri?.kelas?.id === selectedKelasFilter;
+    const matchesAsrama =
+      selectedAsramaFilter === 'Semua' || item.santri?.asrama === selectedAsramaFilter;
+
+    return matchesTab && matchesSearch && matchesKelas && matchesAsrama;
   });
 
   return (
@@ -141,39 +159,71 @@ export const TagihanSPPPage: React.FC = () => {
         )}
       </div>
 
-      {/* Filter Tabs & Search */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex border-b border-slate-200 gap-2 w-full sm:w-auto overflow-x-auto">
-          {[
-            { key: 'Semua', label: 'Semua' },
-            { key: 'menunggu_konfirmasi', label: 'Menunggu Konfirmasi' },
-            { key: 'belum_bayar', label: 'Belum Bayar' },
-            { key: 'lunas', label: 'Lunas' },
-          ].map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key as any)}
-              className={`px-4 py-2 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition-all ${
-                activeTab === tab.key
-                  ? 'border-[#435B48] text-[#435B48]'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              {tab.label} (
-              {tab.key === 'Semua'
-                ? tagihanList.length
-                : tagihanList.filter((t) => t.status === tab.key).length}
-              )
-            </button>
-          ))}
+      {/* Filter Tabs, Search & Filters */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex border-b border-slate-200 gap-2 w-full sm:w-auto overflow-x-auto">
+            {[
+              { key: 'Semua', label: 'Semua' },
+              { key: 'menunggu_konfirmasi', label: 'Menunggu Konfirmasi' },
+              { key: 'belum_bayar', label: 'Belum Bayar' },
+              { key: 'lunas', label: 'Lunas' },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key as any)}
+                className={`px-4 py-2 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition-all ${
+                  activeTab === tab.key
+                    ? 'border-[#435B48] text-[#435B48]'
+                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                {tab.label} (
+                {tab.key === 'Semua'
+                  ? tagihanList.length
+                  : tagihanList.filter((t) => t.status === tab.key).length}
+                )
+              </button>
+            ))}
+          </div>
+
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Cari santri atau bulan..."
+            className="w-full sm:w-72"
+          />
         </div>
 
-        <SearchInput
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Cari santri atau bulan..."
-          className="w-full sm:w-72"
-        />
+        {/* Filter Per Kelas & Per Asrama */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-semibold text-slate-500">Filter:</span>
+          <select
+            value={selectedKelasFilter}
+            onChange={(e) => setSelectedKelasFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+          >
+            <option value="Semua">🏫 Semua Kelas</option>
+            {kelasList.map((k) => (
+              <option key={k.id} value={k.nama}>
+                {k.nama}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedAsramaFilter}
+            onChange={(e) => setSelectedAsramaFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+          >
+            <option value="Semua">🏠 Semua Asrama</option>
+            {asramaList.map((a) => (
+              <option key={a.id} value={a.nama}>
+                {a.nama}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Table / List */}
@@ -203,8 +253,9 @@ export const TagihanSPPPage: React.FC = () => {
                   <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 px-4 font-bold text-slate-900">
                       <div>{item.santri?.nama || 'Santri'}</div>
-                      <div className="text-xs text-slate-400 font-normal">
-                        {item.santri?.kelas?.nama || '-'}
+                      <div className="flex items-center gap-2 text-xs text-slate-400 font-normal mt-0.5">
+                        {item.santri?.kelas?.nama && <span>🏫 {item.santri.kelas.nama}</span>}
+                        {item.santri?.asrama && <span>🏠 {item.santri.asrama}</span>}
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-xs font-semibold text-slate-700">

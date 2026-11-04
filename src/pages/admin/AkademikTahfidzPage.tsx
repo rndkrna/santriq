@@ -11,7 +11,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { tahfidzService } from '../../services/tahfidzService';
 import { santriService } from '../../services/santriService';
-import { TahfidzEvaluasi, Santri } from '../../types/database.types';
+import { masterService } from '../../services/masterService';
+import { TahfidzEvaluasi, Santri, Kelas, Asrama } from '../../types/database.types';
 import { QURAN_SURAHS, JUZ_LIST } from '../../constants/quranData';
 import { formatDate } from '../../utils/formatters';
 import { Card } from '../../components/common/Card';
@@ -24,6 +25,10 @@ export const AkademikTahfidzPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'tahfidz' | 'akademik'>('tahfidz');
   const [tahfidzList, setTahfidzList] = useState<TahfidzEvaluasi[]>([]);
   const [santriList, setSantriList] = useState<Santri[]>([]);
+  const [kelasList, setKelasList] = useState<Kelas[]>([]);
+  const [asramaList, setAsramaList] = useState<Asrama[]>([]);
+  const [selectedKelasFilter, setSelectedKelasFilter] = useState('Semua');
+  const [selectedAsramaFilter, setSelectedAsramaFilter] = useState('Semua');
   const [isLoading, setIsLoading] = useState(true);
 
   // Form State
@@ -42,12 +47,16 @@ export const AkademikTahfidzPage: React.FC = () => {
   const loadData = async () => {
     try {
       setIsLoading(true);
-      const [tData, sData] = await Promise.all([
+      const [tData, sData, kList, aList] = await Promise.all([
         tahfidzService.getTahfidzList(),
         santriService.getAllSantri(role || undefined, user?.id),
+        masterService.getKelasList(),
+        masterService.getAsramaList(),
       ]);
       setTahfidzList(tData);
       setSantriList(sData);
+      setKelasList(kList);
+      setAsramaList(aList);
       if (sData.length > 0) {
         setFormSantriId(sData[0].id);
       }
@@ -132,6 +141,16 @@ export const AkademikTahfidzPage: React.FC = () => {
       }
     }
   };
+
+  const filteredTahfidzList = tahfidzList.filter((t) => {
+    const matchesKelas =
+      selectedKelasFilter === 'Semua' ||
+      t.santri?.kelas?.nama === selectedKelasFilter ||
+      (t.santri as any)?.kelas_id === selectedKelasFilter;
+    const matchesAsrama =
+      selectedAsramaFilter === 'Semua' || t.santri?.asrama === selectedAsramaFilter;
+    return matchesKelas && matchesAsrama;
+  });
 
   return (
     <div className="space-y-6">
@@ -333,27 +352,68 @@ export const AkademikTahfidzPage: React.FC = () => {
 
           {/* Right: History Feed */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-base font-bold text-[#435B48]">Riwayat Setoran Terbaru</h3>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 className="text-base font-bold text-[#435B48]">Riwayat Setoran Terbaru</h3>
+
+              {/* Filter Per Kelas & Per Asrama */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <select
+                  value={selectedKelasFilter}
+                  onChange={(e) => setSelectedKelasFilter(e.target.value)}
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+                >
+                  <option value="Semua">🏫 Semua Kelas</option>
+                  {kelasList.map((k) => (
+                    <option key={k.id} value={k.nama}>
+                      {k.nama}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={selectedAsramaFilter}
+                  onChange={(e) => setSelectedAsramaFilter(e.target.value)}
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+                >
+                  <option value="Semua">🏠 Semua Asrama</option>
+                  {asramaList.map((a) => (
+                    <option key={a.id} value={a.nama}>
+                      {a.nama}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
             <Card className="p-0 overflow-hidden">
               {isLoading ? (
                 <div className="p-12 text-center text-sm text-slate-400">Memuat setoran...</div>
-              ) : tahfidzList.length === 0 ? (
+              ) : filteredTahfidzList.length === 0 ? (
                 <div className="p-12 text-center text-slate-400 text-sm">
-                  Belum ada catatan setoran tahfidz.
+                  Belum ada catatan setoran tahfidz pada filter ini.
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
-                  {tahfidzList.map((t) => (
+                  {filteredTahfidzList.map((t) => (
                     <div
                       key={t.id}
                       className="p-4 flex items-center justify-between hover:bg-slate-50/70 transition-colors"
                     >
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="text-sm font-bold text-slate-900">
                             {t.santri?.nama || 'Santri'}
                           </h4>
+                          {t.santri?.kelas?.nama && (
+                            <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-medium border border-emerald-100">
+                              🏫 {t.santri.kelas.nama}
+                            </span>
+                          )}
+                          {t.santri?.asrama && (
+                            <span className="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-medium border border-blue-100">
+                              🏠 {t.santri.asrama}
+                            </span>
+                          )}
                           <span className="text-xs text-slate-500">
                             • {t.surah} ({t.ayat})
                           </span>

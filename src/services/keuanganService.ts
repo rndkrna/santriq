@@ -9,7 +9,7 @@ export const keuanganService = {
   }): Promise<TransaksiKeuangan[]> {
     let query = supabase
       .from('transaksi_keuangan')
-      .select('*, santri:santri_id(id, nama), admin:admin_id(id, name)')
+      .select('*, santri:santri_id(id, nama, asrama, kelas:kelas_id(id, nama)), admin:admin_id(id, name)')
       .order('created_at', { ascending: false });
 
     if (filter?.santriId) {

@@ -9,7 +9,7 @@ export const sppService = {
   }): Promise<TagihanSPP[]> {
     let query = supabase
       .from('tagihan_spp')
-      .select('*, santri:santri_id(id, nama, kelas:kelas_id(nama))')
+      .select('*, santri:santri_id(id, nama, asrama, kelas:kelas_id(id, nama))')
       .order('created_at', { ascending: false });
 
     if (filter?.santriId) {

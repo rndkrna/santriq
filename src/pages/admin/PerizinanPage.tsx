@@ -10,7 +10,8 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { perizinanService } from '../../services/perizinanService';
-import { Perizinan } from '../../types/database.types';
+import { masterService } from '../../services/masterService';
+import { Perizinan, Kelas, Asrama } from '../../types/database.types';
 import { formatDate } from '../../utils/formatters';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
@@ -22,8 +23,12 @@ export const PerizinanPage: React.FC = () => {
   const { user, role } = useAuth();
   const { confirm, alert, toast } = useDialog();
   const [izinList, setIzinList] = useState<Perizinan[]>([]);
+  const [kelasList, setKelasList] = useState<Kelas[]>([]);
+  const [asramaList, setAsramaList] = useState<Asrama[]>([]);
   const [activeTab, setActiveTab] = useState<'Semua' | 'Menunggu' | 'Disetujui' | 'Ditolak'>('Menunggu');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedKelasFilter, setSelectedKelasFilter] = useState('Semua');
+  const [selectedAsramaFilter, setSelectedAsramaFilter] = useState('Semua');
   const [isLoading, setIsLoading] = useState(true);
 
   // Reject Modal State
@@ -39,11 +44,17 @@ export const PerizinanPage: React.FC = () => {
   const loadData = async () => {
     try {
       setIsLoading(true);
-      const data = await perizinanService.getPerizinanList({
-        role: role || undefined,
-        currentUserId: user?.id,
-      });
+      const [data, kList, aList] = await Promise.all([
+        perizinanService.getPerizinanList({
+          role: role || undefined,
+          currentUserId: user?.id,
+        }),
+        masterService.getKelasList(),
+        masterService.getAsramaList(),
+      ]);
       setIzinList(data);
+      setKelasList(kList);
+      setAsramaList(aList);
     } catch (e) {
       console.error('Failed to load perizinan:', e);
     } finally {
@@ -119,7 +130,14 @@ export const PerizinanPage: React.FC = () => {
     const matchesSearch =
       (item.santri?.nama || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (item.alasan || '').toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesTab && matchesSearch;
+    const matchesKelas =
+      selectedKelasFilter === 'Semua' ||
+      item.santri?.kelas?.nama === selectedKelasFilter ||
+      item.santri?.kelas?.id === selectedKelasFilter;
+    const matchesAsrama =
+      selectedAsramaFilter === 'Semua' || item.santri?.asrama === selectedAsramaFilter;
+
+    return matchesTab && matchesSearch && matchesKelas && matchesAsrama;
   });
 
   return (
@@ -132,34 +150,66 @@ export const PerizinanPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Tabs & Search */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex border-b border-slate-200 w-full sm:w-auto gap-2">
-          {(['Menunggu', 'Disetujui', 'Ditolak', 'Semua'] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 text-xs sm:text-sm font-bold border-b-2 transition-all ${
-                activeTab === tab
-                  ? 'border-[#435B48] text-[#435B48]'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              {tab} (
-              {tab === 'Semua'
-                ? izinList.length
-                : izinList.filter((i) => i.status === tab).length}
-              )
-            </button>
-          ))}
+      {/* Tabs, Search & Filters */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex border-b border-slate-200 w-full sm:w-auto gap-2">
+            {(['Menunggu', 'Disetujui', 'Ditolak', 'Semua'] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-4 py-2 text-xs sm:text-sm font-bold border-b-2 transition-all ${
+                  activeTab === tab
+                    ? 'border-[#435B48] text-[#435B48]'
+                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                {tab} (
+                {tab === 'Semua'
+                  ? izinList.length
+                  : izinList.filter((i) => i.status === tab).length}
+                )
+              </button>
+            ))}
+          </div>
+
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Cari perizinan / nama santri..."
+            className="w-full sm:w-72"
+          />
         </div>
 
-        <SearchInput
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Cari perizinan / nama santri..."
-          className="w-full sm:w-72"
-        />
+        {/* Filter Per Kelas & Per Asrama */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-semibold text-slate-500">Filter:</span>
+          <select
+            value={selectedKelasFilter}
+            onChange={(e) => setSelectedKelasFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+          >
+            <option value="Semua">🏫 Semua Kelas</option>
+            {kelasList.map((k) => (
+              <option key={k.id} value={k.nama}>
+                {k.nama}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedAsramaFilter}
+            onChange={(e) => setSelectedAsramaFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+          >
+            <option value="Semua">🏠 Semua Asrama</option>
+            {asramaList.map((a) => (
+              <option key={a.id} value={a.nama}>
+                {a.nama}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Cards List */}
@@ -179,10 +229,20 @@ export const PerizinanPage: React.FC = () => {
                 className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors"
               >
                 <div className="space-y-2">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-bold text-base text-slate-900">
                       {item.santri?.nama || 'Santri'}
                     </h3>
+                    {item.santri?.kelas?.nama && (
+                      <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-medium border border-emerald-100">
+                        🏫 {item.santri.kelas.nama}
+                      </span>
+                    )}
+                    {item.santri?.asrama && (
+                      <span className="text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-medium border border-blue-100">
+                        🏠 {item.santri.asrama}
+                      </span>
+                    )}
                     <Badge
                       variant={
                         item.status === 'Disetujui'

@@ -61,6 +61,11 @@ export interface TransaksiKeuangan {
   santri?: {
     id: string;
     nama: string;
+    asrama?: string | null;
+    kelas?: {
+      id?: string;
+      nama?: string;
+    } | null;
   } | null;
   admin?: {
     id: string;
@@ -79,6 +84,11 @@ export interface TahfidzEvaluasi {
   santri?: {
     id: string;
     nama: string;
+    asrama?: string | null;
+    kelas?: {
+      id?: string;
+      nama?: string;
+    } | null;
   } | null;
   penilai?: {
     id: string;
@@ -120,7 +130,9 @@ export interface Perizinan {
   santri?: {
     id: string;
     nama: string;
+    asrama?: string | null;
     kelas?: {
+      id?: string;
       nama?: string;
       wali_kelas_id?: string | null;
     } | null;
@@ -139,6 +151,11 @@ export interface KesehatanSantri {
     id: string;
     nama: string;
     asrama?: string | null;
+    kelas?: {
+      id?: string;
+      nama?: string;
+      wali_kelas_id?: string | null;
+    } | null;
   } | null;
 }
 
@@ -156,7 +173,9 @@ export interface TagihanSPP {
   santri?: {
     id: string;
     nama: string;
+    asrama?: string | null;
     kelas?: {
+      id?: string;
       nama: string;
     } | null;
   } | null;
@@ -183,6 +202,7 @@ export interface Absensi {
   santri?: {
     id: string;
     nama: string;
+    asrama?: string | null;
     kelas?: { id?: string; nama?: string } | null;
   } | null;
   pencatat?: {

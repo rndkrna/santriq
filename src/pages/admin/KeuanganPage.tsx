@@ -12,7 +12,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { keuanganService } from '../../services/keuanganService';
 import { santriService } from '../../services/santriService';
-import { TransaksiKeuangan, Santri } from '../../types/database.types';
+import { masterService } from '../../services/masterService';
+import { TransaksiKeuangan, Santri, Kelas, Asrama } from '../../types/database.types';
 import { formatRupiah, formatDateTime, formatDate } from '../../utils/formatters';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
@@ -24,9 +25,13 @@ export const KeuanganPage: React.FC = () => {
   const { alert, toast } = useDialog();
   const [transaksiList, setTransaksiList] = useState<TransaksiKeuangan[]>([]);
   const [santriList, setSantriList] = useState<Santri[]>([]);
+  const [kelasList, setKelasList] = useState<Kelas[]>([]);
+  const [asramaList, setAsramaList] = useState<Asrama[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterJenis, setFilterJenis] = useState<'Semua' | 'Pemasukan' | 'Pengeluaran'>('Semua');
   const [selectedSantriFilter, setSelectedSantriFilter] = useState('Semua');
+  const [selectedKelasFilter, setSelectedKelasFilter] = useState('Semua');
+  const [selectedAsramaFilter, setSelectedAsramaFilter] = useState('Semua');
   const [isLoading, setIsLoading] = useState(true);
 
   // Modal State
@@ -45,12 +50,16 @@ export const KeuanganPage: React.FC = () => {
   const loadData = async () => {
     try {
       setIsLoading(true);
-      const [txData, santriData] = await Promise.all([
+      const [txData, santriData, kList, aList] = await Promise.all([
         keuanganService.getTransaksiList(),
         santriService.getAllSantri(role || undefined, user?.id),
+        masterService.getKelasList(),
+        masterService.getAsramaList(),
       ]);
       setTransaksiList(txData);
       setSantriList(santriData);
+      setKelasList(kList);
+      setAsramaList(aList);
     } catch (e) {
       console.error('Failed to load keuangan:', e);
     } finally {
@@ -125,11 +134,17 @@ export const KeuanganPage: React.FC = () => {
     const matchesJenis = filterJenis === 'Semua' || tx.jenis === filterJenis;
     const matchesSantri =
       selectedSantriFilter === 'Semua' || tx.santri_id === selectedSantriFilter;
+    const matchesKelas =
+      selectedKelasFilter === 'Semua' ||
+      tx.santri?.kelas?.nama === selectedKelasFilter ||
+      tx.santri?.kelas?.id === selectedKelasFilter;
+    const matchesAsrama =
+      selectedAsramaFilter === 'Semua' || tx.santri?.asrama === selectedAsramaFilter;
     const matchesSearch =
       (tx.santri?.nama || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (tx.keterangan || '').toLowerCase().includes(searchQuery.toLowerCase());
 
-    return matchesJenis && matchesSantri && matchesSearch;
+    return matchesJenis && matchesSantri && matchesKelas && matchesAsrama && matchesSearch;
   });
 
   const totalPemasukan = filteredList
@@ -217,31 +232,61 @@ export const KeuanganPage: React.FC = () => {
       </div>
 
       {/* Filters (No print) */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 no-print">
-        <SearchInput
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Cari transaksi atau nama santri..."
-          className="w-full sm:flex-1"
-        />
+      <div className="flex flex-col gap-3 no-print">
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Cari transaksi atau nama santri..."
+            className="w-full sm:flex-1"
+          />
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
           <select
             value={filterJenis}
             onChange={(e) => setFilterJenis(e.target.value as any)}
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+            className="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
           >
             <option value="Semua">Semua Jenis</option>
             <option value="Pemasukan">Pemasukan (Top Up / Masuk)</option>
             <option value="Pengeluaran">Pengeluaran (Jajan / Keluar)</option>
           </select>
+        </div>
+
+        {/* Filter Per Kelas & Per Asrama */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-semibold text-slate-500">Filter:</span>
+          <select
+            value={selectedKelasFilter}
+            onChange={(e) => setSelectedKelasFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+          >
+            <option value="Semua">🏫 Semua Kelas</option>
+            {kelasList.map((k) => (
+              <option key={k.id} value={k.nama}>
+                {k.nama}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedAsramaFilter}
+            onChange={(e) => setSelectedAsramaFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+          >
+            <option value="Semua">🏠 Semua Asrama</option>
+            {asramaList.map((a) => (
+              <option key={a.id} value={a.nama}>
+                {a.nama}
+              </option>
+            ))}
+          </select>
 
           <select
             value={selectedSantriFilter}
             onChange={(e) => setSelectedSantriFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
           >
-            <option value="Semua">Semua Santri</option>
+            <option value="Semua">👤 Semua Santri</option>
             {santriList.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.nama}
