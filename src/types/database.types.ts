@@ -172,6 +172,25 @@ export interface Notifikasi {
   created_at: string;
 }
 
+export interface Absensi {
+  id: string;
+  santri_id: string;
+  tanggal: string;
+  status: 'Hadir' | 'Sakit' | 'Izin' | 'Alpha';
+  keterangan?: string | null;
+  dicatat_oleh?: string | null;
+  created_at?: string;
+  santri?: {
+    id: string;
+    nama: string;
+    kelas?: { id?: string; nama?: string } | null;
+  } | null;
+  pencatat?: {
+    id: string;
+    name: string;
+  } | null;
+}
+
 export interface XenditLog {
   id: string;
   external_id?: string | null;

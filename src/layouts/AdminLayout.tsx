@@ -18,6 +18,7 @@ import {
   Menu,
   X,
   ShieldCheck,
+  ClipboardList,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
@@ -38,6 +39,7 @@ export const AdminLayout: React.FC = () => {
     { label: 'Manajemen Keuangan', path: '/admin/keuangan', icon: Wallet },
     { label: 'Manajemen Izin', path: '/admin/izin', icon: FileText },
     { label: 'Akademik & Tahfidz', path: '/admin/akademik', icon: BookOpen },
+    { label: 'Absensi Santri', path: '/admin/absensi', icon: ClipboardList },
     { label: 'Catatan Kesehatan', path: '/admin/kesehatan', icon: HeartPulse },
     { label: 'Kalender Kegiatan', path: '/admin/kalender', icon: Calendar },
     { label: 'Tagihan SPP', path: '/admin/tagihan', icon: Receipt },

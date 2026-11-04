@@ -1,0 +1,672 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  ClipboardList,
+  CheckCircle2,
+  XCircle,
+  FileText,
+  AlertTriangle,
+  Download,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+} from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import { useDialog } from '../../contexts/DialogContext';
+import { absensiService, AbsensiItem, RekapAbsensi } from '../../services/absensiService';
+import { masterService } from '../../services/masterService';
+import { santriService } from '../../services/santriService';
+import { Absensi, Kelas, Santri } from '../../types/database.types';
+import { Card } from '../../components/common/Card';
+import { Button } from '../../components/common/Button';
+import { Badge } from '../../components/common/Badge';
+
+type TabType = 'harian' | 'rekap' | 'riwayat';
+type StatusAbsensi = 'Hadir' | 'Sakit' | 'Izin' | 'Alpha';
+
+const STATUS_CONFIG: Record<StatusAbsensi, { label: string; badgeVariant: 'success' | 'warning' | 'info' | 'danger'; emoji: string; bg: string; activeBg: string }> = {
+  Hadir: { label: 'Hadir', badgeVariant: 'success', emoji: '✅', bg: 'bg-emerald-50 text-emerald-700 border border-emerald-200', activeBg: 'bg-emerald-500 text-white border-emerald-500' },
+  Sakit: { label: 'Sakit', badgeVariant: 'warning', emoji: '🤒', bg: 'bg-amber-50 text-amber-700 border border-amber-200', activeBg: 'bg-amber-500 text-white border-amber-500' },
+  Izin: { label: 'Izin', badgeVariant: 'info', emoji: '📝', bg: 'bg-sky-50 text-sky-700 border border-sky-200', activeBg: 'bg-sky-500 text-white border-sky-500' },
+  Alpha: { label: 'Alpha', badgeVariant: 'danger', emoji: '❌', bg: 'bg-rose-50 text-rose-700 border border-rose-200', activeBg: 'bg-rose-500 text-white border-rose-500' },
+};
+
+function getTodayString(): string {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getThisMonthString(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function getDaysInMonth(bulan: string): number {
+  const [y, m] = bulan.split('-').map(Number);
+  return new Date(y, m, 0).getDate();
+}
+
+function getFirstDayOfMonth(bulan: string): number {
+  const [y, m] = bulan.split('-').map(Number);
+  return new Date(y, m - 1, 1).getDay();
+}
+
+function formatTanggalIndo(tanggal: string): string {
+  const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const [y, m, d] = tanggal.split('-').map(Number);
+  return `${d} ${bulan[m - 1]} ${y}`;
+}
+
+// --- Tab: Absensi Harian ---
+interface AbsensiHarianTabProps {
+  kelasList: Kelas[];
+  userId: string;
+}
+
+const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, userId }) => {
+  const { toast } = useDialog();
+  const [tanggal, setTanggal] = useState(getTodayString());
+  const [selectedKelasId, setSelectedKelasId] = useState('');
+  const [santriList, setSantriList] = useState<Santri[]>([]);
+  const [absensiMap, setAbsensiMap] = useState<Record<string, { status: StatusAbsensi; keterangan: string }>>({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (kelasList.length > 0 && !selectedKelasId) {
+      setSelectedKelasId(kelasList[0].id);
+    }
+  }, [kelasList]);
+
+  const loadData = useCallback(async () => {
+    if (!selectedKelasId || !tanggal) return;
+    setIsLoading(true);
+    try {
+      const [santri, absensiList] = await Promise.all([
+        santriService.getAllSantri(undefined, undefined),
+        absensiService.getAbsensiByTanggal(tanggal),
+      ]);
+      const filtered = santri.filter((s) => s.kelas_id === selectedKelasId && s.is_active);
+      setSantriList(filtered);
+
+      const map: Record<string, { status: StatusAbsensi; keterangan: string }> = {};
+      absensiList.forEach((a) => {
+        map[a.santri_id] = {
+          status: a.status as StatusAbsensi,
+          keterangan: a.keterangan || '',
+        };
+      });
+      setAbsensiMap(map);
+    } catch (e) {
+      console.error('Gagal memuat data absensi:', e);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [selectedKelasId, tanggal]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleSetStatus = (santriId: string, status: StatusAbsensi) => {
+    setAbsensiMap((prev) => ({
+      ...prev,
+      [santriId]: { status, keterangan: prev[santriId]?.keterangan || '' },
+    }));
+  };
+
+  const handleSetKeterangan = (santriId: string, keterangan: string) => {
+    setAbsensiMap((prev) => ({
+      ...prev,
+      [santriId]: { status: prev[santriId]?.status || 'Hadir', keterangan },
+    }));
+  };
+
+  const handleSimpan = async () => {
+    const items: AbsensiItem[] = santriList.map((s) => ({
+      santri_id: s.id,
+      tanggal,
+      status: absensiMap[s.id]?.status || 'Hadir',
+      keterangan: absensiMap[s.id]?.keterangan || '',
+      dicatat_oleh: userId,
+    }));
+
+    if (items.length === 0) {
+      toast('Tidak ada santri di kelas ini.', 'info');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await absensiService.batchSaveAbsensi(items);
+      toast('Absensi berhasil disimpan!', 'success');
+    } catch (e) {
+      toast('Gagal menyimpan absensi. Coba lagi.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const setAllStatus = (status: StatusAbsensi) => {
+    const map: Record<string, { status: StatusAbsensi; keterangan: string }> = {};
+    santriList.forEach((s) => {
+      map[s.id] = { status, keterangan: absensiMap[s.id]?.keterangan || '' };
+    });
+    setAbsensiMap(map);
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Filter Bar */}
+      <Card className="p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Tanggal</label>
+            <input
+              type="date"
+              value={tanggal}
+              onChange={(e) => setTanggal(e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Kelas</label>
+            <select
+              value={selectedKelasId}
+              onChange={(e) => setSelectedKelasId(e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+            >
+              <option value="">Pilih Kelas</option>
+              {kelasList.map((k) => (
+                <option key={k.id} value={k.id}>{k.nama}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </Card>
+
+      {/* Bulk Actions */}
+      {!isLoading && santriList.length > 0 && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs text-slate-500 font-medium">Set semua:</span>
+          {(Object.keys(STATUS_CONFIG) as StatusAbsensi[]).map((s) => (
+            <button
+              key={s}
+              onClick={() => setAllStatus(s)}
+              className={`text-xs px-3 py-1.5 rounded-full font-semibold border transition-all ${STATUS_CONFIG[s].bg}`}
+            >
+              {STATUS_CONFIG[s].emoji} {STATUS_CONFIG[s].label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Santri List */}
+      <Card className="p-0 overflow-hidden">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-16">
+            <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
+          </div>
+        ) : santriList.length === 0 ? (
+          <div className="text-center py-16 text-slate-400">
+            <ClipboardList className="h-10 w-10 mx-auto mb-3 opacity-30" />
+            <p className="font-semibold text-sm">Belum ada santri di kelas ini</p>
+            <p className="text-xs mt-1">Pilih kelas lain atau tambahkan santri terlebih dahulu</p>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {santriList.map((santri, idx) => {
+              const current = absensiMap[santri.id];
+              return (
+                <div key={santri.id} className="p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="h-8 w-8 rounded-full bg-[#435B48]/10 text-[#435B48] flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                      {idx + 1}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-slate-800 text-sm">{santri.nama}</p>
+                      {/* Status Buttons */}
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {(Object.keys(STATUS_CONFIG) as StatusAbsensi[]).map((s) => {
+                          const isActive = current?.status === s;
+                          return (
+                            <button
+                              key={s}
+                              onClick={() => handleSetStatus(santri.id, s)}
+                              className={`text-xs px-2.5 py-1 rounded-full font-semibold border transition-all ${isActive ? STATUS_CONFIG[s].activeBg : STATUS_CONFIG[s].bg}`}
+                            >
+                              {STATUS_CONFIG[s].emoji} {STATUS_CONFIG[s].label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {/* Keterangan */}
+                      <input
+                        type="text"
+                        placeholder="Keterangan (opsional)..."
+                        value={current?.keterangan || ''}
+                        onChange={(e) => handleSetKeterangan(santri.id, e.target.value)}
+                        className="mt-2 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#435B48]/30 focus:border-[#435B48] text-slate-700 placeholder:text-slate-300"
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+
+      {/* Save Button */}
+      {!isLoading && santriList.length > 0 && (
+        <div className="flex justify-end">
+          <Button
+            variant="primary"
+            isLoading={isSaving}
+            onClick={handleSimpan}
+            icon={<CheckCircle2 className="h-4 w-4" />}
+            size="lg"
+          >
+            Simpan Absensi ({santriList.length} Santri)
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// --- Tab: Rekap Absensi ---
+interface RekapTabProps {
+  kelasList: Kelas[];
+}
+
+const RekapTab: React.FC<RekapTabProps> = ({ kelasList }) => {
+  const [bulan, setBulan] = useState(getThisMonthString());
+  const [selectedKelasId, setSelectedKelasId] = useState('');
+  const [rekapList, setRekapList] = useState<RekapAbsensi[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const loadRekap = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await absensiService.getRekapAbsensi(bulan, selectedKelasId || undefined);
+      setRekapList(data);
+    } catch (e) {
+      console.error('Gagal memuat rekap:', e);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [bulan, selectedKelasId]);
+
+  useEffect(() => {
+    loadRekap();
+  }, [loadRekap]);
+
+  const getPersentaseBadge = (pct: number) => {
+    if (pct >= 80) return 'success';
+    if (pct >= 60) return 'warning';
+    return 'danger';
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Filter */}
+      <Card className="p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Bulan</label>
+            <input
+              type="month"
+              value={bulan}
+              onChange={(e) => setBulan(e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Kelas (Opsional)</label>
+            <select
+              value={selectedKelasId}
+              onChange={(e) => setSelectedKelasId(e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+            >
+              <option value="">Semua Kelas</option>
+              {kelasList.map((k) => (
+                <option key={k.id} value={k.id}>{k.nama}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </Card>
+
+      {/* Export Button */}
+      <div className="flex justify-end">
+        <Button variant="outline" size="sm" icon={<Download className="h-4 w-4" />}>
+          Export Rekap
+        </Button>
+      </div>
+
+      {/* Tabel Rekap */}
+      <Card className="p-0 overflow-hidden">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-16">
+            <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
+          </div>
+        ) : rekapList.length === 0 ? (
+          <div className="text-center py-16 text-slate-400">
+            <FileText className="h-10 w-10 mx-auto mb-3 opacity-30" />
+            <p className="font-semibold text-sm">Belum ada data rekap</p>
+            <p className="text-xs mt-1">Belum ada absensi yang diinput pada periode ini</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-100">
+                  <th className="text-left px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Nama Santri</th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-emerald-600 uppercase">Hadir</th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-amber-600 uppercase">Sakit</th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-sky-600 uppercase">Izin</th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-rose-600 uppercase">Alpha</th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-slate-500 uppercase">% Hadir</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {rekapList.map((r) => (
+                  <tr key={r.santri_id} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-slate-800 text-sm">{r.nama}</p>
+                      <p className="text-xs text-slate-400">{r.kelas_nama}</p>
+                    </td>
+                    <td className="text-center px-3 py-3">
+                      <span className="font-bold text-emerald-600">{r.hadir}</span>
+                    </td>
+                    <td className="text-center px-3 py-3">
+                      <span className="font-bold text-amber-600">{r.sakit}</span>
+                    </td>
+                    <td className="text-center px-3 py-3">
+                      <span className="font-bold text-sky-600">{r.izin}</span>
+                    </td>
+                    <td className="text-center px-3 py-3">
+                      <span className="font-bold text-rose-600">{r.alpha}</span>
+                    </td>
+                    <td className="text-center px-3 py-3">
+                      <Badge variant={getPersentaseBadge(r.persentase_kehadiran)}>
+                        {r.persentase_kehadiran}%
+                      </Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+};
+
+// --- Tab: Riwayat per Santri ---
+interface RiwayatTabProps {
+  allSantri: Santri[];
+}
+
+const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri }) => {
+  const [search, setSearch] = useState('');
+  const [selectedSantriId, setSelectedSantriId] = useState('');
+  const [bulan, setBulan] = useState(getThisMonthString());
+  const [absensiList, setAbsensiList] = useState<Absensi[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const filteredSantri = allSantri.filter((s) =>
+    s.nama.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const loadRiwayat = useCallback(async () => {
+    if (!selectedSantriId) return;
+    setIsLoading(true);
+    try {
+      const data = await absensiService.getAbsensiSantri(selectedSantriId, bulan);
+      setAbsensiList(data);
+    } catch (e) {
+      console.error('Gagal memuat riwayat:', e);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [selectedSantriId, bulan]);
+
+  useEffect(() => {
+    loadRiwayat();
+  }, [loadRiwayat]);
+
+  // Build absensi map keyed by day
+  const absensiByDay: Record<number, Absensi> = {};
+  absensiList.forEach((a) => {
+    const day = parseInt(a.tanggal.split('-')[2]);
+    absensiByDay[day] = a;
+  });
+
+  const daysInMonth = getDaysInMonth(bulan);
+  const firstDay = getFirstDayOfMonth(bulan);
+  const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+  const getStatusColor = (status?: string) => {
+    if (!status) return '';
+    if (status === 'Hadir') return 'bg-emerald-100 text-emerald-700';
+    if (status === 'Sakit') return 'bg-amber-100 text-amber-700';
+    if (status === 'Izin') return 'bg-sky-100 text-sky-700';
+    if (status === 'Alpha') return 'bg-rose-100 text-rose-700';
+    return '';
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Filter */}
+      <Card className="p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Cari Santri</label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Nama santri..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-9 pr-3 border border-slate-200 rounded-xl py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              />
+            </div>
+            {search && (
+              <div className="mt-1 border border-slate-200 rounded-xl bg-white shadow-sm max-h-40 overflow-y-auto">
+                {filteredSantri.slice(0, 10).map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => { setSelectedSantriId(s.id); setSearch(''); }}
+                    className={`w-full text-left px-3 py-2 text-sm transition-colors ${selectedSantriId === s.id ? 'bg-[#435B48] text-white' : 'hover:bg-slate-50 text-slate-700'}`}
+                  >
+                    {s.nama}
+                    <span className="ml-1 text-xs opacity-60">{s.kelas?.nama}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Bulan</label>
+            <input
+              type="month"
+              value={bulan}
+              onChange={(e) => setBulan(e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+            />
+          </div>
+        </div>
+        {selectedSantriId && (
+          <div className="mt-3 pt-3 border-t border-slate-100">
+            <p className="text-xs text-slate-500">Santri dipilih: <span className="font-bold text-[#435B48]">{allSantri.find(s => s.id === selectedSantriId)?.nama || '-'}</span></p>
+          </div>
+        )}
+      </Card>
+
+      {!selectedSantriId ? (
+        <div className="text-center py-16 text-slate-400">
+          <Search className="h-10 w-10 mx-auto mb-3 opacity-30" />
+          <p className="font-semibold text-sm">Pilih santri terlebih dahulu</p>
+          <p className="text-xs mt-1">Ketik nama santri di kolom pencarian di atas</p>
+        </div>
+      ) : isLoading ? (
+        <div className="flex items-center justify-center py-16">
+          <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
+        </div>
+      ) : (
+        <>
+          {/* Mini Calendar */}
+          <Card className="p-4">
+            <h3 className="text-sm font-bold text-slate-700 mb-3">Kalender Absensi</h3>
+            <div className="grid grid-cols-7 gap-1">
+              {dayNames.map((d) => (
+                <div key={d} className="text-center text-xs font-bold text-slate-400 py-1">{d}</div>
+              ))}
+              {Array.from({ length: firstDay }).map((_, i) => (
+                <div key={`empty-${i}`} />
+              ))}
+              {Array.from({ length: daysInMonth }).map((_, i) => {
+                const day = i + 1;
+                const absensi = absensiByDay[day];
+                return (
+                  <div
+                    key={day}
+                    className={`text-center text-xs py-1.5 rounded-lg font-semibold transition-colors ${
+                      absensi ? getStatusColor(absensi.status) : 'text-slate-300'
+                    }`}
+                    title={absensi ? `${absensi.status}${absensi.keterangan ? ': ' + absensi.keterangan : ''}` : ''}
+                  >
+                    {day}
+                  </div>
+                );
+              })}
+            </div>
+            {/* Legend */}
+            <div className="flex flex-wrap gap-3 mt-4 pt-3 border-t border-slate-100">
+              {(Object.keys(STATUS_CONFIG) as StatusAbsensi[]).map((s) => (
+                <div key={s} className="flex items-center gap-1.5 text-xs text-slate-500">
+                  <span className={`inline-block w-3 h-3 rounded-full ${getStatusColor(s)}`} />
+                  {s}
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          {/* Daftar Riwayat */}
+          <Card className="p-0 overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-100">
+              <p className="text-sm font-bold text-slate-700">Detail Riwayat</p>
+            </div>
+            {absensiList.length === 0 ? (
+              <div className="text-center py-10 text-slate-400">
+                <ClipboardList className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                <p className="text-sm font-semibold">Belum ada catatan absensi</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-50">
+                {absensiList.map((a) => {
+                  const cfg = STATUS_CONFIG[a.status as StatusAbsensi];
+                  return (
+                    <div key={a.id} className="flex items-center justify-between px-4 py-3">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-700">{formatTanggalIndo(a.tanggal)}</p>
+                        {a.keterangan && <p className="text-xs text-slate-400 mt-0.5">{a.keterangan}</p>}
+                      </div>
+                      <Badge variant={cfg?.badgeVariant || 'neutral'}>
+                        {cfg?.emoji} {a.status}
+                      </Badge>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </Card>
+        </>
+      )}
+    </div>
+  );
+};
+
+// --- Main Page ---
+export const AbsensiPage: React.FC = () => {
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<TabType>('harian');
+  const [kelasList, setKelasList] = useState<Kelas[]>([]);
+  const [allSantri, setAllSantri] = useState<Santri[]>([]);
+  const [isLoadingMaster, setIsLoadingMaster] = useState(true);
+
+  useEffect(() => {
+    const loadMaster = async () => {
+      setIsLoadingMaster(true);
+      try {
+        const [kelas, santri] = await Promise.all([
+          masterService.getKelasList(),
+          santriService.getAllSantri(),
+        ]);
+        setKelasList(kelas);
+        setAllSantri(santri);
+      } catch (e) {
+        console.error('Gagal memuat data master:', e);
+      } finally {
+        setIsLoadingMaster(false);
+      }
+    };
+    loadMaster();
+  }, []);
+
+  const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
+    { id: 'harian', label: 'Absensi Harian', icon: <ClipboardList className="h-4 w-4" /> },
+    { id: 'rekap', label: 'Rekap Absensi', icon: <FileText className="h-4 w-4" /> },
+    { id: 'riwayat', label: 'Riwayat Santri', icon: <Search className="h-4 w-4" /> },
+  ];
+
+  if (isLoadingMaster) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="animate-spin h-10 w-10 border-b-2 border-[#435B48] rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center gap-4">
+        <div className="h-12 w-12 rounded-2xl bg-[#435B48]/10 flex items-center justify-center">
+          <ClipboardList className="h-6 w-6 text-[#435B48]" />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold text-slate-800">Absensi Santri</h1>
+          <p className="text-sm text-slate-500">Kelola kehadiran santri harian dan rekap bulanan</p>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 bg-slate-100 p-1 rounded-2xl">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
+              activeTab === tab.id
+                ? 'bg-white text-[#435B48] shadow-sm'
+                : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            {tab.icon}
+            <span className="hidden sm:inline">{tab.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === 'harian' && (
+        <AbsensiHarianTab kelasList={kelasList} userId={user?.id || ''} />
+      )}
+      {activeTab === 'rekap' && <RekapTab kelasList={kelasList} />}
+      {activeTab === 'riwayat' && <RiwayatTab allSantri={allSantri} />}
+    </div>
+  );
+};

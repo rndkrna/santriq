@@ -1,0 +1,201 @@
+import { supabase } from './supabaseClient';
+import { Absensi } from '../types/database.types';
+
+export interface AbsensiItem {
+  santri_id: string;
+  tanggal: string;
+  status: 'Hadir' | 'Sakit' | 'Izin' | 'Alpha';
+  keterangan?: string;
+  dicatat_oleh?: string;
+}
+
+export interface RekapAbsensi {
+  santri_id: string;
+  nama: string;
+  kelas_nama?: string;
+  hadir: number;
+  sakit: number;
+  izin: number;
+  alpha: number;
+  total: number;
+  persentase_kehadiran: number;
+}
+
+export const absensiService = {
+  /**
+   * Ambil semua absensi pada tanggal tertentu
+   */
+  async getAbsensiByTanggal(tanggal: string): Promise<Absensi[]> {
+    const { data, error } = await supabase
+      .from('absensi')
+      .select(
+        '*, santri:santri_id(id, nama, kelas:kelas_id(id, nama)), pencatat:dicatat_oleh(id, name)'
+      )
+      .eq('tanggal', tanggal)
+      .order('created_at', { ascending: true });
+
+    if (error) throw new Error(error.message);
+    return (data as unknown as Absensi[]) || [];
+  },
+
+  /**
+   * Ambil absensi per kelas pada tanggal tertentu
+   */
+  async getAbsensiByKelas(kelasId: string, tanggal: string): Promise<Absensi[]> {
+    const { data, error } = await supabase
+      .from('absensi')
+      .select(
+        '*, santri:santri_id!inner(id, nama, kelas:kelas_id(id, nama)), pencatat:dicatat_oleh(id, name)'
+      )
+      .eq('tanggal', tanggal)
+      .eq('santri.kelas_id', kelasId)
+      .order('created_at', { ascending: true });
+
+    if (error) throw new Error(error.message);
+    return (data as unknown as Absensi[]) || [];
+  },
+
+  /**
+   * Ambil riwayat absensi santri dalam satu bulan
+   * bulan format: 'YYYY-MM'
+   */
+  async getAbsensiSantri(santriId: string, bulan: string): Promise<Absensi[]> {
+    const startDate = `${bulan}-01`;
+    const endDate = new Date(
+      parseInt(bulan.split('-')[0]),
+      parseInt(bulan.split('-')[1]),
+      0
+    )
+      .toISOString()
+      .split('T')[0];
+
+    const { data, error } = await supabase
+      .from('absensi')
+      .select('*, santri:santri_id(id, nama, kelas:kelas_id(id, nama))')
+      .eq('santri_id', santriId)
+      .gte('tanggal', startDate)
+      .lte('tanggal', endDate)
+      .order('tanggal', { ascending: true });
+
+    if (error) throw new Error(error.message);
+    return (data as unknown as Absensi[]) || [];
+  },
+
+  /**
+   * Simpan/update absensi satu santri (upsert)
+   */
+  async saveAbsensi(
+    santriId: string,
+    tanggal: string,
+    status: string,
+    keterangan: string,
+    dicatatOleh: string
+  ): Promise<void> {
+    const { error } = await supabase.from('absensi').upsert(
+      {
+        santri_id: santriId,
+        tanggal,
+        status,
+        keterangan: keterangan || null,
+        dicatat_oleh: dicatatOleh || null,
+      },
+      { onConflict: 'santri_id,tanggal' }
+    );
+
+    if (error) throw new Error(error.message);
+  },
+
+  /**
+   * Simpan banyak absensi sekaligus (batch upsert)
+   */
+  async batchSaveAbsensi(items: AbsensiItem[]): Promise<void> {
+    if (items.length === 0) return;
+
+    const payload = items.map((item) => ({
+      santri_id: item.santri_id,
+      tanggal: item.tanggal,
+      status: item.status,
+      keterangan: item.keterangan || null,
+      dicatat_oleh: item.dicatat_oleh || null,
+    }));
+
+    const { error } = await supabase
+      .from('absensi')
+      .upsert(payload, { onConflict: 'santri_id,tanggal' });
+
+    if (error) throw new Error(error.message);
+  },
+
+  /**
+   * Rekap absensi per bulan (opsional: filter per kelas)
+   * bulan format: 'YYYY-MM'
+   */
+  async getRekapAbsensi(bulan: string, kelasId?: string): Promise<RekapAbsensi[]> {
+    const startDate = `${bulan}-01`;
+    const endDate = new Date(
+      parseInt(bulan.split('-')[0]),
+      parseInt(bulan.split('-')[1]),
+      0
+    )
+      .toISOString()
+      .split('T')[0];
+
+    let query = supabase
+      .from('absensi')
+      .select('santri_id, status, santri:santri_id(id, nama, kelas:kelas_id(id, nama))')
+      .gte('tanggal', startDate)
+      .lte('tanggal', endDate);
+
+    const { data, error } = await query;
+    if (error) throw new Error(error.message);
+
+    const rawData = (data as unknown as Array<{
+      santri_id: string;
+      status: string;
+      santri: {
+        id: string;
+        nama: string;
+        kelas: { id?: string; nama?: string } | null;
+      } | null;
+    }>) || [];
+
+    // Filter per kelas jika diperlukan
+    const filtered = kelasId
+      ? rawData.filter((r) => r.santri?.kelas?.id === kelasId)
+      : rawData;
+
+    // Agregasi per santri
+    const map: Record<string, RekapAbsensi> = {};
+    for (const row of filtered) {
+      const id = row.santri_id;
+      if (!map[id]) {
+        map[id] = {
+          santri_id: id,
+          nama: row.santri?.nama || '-',
+          kelas_nama: row.santri?.kelas?.nama || '-',
+          hadir: 0,
+          sakit: 0,
+          izin: 0,
+          alpha: 0,
+          total: 0,
+          persentase_kehadiran: 0,
+        };
+      }
+      map[id].total++;
+      if (row.status === 'Hadir') map[id].hadir++;
+      else if (row.status === 'Sakit') map[id].sakit++;
+      else if (row.status === 'Izin') map[id].izin++;
+      else if (row.status === 'Alpha') map[id].alpha++;
+    }
+
+    // Hitung persentase
+    const result = Object.values(map).map((r) => ({
+      ...r,
+      persentase_kehadiran: r.total > 0 ? Math.round((r.hadir / r.total) * 100) : 0,
+    }));
+
+    // Urutkan berdasarkan nama
+    result.sort((a, b) => a.nama.localeCompare(b.nama));
+    return result;
+  },
+};
