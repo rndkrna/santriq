@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.santriq_7u4w_beta.twa",
+      "sha256_cert_fingerprints": [
+        "16:75:0A:4C:B8:36:0A:A1:57:77:1B:1D:9A:C6:48:A2:71:34:64:46:F0:B4:C8:94:8C:F7:EA:B1:6E:D3:F5:1E"
+      ]
+    }
+  }
+]
+
