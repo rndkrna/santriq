@@ -96,6 +96,32 @@ export interface TahfidzEvaluasi {
   } | null;
 }
 
+export interface NilaiAkademik {
+  id: string;
+  santri_id: string;
+  kategori: 'KBM Pagi' | 'KBM Siang';
+  mata_pelajaran: string;
+  nilai: number;
+  predikat?: string | null;
+  materi?: string | null;
+  catatan?: string | null;
+  penilai_id?: string | null;
+  created_at: string;
+  santri?: {
+    id: string;
+    nama: string;
+    asrama?: string | null;
+    kelas?: {
+      id?: string;
+      nama?: string;
+    } | null;
+  } | null;
+  penilai?: {
+    id: string;
+    name: string;
+  } | null;
+}
+
 export interface Pengumuman {
   id: string;
   judul: string;

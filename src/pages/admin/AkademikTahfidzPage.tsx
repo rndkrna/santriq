@@ -4,16 +4,20 @@ import {
   Plus,
   Trash2,
   Award,
-  Calendar,
+  Sun,
+  Moon,
   CheckCircle2,
+  Filter,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { tahfidzService } from '../../services/tahfidzService';
 import { santriService } from '../../services/santriService';
 import { masterService } from '../../services/masterService';
-import { TahfidzEvaluasi, Santri, Kelas, Asrama } from '../../types/database.types';
+import { akademikService } from '../../services/akademikService';
+import { TahfidzEvaluasi, NilaiAkademik, Santri, Kelas, Asrama } from '../../types/database.types';
 import { QURAN_SURAHS, JUZ_LIST } from '../../constants/quranData';
+import { getMapelByKelas, DAFTAR_KURIKULUM } from '../../constants/kurikulumData';
 import { formatDate } from '../../utils/formatters';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
@@ -22,23 +26,41 @@ import { Badge } from '../../components/common/Badge';
 export const AkademikTahfidzPage: React.FC = () => {
   const { user, role } = useAuth();
   const { confirm, alert, toast } = useDialog();
-  const [activeTab, setActiveTab] = useState<'tahfidz' | 'akademik'>('tahfidz');
-  const [tahfidzList, setTahfidzList] = useState<TahfidzEvaluasi[]>([]);
+
+  // Tab utama: Halaqoh (Tahfidz) | KBM Pagi (Sekolah) | KBM Siang (Pondok)
+  const [activeTab, setActiveTab] = useState<'halaqoh' | 'kbm_pagi' | 'kbm_siang'>('halaqoh');
+
+  // Master Data
   const [santriList, setSantriList] = useState<Santri[]>([]);
   const [kelasList, setKelasList] = useState<Kelas[]>([]);
   const [asramaList, setAsramaList] = useState<Asrama[]>([]);
-  const [selectedKelasFilter, setSelectedKelasFilter] = useState('Semua');
-  const [selectedAsramaFilter, setSelectedAsramaFilter] = useState('Semua');
   const [isLoading, setIsLoading] = useState(true);
 
-  // Form State
-  const [formSantriId, setFormSantriId] = useState('');
+  // Filter Global untuk Riwayat
+  const [selectedKelasFilter, setSelectedKelasFilter] = useState('Semua');
+  const [selectedAsramaFilter, setSelectedAsramaFilter] = useState('Semua');
+
+  // Data List
+  const [tahfidzList, setTahfidzList] = useState<TahfidzEvaluasi[]>([]);
+  const [nilaiList, setNilaiList] = useState<NilaiAkademik[]>([]);
+
+  // Form State - Halaqoh / Tahfidz
+  const [formHalaqohSantriId, setFormHalaqohSantriId] = useState('');
   const [inputType, setInputType] = useState<'surah' | 'juz'>('surah');
   const [formSurah, setFormSurah] = useState(QURAN_SURAHS[0].name);
   const [formAyatStart, setFormAyatStart] = useState(1);
   const [formAyatEnd, setFormAyatEnd] = useState(7);
-  const [formNilai, setFormNilai] = useState('Mumtaz');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formNilaiHalaqoh, setFormNilaiHalaqoh] = useState('Mumtaz');
+  const [isSubmittingHalaqoh, setIsSubmittingHalaqoh] = useState(false);
+
+  // Form State - KBM Pagi & Siang
+  const [formKbmSantriId, setFormKbmSantriId] = useState('');
+  const [formMapel, setFormMapel] = useState('');
+  const [formNilaiAngka, setFormNilaiAngka] = useState<number>(85);
+  const [formPredikat, setFormPredikat] = useState('A');
+  const [formMateri, setFormMateri] = useState('');
+  const [formCatatan, setFormCatatan] = useState('');
+  const [isSubmittingKbm, setIsSubmittingKbm] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -47,18 +69,22 @@ export const AkademikTahfidzPage: React.FC = () => {
   const loadData = async () => {
     try {
       setIsLoading(true);
-      const [tData, sData, kList, aList] = await Promise.all([
+      const [tData, nData, sData, kList, aList] = await Promise.all([
         tahfidzService.getTahfidzList(),
+        akademikService.getNilaiList(),
         santriService.getAllSantri(role || undefined, user?.id),
         masterService.getKelasList(),
         masterService.getAsramaList(),
       ]);
       setTahfidzList(tData);
+      setNilaiList(nData);
       setSantriList(sData);
       setKelasList(kList);
       setAsramaList(aList);
+
       if (sData.length > 0) {
-        setFormSantriId(sData[0].id);
+        setFormHalaqohSantriId(sData[0].id);
+        setFormKbmSantriId(sData[0].id);
       }
     } catch (e) {
       console.error('Failed to load akademik data:', e);
@@ -66,6 +92,23 @@ export const AkademikTahfidzPage: React.FC = () => {
       setIsLoading(false);
     }
   };
+
+  // Helper mendapatkan nama kelas dari santri yang dipilih untuk KBM
+  const selectedKbmSantri = santriList.find((s) => s.id === formKbmSantriId);
+  const kbmSantriKelasNama = selectedKbmSantri?.kelas?.nama || 'Kelas 7 A';
+
+  // Daftar mata pelajaran dinamis berdasarkan santri & tab KBM yang aktif
+  const availableMapelList = getMapelByKelas(
+    kbmSantriKelasNama,
+    activeTab === 'kbm_pagi' ? 'KBM Pagi' : 'KBM Siang'
+  );
+
+  // Set default mapel saat tab atau santri berubah
+  useEffect(() => {
+    if (availableMapelList.length > 0 && (!formMapel || !availableMapelList.includes(formMapel))) {
+      setFormMapel(availableMapelList[0]);
+    }
+  }, [availableMapelList, activeTab, formKbmSantriId]);
 
   const handleSurahChange = (surahName: string) => {
     setFormSurah(surahName);
@@ -76,9 +119,10 @@ export const AkademikTahfidzPage: React.FC = () => {
     }
   };
 
+  // Submit Halaqoh (Tahfidz)
   const handleSubmitTahfidz = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formSantriId) {
+    if (!formHalaqohSantriId) {
       alert({
         title: 'Santri Belum Dipilih',
         message: 'Silakan pilih santri terlebih dahulu sebelum menyimpan penilaian.',
@@ -88,7 +132,7 @@ export const AkademikTahfidzPage: React.FC = () => {
     }
 
     try {
-      setIsSubmitting(true);
+      setIsSubmittingHalaqoh(true);
       const ayatString =
         inputType === 'surah'
           ? `${formAyatStart}-${formAyatEnd}`
@@ -97,17 +141,16 @@ export const AkademikTahfidzPage: React.FC = () => {
           : `Hal ${formAyatStart}-${formAyatEnd}`;
 
       await tahfidzService.createTahfidzEvaluasi({
-        santriId: formSantriId,
+        santriId: formHalaqohSantriId,
         surah: formSurah,
         ayat: ayatString,
-        nilai: formNilai,
+        nilai: formNilaiHalaqoh,
         penilaiId: user?.id,
       });
 
-      // Reload
       const updated = await tahfidzService.getTahfidzList();
       setTahfidzList(updated);
-      toast('Setoran tahfidz berhasil disimpan!', 'success');
+      toast('Setoran Halaqoh Al-Qur\'an berhasil disimpan!', 'success');
     } catch (err: any) {
       alert({
         title: 'Gagal Menyimpan Setoran',
@@ -115,13 +158,66 @@ export const AkademikTahfidzPage: React.FC = () => {
         type: 'error',
       });
     } finally {
-      setIsSubmitting(false);
+      setIsSubmittingHalaqoh(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
+  // Submit KBM Pagi / Siang
+  const handleSubmitKbm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formKbmSantriId) {
+      alert({
+        title: 'Santri Belum Dipilih',
+        message: 'Silakan pilih santri terlebih dahulu.',
+        type: 'warning',
+      });
+      return;
+    }
+    if (!formMapel) {
+      alert({
+        title: 'Mata Pelajaran Kosong',
+        message: 'Silakan pilih mata pelajaran dari kurikulum yang tersedia.',
+        type: 'warning',
+      });
+      return;
+    }
+
+    try {
+      setIsSubmittingKbm(true);
+      const kategori = activeTab === 'kbm_pagi' ? 'KBM Pagi' : 'KBM Siang';
+
+      await akademikService.createNilai({
+        santriId: formKbmSantriId,
+        kategori,
+        mataPelajaran: formMapel,
+        nilai: Number(formNilaiAngka) || 0,
+        predikat: formPredikat,
+        materi: formMateri.trim() || undefined,
+        catatan: formCatatan.trim() || undefined,
+        penilaiId: user?.id,
+      });
+
+      const updated = await akademikService.getNilaiList();
+      setNilaiList(updated);
+      setFormMateri('');
+      setFormCatatan('');
+      toast(`Nilai ${kategori} (${formMapel}) berhasil disimpan!`, 'success');
+    } catch (err: any) {
+      alert({
+        title: 'Tabel Belum Siap di Supabase',
+        message: err.message?.includes('schema cache') || err.message?.includes('nilai_akademik')
+          ? 'Tabel nilai_akademik belum dibuat di Supabase. Silakan jalankan file akademik_schema.sql di SQL Editor Supabase.'
+          : err.message,
+        type: 'error',
+      });
+    } finally {
+      setIsSubmittingKbm(false);
+    }
+  };
+
+  const handleDeleteTahfidz = async (id: string) => {
     const confirmed = await confirm({
-      title: 'Hapus Evaluasi Setoran',
+      title: 'Hapus Setoran Halaqoh',
       message: 'Apakah Anda yakin ingin menghapus data penilaian setoran ini?',
       confirmText: 'Hapus',
       cancelText: 'Batal',
@@ -131,17 +227,33 @@ export const AkademikTahfidzPage: React.FC = () => {
       try {
         await tahfidzService.deleteTahfidzEvaluasi(id);
         setTahfidzList((prev) => prev.filter((t) => t.id !== id));
-        toast('Data penilaian berhasil dihapus', 'info');
+        toast('Data setoran berhasil dihapus', 'info');
       } catch (err: any) {
-        alert({
-          title: 'Gagal Menghapus',
-          message: err.message,
-          type: 'error',
-        });
+        alert({ title: 'Gagal Menghapus', message: err.message, type: 'error' });
       }
     }
   };
 
+  const handleDeleteNilai = async (id: string) => {
+    const confirmed = await confirm({
+      title: 'Hapus Nilai Pelajaran',
+      message: 'Apakah Anda yakin ingin menghapus nilai mata pelajaran ini?',
+      confirmText: 'Hapus',
+      cancelText: 'Batal',
+      variant: 'danger',
+    });
+    if (confirmed) {
+      try {
+        await akademikService.deleteNilai(id);
+        setNilaiList((prev) => prev.filter((n) => n.id !== id));
+        toast('Nilai pelajaran berhasil dihapus', 'info');
+      } catch (err: any) {
+        alert({ title: 'Gagal Menghapus', message: err.message, type: 'error' });
+      }
+    }
+  };
+
+  // Filter List Halaqoh
   const filteredTahfidzList = tahfidzList.filter((t) => {
     const matchesKelas =
       selectedKelasFilter === 'Semua' ||
@@ -152,50 +264,76 @@ export const AkademikTahfidzPage: React.FC = () => {
     return matchesKelas && matchesAsrama;
   });
 
+  // Filter List KBM
+  const currentKbmKategori = activeTab === 'kbm_pagi' ? 'KBM Pagi' : 'KBM Siang';
+  const filteredKbmList = nilaiList.filter((n) => {
+    const matchesKategori = n.kategori === currentKbmKategori;
+    const matchesKelas =
+      selectedKelasFilter === 'Semua' ||
+      n.santri?.kelas?.nama === selectedKelasFilter ||
+      (n.santri as any)?.kelas_id === selectedKelasFilter;
+    const matchesAsrama =
+      selectedAsramaFilter === 'Semua' || n.santri?.asrama === selectedAsramaFilter;
+    return matchesKategori && matchesKelas && matchesAsrama;
+  });
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Akademik & Tahfidz</h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Progres Akademik & Halaqoh</h2>
         <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-          Input evaluasi capaian hafalan Al-Qur'an dan nilai mata pelajaran pondok
+          Kelola KBM Pagi (Sekolah), KBM Siang (Pondok), dan Setoran Hafalan Al-Qur'an (Halaqoh)
         </p>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-slate-200 gap-4">
+      {/* 3 Tab Navigation Sesuai Spesifikasi SantriQ */}
+      <div className="flex border-b border-slate-200 gap-2 sm:gap-4 overflow-x-auto">
         <button
-          onClick={() => setActiveTab('tahfidz')}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all ${
-            activeTab === 'tahfidz'
+          onClick={() => setActiveTab('halaqoh')}
+          className={`flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition-all ${
+            activeTab === 'halaqoh'
               ? 'border-[#435B48] text-[#435B48]'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <BookOpen className="h-4 w-4" />
-          <span>Setoran Tahfidz (Hafalan Al-Qur'an)</span>
+          <span>Halaqoh (Hafalan Al-Qur'an)</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('akademik')}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all ${
-            activeTab === 'akademik'
+          onClick={() => setActiveTab('kbm_pagi')}
+          className={`flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition-all ${
+            activeTab === 'kbm_pagi'
               ? 'border-[#435B48] text-[#435B48]'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Award className="h-4 w-4" />
-          <span>Nilai Mata Pelajaran Diniyah</span>
+          <Sun className="h-4 w-4 text-amber-500" />
+          <span>KBM Pagi (Sekolah Umum)</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('kbm_siang')}
+          className={`flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition-all ${
+            activeTab === 'kbm_siang'
+              ? 'border-[#435B48] text-[#435B48]'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Moon className="h-4 w-4 text-indigo-500" />
+          <span>KBM Siang (Pondok / Diniyah)</span>
         </button>
       </div>
 
-      {activeTab === 'tahfidz' ? (
+      {/* TAB 1: HALAQOH (TAHFIDZ AL-QUR'AN) */}
+      {activeTab === 'halaqoh' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Form: Input Setoran */}
+          {/* Left Form: Input Setoran Halaqoh */}
           <Card className="lg:col-span-1 p-6 space-y-4 h-fit">
             <h3 className="text-base font-bold text-[#435B48] flex items-center gap-2">
               <Plus className="h-4 w-4" />
-              <span>Input Setoran Hafalan Baru</span>
+              <span>Input Setoran Halaqoh</span>
             </h3>
 
             <form onSubmit={handleSubmitTahfidz} className="space-y-4">
@@ -204,8 +342,8 @@ export const AkademikTahfidzPage: React.FC = () => {
                   Santri *
                 </label>
                 <select
-                  value={formSantriId}
-                  onChange={(e) => setFormSantriId(e.target.value)}
+                  value={formHalaqohSantriId}
+                  onChange={(e) => setFormHalaqohSantriId(e.target.value)}
                   required
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
                 >
@@ -240,7 +378,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                     type="button"
                     onClick={() => {
                       setInputType('juz');
-                      setFormSurah(JUZ_LIST[0]);
+                      setFormSurah('Juz 1');
                     }}
                     className={`py-2 text-xs font-bold rounded-xl border transition-colors ${
                       inputType === 'juz'
@@ -261,7 +399,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                   <select
                     value={formSurah}
                     onChange={(e) => handleSurahChange(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
                   >
                     {QURAN_SURAHS.map((s) => (
                       <option key={s.number} value={s.name}>
@@ -278,11 +416,11 @@ export const AkademikTahfidzPage: React.FC = () => {
                   <select
                     value={formSurah}
                     onChange={(e) => setFormSurah(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
                   >
-                    {JUZ_LIST.map((j) => (
-                      <option key={j} value={j}>
-                        {j}
+                    {JUZ_LIST.map((juzName) => (
+                      <option key={juzName} value={juzName}>
+                        {juzName}
                       </option>
                     ))}
                   </select>
@@ -318,16 +456,16 @@ export const AkademikTahfidzPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-                  Predikat / Nilai Setoran
+                  Predikat / Tingkat Kelancaran
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {['Mumtaz', 'Jayyid Jiddan', 'Jayyid', 'Maqbul'].map((val) => (
                     <button
                       key={val}
                       type="button"
-                      onClick={() => setFormNilai(val)}
+                      onClick={() => setFormNilaiHalaqoh(val)}
                       className={`py-2 px-3 text-xs font-bold rounded-xl border transition-colors ${
-                        formNilai === val
+                        formNilaiHalaqoh === val
                           ? 'bg-[#E67E22] text-white border-[#E67E22]'
                           : 'bg-white text-slate-600 border-slate-200'
                       }`}
@@ -342,18 +480,18 @@ export const AkademikTahfidzPage: React.FC = () => {
                 type="submit"
                 variant="secondary"
                 size="md"
-                isLoading={isSubmitting}
+                isLoading={isSubmittingHalaqoh}
                 className="w-full mt-2"
               >
-                Simpan Setoran
+                Simpan Setoran Halaqoh
               </Button>
             </form>
           </Card>
 
-          {/* Right: History Feed */}
+          {/* Right: History Feed Halaqoh */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <h3 className="text-base font-bold text-[#435B48]">Riwayat Setoran Terbaru</h3>
+              <h3 className="text-base font-bold text-[#435B48]">Riwayat Setoran Halaqoh</h3>
 
               {/* Filter Per Kelas & Per Asrama */}
               <div className="flex items-center gap-2 flex-wrap">
@@ -390,7 +528,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                 <div className="p-12 text-center text-sm text-slate-400">Memuat setoran...</div>
               ) : filteredTahfidzList.length === 0 ? (
                 <div className="p-12 text-center text-slate-400 text-sm">
-                  Belum ada catatan setoran tahfidz pada filter ini.
+                  Belum ada catatan setoran halaqoh pada filter ini.
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
@@ -419,7 +557,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                           </span>
                         </div>
                         <p className="text-xs text-slate-400 mt-1">
-                          Penilai: {t.penilai?.name || 'Ustadz'} • {formatDate(t.created_at)}
+                          Musyrif: {t.penilai?.name || 'Ustadz'} • {formatDate(t.created_at)}
                         </p>
                       </div>
 
@@ -436,7 +574,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                           {t.nilai}
                         </Badge>
                         <button
-                          onClick={() => handleDelete(t.id)}
+                          onClick={() => handleDeleteTahfidz(t.id)}
                           className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -449,23 +587,248 @@ export const AkademikTahfidzPage: React.FC = () => {
             </Card>
           </div>
         </div>
-      ) : (
-        /* Tab Akademik Diniyah */
-        <Card className="p-8 text-center">
-          <Award className="mx-auto h-12 w-12 text-amber-500 mb-3" />
-          <h3 className="text-lg font-bold text-slate-800">Modul Nilai Rapor Diniyah</h3>
-          <p className="text-sm text-slate-500 max-w-md mx-auto mt-1">
-            Mencakup pencatatan nilai mata pelajaran Fiqih, Nahwu Shorof, Hadits Arbain, dan
-            Bahasa Arab santri terintegrasi dengan kelas ampunan.
-          </p>
-          <div className="mt-6 flex justify-center">
-            <Badge variant="primary" size="md">
-              Aktif & Terhubung ke Database
-            </Badge>
+      )}
+
+      {/* TAB 2 & 3: KBM PAGI & KBM SIANG */}
+      {(activeTab === 'kbm_pagi' || activeTab === 'kbm_siang') && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Form Input Nilai KBM */}
+          <Card className="lg:col-span-1 p-6 space-y-4 h-fit">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-[#435B48] flex items-center gap-2">
+                <Plus className="h-4 w-4" />
+                <span>Input Nilai {activeTab === 'kbm_pagi' ? 'KBM Pagi' : 'KBM Siang'}</span>
+              </h3>
+              <Badge variant={activeTab === 'kbm_pagi' ? 'warning' : 'primary'}>
+                {activeTab === 'kbm_pagi' ? 'Sekolah Umum' : 'Pondok / Diniyah'}
+              </Badge>
+            </div>
+
+            <form onSubmit={handleSubmitKbm} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                  Santri *
+                </label>
+                <select
+                  value={formKbmSantriId}
+                  onChange={(e) => setFormKbmSantriId(e.target.value)}
+                  required
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+                >
+                  {santriList.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.nama} ({s.kelas?.nama || '-'})
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Kurikulum aktif: <span className="font-semibold text-slate-600">{kbmSantriKelasNama}</span>
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                  Mata Pelajaran ({availableMapelList.length} Mapel Sesuai Kelas) *
+                </label>
+                <select
+                  value={formMapel}
+                  onChange={(e) => setFormMapel(e.target.value)}
+                  required
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+                >
+                  {availableMapelList.map((m, idx) => (
+                    <option key={m} value={m}>
+                      {idx + 1}. {m}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                    Nilai Angka (0-100)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={formNilaiAngka}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setFormNilaiAngka(val);
+                      if (val >= 90) setFormPredikat('A');
+                      else if (val >= 80) setFormPredikat('B');
+                      else if (val >= 70) setFormPredikat('C');
+                      else setFormPredikat('D');
+                    }}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                    Predikat
+                  </label>
+                  <select
+                    value={formPredikat}
+                    onChange={(e) => setFormPredikat(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none font-bold"
+                  >
+                    <option value="A">A (Sangat Baik)</option>
+                    <option value="B">B (Baik)</option>
+                    <option value="C">C (Cukup)</option>
+                    <option value="D">D (Kurang)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                  Ringkasan Materi / Bab (Opsional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Contoh: Bab 2 - Thaharah & Wudhu"
+                  value={formMateri}
+                  onChange={(e) => setFormMateri(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                  Catatan Guru / Musyrif (Opsional)
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Catatan perkembangan pemahaman santri..."
+                  value={formCatatan}
+                  onChange={(e) => setFormCatatan(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                variant="secondary"
+                size="md"
+                isLoading={isSubmittingKbm}
+                className="w-full mt-2"
+              >
+                Simpan Nilai {activeTab === 'kbm_pagi' ? 'KBM Pagi' : 'KBM Siang'}
+              </Button>
+            </form>
+          </Card>
+
+          {/* Right: History Feed KBM */}
+          <div className="lg:col-span-2 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 className="text-base font-bold text-[#435B48]">
+                Riwayat Nilai {activeTab === 'kbm_pagi' ? 'KBM Pagi (Sekolah)' : 'KBM Siang (Pondok)'}
+              </h3>
+
+              {/* Filter Per Kelas & Per Asrama */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <select
+                  value={selectedKelasFilter}
+                  onChange={(e) => setSelectedKelasFilter(e.target.value)}
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+                >
+                  <option value="Semua">🏫 Semua Kelas</option>
+                  {kelasList.map((k) => (
+                    <option key={k.id} value={k.nama}>
+                      {k.nama}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={selectedAsramaFilter}
+                  onChange={(e) => setSelectedAsramaFilter(e.target.value)}
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+                >
+                  <option value="Semua">🏠 Semua Asrama</option>
+                  {asramaList.map((a) => (
+                    <option key={a.id} value={a.nama}>
+                      {a.nama}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <Card className="p-0 overflow-hidden">
+              {isLoading ? (
+                <div className="p-12 text-center text-sm text-slate-400">Memuat data nilai...</div>
+              ) : filteredKbmList.length === 0 ? (
+                <div className="p-12 text-center text-slate-400 text-sm">
+                  Belum ada catatan nilai {currentKbmKategori} pada filter ini.
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
+                  {filteredKbmList.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-4 flex items-center justify-between hover:bg-slate-50/70 transition-colors"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="text-sm font-bold text-slate-900">
+                            {item.santri?.nama || 'Santri'}
+                          </h4>
+                          <span className="text-xs font-extrabold text-[#435B48] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
+                            📖 {item.mata_pelajaran}
+                          </span>
+                          {item.santri?.kelas?.nama && (
+                            <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">
+                              🏫 {item.santri.kelas.nama}
+                            </span>
+                          )}
+                          {item.santri?.asrama && (
+                            <span className="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-medium">
+                              🏠 {item.santri.asrama}
+                            </span>
+                          )}
+                        </div>
+
+                        {item.materi && (
+                          <p className="text-xs text-slate-700 font-medium">
+                            Materi: <span className="font-normal text-slate-600">{item.materi}</span>
+                          </p>
+                        )}
+
+                        {item.catatan && (
+                          <p className="text-xs text-slate-500 italic">
+                            Catatan: "{item.catatan}"
+                          </p>
+                        )}
+
+                        <p className="text-[11px] text-slate-400">
+                          Guru: {item.penilai?.name || 'Ustadz'} • {formatDate(item.created_at)}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <div className="text-right">
+                          <span className="text-lg font-extrabold text-[#435B48]">{item.nilai}</span>
+                          <span className="text-xs font-bold text-slate-400 ml-1">({item.predikat || 'A'})</span>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteNilai(item.id)}
+                          className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
           </div>
-        </Card>
+        </div>
       )}
     </div>
   );
 };
-

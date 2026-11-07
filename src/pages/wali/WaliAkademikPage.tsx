@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, Award, Calendar, CheckCircle } from 'lucide-react';
+import { BookOpen, Award, GraduationCap, Calendar, CheckCircle } from 'lucide-react';
 import { useWaliSantri } from '../../contexts/WaliSantriContext';
 import { tahfidzService } from '../../services/tahfidzService';
-import { TahfidzEvaluasi } from '../../types/database.types';
+import { akademikService } from '../../services/akademikService';
+import { TahfidzEvaluasi, NilaiAkademik } from '../../types/database.types';
 import { calculateTotalJuz } from '../../utils/tahfidzCalculator';
 import { formatDate } from '../../utils/formatters';
 import { Card } from '../../components/common/Card';
@@ -11,22 +12,30 @@ import { Badge } from '../../components/common/Badge';
 export const WaliAkademikPage: React.FC = () => {
   const { selectedSantri } = useWaliSantri();
   const [tahfidzList, setTahfidzList] = useState<TahfidzEvaluasi[]>([]);
-  const [activeTab, setActiveTab] = useState<'tahfidz' | 'diniyah'>('tahfidz');
+  const [nilaiPagiList, setNilaiPagiList] = useState<NilaiAkademik[]>([]);
+  const [nilaiSiangList, setNilaiSiangList] = useState<NilaiAkademik[]>([]);
+  const [activeTab, setActiveTab] = useState<'halaqoh' | 'pagi' | 'siang'>('halaqoh');
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     if (selectedSantri) {
-      loadTahfidz(selectedSantri.id);
+      loadAllData(selectedSantri.id);
     }
   }, [selectedSantri]);
 
-  const loadTahfidz = async (santriId: string) => {
+  const loadAllData = async (santriId: string) => {
     try {
       setIsLoading(true);
-      const data = await tahfidzService.getTahfidzList({ santriId });
-      setTahfidzList(data);
+      const [tahfidzData, nilaiPagiData, nilaiSiangData] = await Promise.all([
+        tahfidzService.getTahfidzList({ santriId }).catch(() => []),
+        akademikService.getNilaiList({ santriId, kategori: 'KBM Pagi' }).catch(() => []),
+        akademikService.getNilaiList({ santriId, kategori: 'KBM Siang' }).catch(() => [])
+      ]);
+      setTahfidzList(tahfidzData);
+      setNilaiPagiList(nilaiPagiData);
+      setNilaiSiangList(nilaiSiangData);
     } catch (e) {
-      console.error('Failed to load tahfidz:', e);
+      console.error('Failed to load academic data:', e);
     } finally {
       setIsLoading(false);
     }
@@ -43,17 +52,17 @@ export const WaliAkademikPage: React.FC = () => {
     <div className="space-y-5">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-[#435B48]">Akademik & Tahfidz</h2>
+        <h2 className="text-xl font-bold text-[#435B48]">Progres Akademik & Halaqoh</h2>
         <p className="text-xs text-slate-500 mt-0.5">
-          Progres hafalan Al-Qur'an dan evaluasi pembelajaran santri
+          Pantau capaian KBM Pagi (Sekolah), KBM Siang (Pondok), dan Halaqoh Al-Qur'an
         </p>
       </div>
 
-      {/* Progress Card */}
+      {/* Progress Card Tahfidz/Halaqoh */}
       <div className="rounded-3xl bg-gradient-to-br from-[#435B48] to-[#2E3E32] p-5 text-white shadow-sm">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-200">
-            Capaian Target Hafalan
+            Capaian Target Halaqoh (Tahfidz)
           </span>
           <span className="text-sm font-extrabold text-amber-300">
             {totalJuz} <span className="text-xs font-normal text-white/70">/ 30 Juz</span>
@@ -73,34 +82,47 @@ export const WaliAkademikPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-slate-200 gap-2">
+      {/* 3 Tabs Sesuai Spesifikasi */}
+      <div className="flex border-b border-slate-200 overflow-x-auto gap-2 scrollbar-none">
         <button
-          onClick={() => setActiveTab('tahfidz')}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 transition-all ${
-            activeTab === 'tahfidz'
+          onClick={() => setActiveTab('halaqoh')}
+          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 whitespace-nowrap transition-all ${
+            activeTab === 'halaqoh'
               ? 'border-[#435B48] text-[#435B48]'
               : 'border-transparent text-slate-400'
           }`}
         >
           <BookOpen className="h-4 w-4" />
-          <span>Riwayat Setoran ({tahfidzList.length})</span>
+          <span>Halaqoh Qur'an ({tahfidzList.length})</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('diniyah')}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 transition-all ${
-            activeTab === 'diniyah'
+          onClick={() => setActiveTab('pagi')}
+          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 whitespace-nowrap transition-all ${
+            activeTab === 'pagi'
+              ? 'border-[#435B48] text-[#435B48]'
+              : 'border-transparent text-slate-400'
+          }`}
+        >
+          <GraduationCap className="h-4 w-4" />
+          <span>KBM Pagi (Sekolah) ({nilaiPagiList.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('siang')}
+          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 whitespace-nowrap transition-all ${
+            activeTab === 'siang'
               ? 'border-[#435B48] text-[#435B48]'
               : 'border-transparent text-slate-400'
           }`}
         >
           <Award className="h-4 w-4" />
-          <span>Nilai Diniyah</span>
+          <span>KBM Siang (Pondok) ({nilaiSiangList.length})</span>
         </button>
       </div>
 
-      {activeTab === 'tahfidz' ? (
+      {/* Konten Tab 1: Halaqoh */}
+      {activeTab === 'halaqoh' && (
         <div className="space-y-3">
           {isLoading ? (
             <div className="py-12 text-center text-xs text-slate-400">Memuat setoran...</div>
@@ -118,7 +140,7 @@ export const WaliAkademikPage: React.FC = () => {
                     <span className="text-xs text-slate-500">• Ayat {t.ayat}</span>
                   </div>
                   <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-1">
-                    <span>Penilai: {t.penilai?.name || 'Ustadz'}</span>
+                    <span>Penilai: {t.penilai?.name || 'Ustadz / Musyrif'}</span>
                     <span>•</span>
                     <span>{formatDate(t.created_at)}</span>
                   </div>
@@ -139,17 +161,113 @@ export const WaliAkademikPage: React.FC = () => {
             ))
           )}
         </div>
-      ) : (
-        <Card className="p-6 text-center">
-          <Award className="mx-auto h-10 w-10 text-amber-500 mb-2" />
-          <h4 className="text-sm font-bold text-slate-800">Rapor Diniyah Pesantren</h4>
-          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-            Evaluasi berkala mata pelajaran Fiqih, Nahwu, Hadits, dan Bahasa Arab santri
-            di bawah bimbingan wali kelas.
-          </p>
-        </Card>
+      )}
+
+      {/* Konten Tab 2: KBM Pagi (Sekolah Umum) */}
+      {activeTab === 'pagi' && (
+        <div className="space-y-3">
+          {isLoading ? (
+            <div className="py-12 text-center text-xs text-slate-400">Memuat nilai KBM Pagi...</div>
+          ) : nilaiPagiList.length === 0 ? (
+            <Card className="py-12 text-center text-slate-400">
+              <GraduationCap className="mx-auto h-10 w-10 text-slate-300 mb-2 stroke-1" />
+              <p className="text-xs font-semibold">Belum ada penilaian KBM Pagi (Sekolah) tercatat.</p>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Mata pelajaran: MTK, IPA, IPS, B. Inggris, B. Indo, TIK, SBM, PKN, PAI, B. Arab, SBQ.
+              </p>
+            </Card>
+          ) : (
+            nilaiPagiList.map((item) => (
+              <Card key={item.id} className="p-4 flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700">
+                      {item.mata_pelajaran}
+                    </span>
+                    {item.materi && (
+                      <span className="text-xs text-slate-600 font-medium">
+                        {item.materi}
+                      </span>
+                    )}
+                  </div>
+                  {item.catatan && (
+                    <p className="text-xs text-slate-500 mt-1 italic">
+                      "{item.catatan}"
+                    </p>
+                  )}
+                  <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-1.5">
+                    <span>Penilai: {item.penilai?.name || 'Guru Pengampu'}</span>
+                    <span>•</span>
+                    <span>{formatDate(item.created_at)}</span>
+                  </div>
+                </div>
+
+                <div className="text-right pl-3">
+                  <div className="text-base font-extrabold text-[#435B48]">
+                    {item.nilai}
+                  </div>
+                  <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                    Predikat {item.predikat || 'A'}
+                  </span>
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* Konten Tab 3: KBM Siang (Pondok / Diniyah) */}
+      {activeTab === 'siang' && (
+        <div className="space-y-3">
+          {isLoading ? (
+            <div className="py-12 text-center text-xs text-slate-400">Memuat nilai KBM Siang...</div>
+          ) : nilaiSiangList.length === 0 ? (
+            <Card className="py-12 text-center text-slate-400">
+              <Award className="mx-auto h-10 w-10 text-slate-300 mb-2 stroke-1" />
+              <p className="text-xs font-semibold">Belum ada penilaian KBM Siang (Pondok) tercatat.</p>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Mata pelajaran: Tajwid, Akidah, Fiqih, Hadits, Sirah, Nahwu, Sorof, Ta'bir, Qiroah, Mahfudzot.
+              </p>
+            </Card>
+          ) : (
+            nilaiSiangList.map((item) => (
+              <Card key={item.id} className="p-4 flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800">
+                      {item.mata_pelajaran}
+                    </span>
+                    {item.materi && (
+                      <span className="text-xs text-slate-600 font-medium">
+                        {item.materi}
+                      </span>
+                    )}
+                  </div>
+                  {item.catatan && (
+                    <p className="text-xs text-slate-500 mt-1 italic">
+                      "{item.catatan}"
+                    </p>
+                  )}
+                  <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-1.5">
+                    <span>Penilai: {item.penilai?.name || 'Ustadz Pengampu'}</span>
+                    <span>•</span>
+                    <span>{formatDate(item.created_at)}</span>
+                  </div>
+                </div>
+
+                <div className="text-right pl-3">
+                  <div className="text-base font-extrabold text-[#435B48]">
+                    {item.nilai}
+                  </div>
+                  <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                    Predikat {item.predikat || 'A'}
+                  </span>
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
       )}
     </div>
   );
 };
-
