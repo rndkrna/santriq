@@ -45,8 +45,42 @@ export const WaliAkademikPage: React.FC = () => {
     return <div className="py-12 text-center text-slate-400">Pilih santri terlebih dahulu.</div>;
   }
 
+  // Capaian Halaqoh
   const totalJuz = calculateTotalJuz(tahfidzList);
   const hafalanPercent = Math.min(100, Math.round((totalJuz / 30) * 100));
+
+  // Capaian KBM Pagi
+  const avgPagi =
+    nilaiPagiList.length > 0
+      ? Math.round(
+          nilaiPagiList.reduce((acc, c) => acc + (Number(c.nilai) || 0), 0) /
+            nilaiPagiList.length
+        )
+      : 0;
+  const evaluatedMapelPagi = new Set(nilaiPagiList.map((n) => n.mata_pelajaran)).size;
+  const targetMapelPagi = 11;
+  const pagiPercent = Math.min(
+    100,
+    Math.round((evaluatedMapelPagi / targetMapelPagi) * 100)
+  );
+
+  // Capaian KBM Siang
+  const avgSiang =
+    nilaiSiangList.length > 0
+      ? Math.round(
+          nilaiSiangList.reduce((acc, c) => acc + (Number(c.nilai) || 0), 0) /
+            nilaiSiangList.length
+        )
+      : 0;
+  const evaluatedMapelSiang = new Set(nilaiSiangList.map((n) => n.mata_pelajaran)).size;
+  const isKelasAtas =
+    selectedSantri?.kelas?.nama?.includes('9') ||
+    selectedSantri?.kelas?.nama?.includes('10');
+  const targetMapelSiang = isKelasAtas ? 11 : 10;
+  const siangPercent = Math.min(
+    100,
+    Math.round((evaluatedMapelSiang / targetMapelSiang) * 100)
+  );
 
   return (
     <div className="space-y-5">
@@ -58,29 +92,85 @@ export const WaliAkademikPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Progress Card Tahfidz/Halaqoh */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#435B48] to-[#2E3E32] p-5 text-white shadow-sm">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-200">
-            Capaian Target Halaqoh (Tahfidz)
-          </span>
-          <span className="text-sm font-extrabold text-amber-300">
-            {totalJuz} <span className="text-xs font-normal text-white/70">/ 30 Juz</span>
-          </span>
-        </div>
+      {/* Progress Card Dinamis Mengikuti Tab yang Diklik */}
+      {activeTab === 'halaqoh' && (
+        <div className="rounded-3xl bg-gradient-to-br from-[#435B48] to-[#2E3E32] p-5 text-white shadow-sm transition-all duration-300">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-200">
+              Capaian Target Halaqoh (Tahfidz)
+            </span>
+            <span className="text-sm font-extrabold text-amber-300">
+              {totalJuz} <span className="text-xs font-normal text-white/70">/ 30 Juz</span>
+            </span>
+          </div>
 
-        <div className="w-full bg-white/20 rounded-full h-2.5 overflow-hidden my-3">
-          <div
-            className="bg-emerald-400 h-2.5 rounded-full transition-all duration-500"
-            style={{ width: `${hafalanPercent}%` }}
-          />
-        </div>
+          <div className="w-full bg-white/20 rounded-full h-2.5 overflow-hidden my-3">
+            <div
+              className="bg-emerald-400 h-2.5 rounded-full transition-all duration-500"
+              style={{ width: `${hafalanPercent}%` }}
+            />
+          </div>
 
-        <div className="flex items-center justify-between text-xs text-white/80">
-          <span>{hafalanPercent}% Tuntas Teruji</span>
-          <span>{tahfidzList.length} Kali Setoran</span>
+          <div className="flex items-center justify-between text-xs text-white/80">
+            <span>{hafalanPercent}% Tuntas Teruji</span>
+            <span>{tahfidzList.length} Kali Setoran</span>
+          </div>
         </div>
-      </div>
+      )}
+
+      {activeTab === 'pagi' && (
+        <div className="rounded-3xl bg-gradient-to-br from-[#1E3A8A] to-[#1E293B] p-5 text-white shadow-sm transition-all duration-300">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-sky-200">
+              Capaian KBM Pagi (Sekolah Umum)
+            </span>
+            <span className="text-sm font-extrabold text-amber-300">
+              {avgPagi > 0 ? `Rata-rata: ${avgPagi}` : 'Belum Ada Penilaian'}
+            </span>
+          </div>
+
+          <div className="w-full bg-white/20 rounded-full h-2.5 overflow-hidden my-3">
+            <div
+              className="bg-sky-400 h-2.5 rounded-full transition-all duration-500"
+              style={{ width: `${avgPagi > 0 ? avgPagi : pagiPercent}%` }}
+            />
+          </div>
+
+          <div className="flex items-center justify-between text-xs text-white/80">
+            <span>
+              {evaluatedMapelPagi} / {targetMapelPagi} Mata Pelajaran ({pagiPercent}% Tuntas)
+            </span>
+            <span>{nilaiPagiList.length} Evaluasi Nilai</span>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'siang' && (
+        <div className="rounded-3xl bg-gradient-to-br from-[#2D5A3C] to-[#1E3E2B] p-5 text-white shadow-sm transition-all duration-300">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-200">
+              Capaian KBM Siang (Pondok / Diniyah)
+            </span>
+            <span className="text-sm font-extrabold text-amber-300">
+              {avgSiang > 0 ? `Rata-rata: ${avgSiang}` : 'Belum Ada Penilaian'}
+            </span>
+          </div>
+
+          <div className="w-full bg-white/20 rounded-full h-2.5 overflow-hidden my-3">
+            <div
+              className="bg-emerald-400 h-2.5 rounded-full transition-all duration-500"
+              style={{ width: `${avgSiang > 0 ? avgSiang : siangPercent}%` }}
+            />
+          </div>
+
+          <div className="flex items-center justify-between text-xs text-white/80">
+            <span>
+              {evaluatedMapelSiang} / {targetMapelSiang} Mata Pelajaran ({siangPercent}% Tuntas)
+            </span>
+            <span>{nilaiSiangList.length} Evaluasi Nilai</span>
+          </div>
+        </div>
+      )}
 
       {/* 3 Tabs Sesuai Spesifikasi */}
       <div className="flex border-b border-slate-200 overflow-x-auto gap-2 scrollbar-none">
