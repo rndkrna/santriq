@@ -13,8 +13,8 @@ export interface SocialMediaItem {
 export const PONDOK_CONFIG = {
   nama: 'Pondok Pesantren SantriQ',
   tagline: 'Mencetak Generasi Qur\'ani, Berilmu, dan Berakhlak Karimah',
-  alamat: 'Jl. Pesantren No. 45, RT 02 / RW 05, Kel. Harapan Maju, Kec. Rumbai Barat, Pekanbaru, Riau 28265',
-  googleMapsUrl: 'https://maps.google.com/?q=Pondok+Pesantren',
+  alamat: 'Jln. Pattimura, RT 001/RW 001, Telaga Punggur, Kelurahan Kabil, Kecamatan Nongsa, Kota Batam, Kepulauan Riau',
+  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Jln.+Pattimura+Telaga+Punggur+Kelurahan+Kabil+Kecamatan+Nongsa+Kota+Batam',
   telepon: '0812-3456-7890',
   whatsappUrl: 'https://wa.me/6281234567890',
   email: 'sekretariat@santriq.ponpes.id',
