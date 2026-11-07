@@ -51,3 +51,4 @@ export const PONDOK_CONFIG = {
     },
   },
 };
+

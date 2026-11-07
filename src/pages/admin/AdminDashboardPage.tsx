@@ -166,14 +166,23 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         {isSuperAdmin && (
-          <Button
-            variant="secondary"
-            icon={<Plus className="h-4 w-4" />}
-            onClick={() => navigate('/admin/santri')}
-            className="shrink-0"
-          >
-            Tambah Santri
-          </Button>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Button
+              variant="secondary"
+              icon={<Megaphone className="h-4 w-4" />}
+              onClick={() => navigate('/admin/pengumuman')}
+            >
+              Buat Pengumuman
+            </Button>
+            <Button
+              variant="outline"
+              className="bg-white/10 text-white border-white/20 hover:bg-white/20"
+              icon={<Plus className="h-4 w-4" />}
+              onClick={() => navigate('/admin/santri')}
+            >
+              Tambah Santri
+            </Button>
+          </div>
         )}
       </div>
 

@@ -12,6 +12,7 @@ import {
   Calendar,
   Send,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { pengumumanService } from '../../services/pengumumanService';
@@ -23,8 +24,11 @@ import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
 
 export const PengumumanPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const { confirm, alert, toast } = useDialog();
+  const navigate = useNavigate();
+
+  const isSuperAdmin = role === 'super_admin' || role === 'admin';
 
   const [pengumumanList, setPengumumanList] = useState<Pengumuman[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -46,8 +50,12 @@ export const PengumumanPage: React.FC = () => {
   const [existingFileType, setExistingFileType] = useState<'image' | 'pdf' | null>(null);
 
   useEffect(() => {
+    if (!isSuperAdmin) {
+      navigate('/admin', { replace: true });
+      return;
+    }
     loadPengumuman();
-  }, []);
+  }, [isSuperAdmin, navigate]);
 
   const loadPengumuman = async () => {
     try {
