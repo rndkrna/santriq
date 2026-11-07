@@ -6,10 +6,25 @@ import {
   Search,
   Building,
   DoorOpen,
+  Calendar,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  Printer,
+  LayoutGrid,
+  ListFilter,
+  CheckCircle,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
-import { absensiService, AbsensiItem, RekapAbsensi } from '../../services/absensiService';
+import {
+  absensiService,
+  AbsensiItem,
+  RekapAbsensi,
+  RekapHarianMapel,
+  RekapHariItem,
+  RekapMapelItem,
+} from '../../services/absensiService';
 import { masterService } from '../../services/masterService';
 import { santriService } from '../../services/santriService';
 import { Absensi, Kelas, Asrama, Santri } from '../../types/database.types';
@@ -448,7 +463,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
   );
 };
 
-// --- Tab 2: Rekap Absensi (Per Kelas & Per Asrama) ---
+// --- Tab 2: Rekap Absensi (Per Kelas & Per Asrama & Per Mapel) ---
 interface RekapTabProps {
   kelasList: Kelas[];
   asramaList: Asrama[];
@@ -459,7 +474,11 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
   const [selectedKelasId, setSelectedKelasId] = useState('');
   const [selectedAsrama, setSelectedAsrama] = useState('');
   const [selectedMapel, setSelectedMapel] = useState('Semua');
+  const [searchSantri, setSearchSantri] = useState('');
+  const [viewMode, setViewMode] = useState<'detail' | 'table'>('detail');
   const [rekapList, setRekapList] = useState<RekapAbsensi[]>([]);
+  const [detailList, setDetailList] = useState<RekapHarianMapel[]>([]);
+  const [expandedSantri, setExpandedSantri] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(false);
 
   const selectedKelas = kelasList.find((k) => k.id === selectedKelasId);
@@ -469,15 +488,30 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
   const loadRekap = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await absensiService.getRekapAbsensi(
-        bulan,
-        selectedKelasId || undefined,
-        selectedAsrama || undefined,
-        selectedMapel !== 'Semua' ? selectedMapel : undefined
-      );
-      setRekapList(data);
+      const [rekapData, detailData] = await Promise.all([
+        absensiService.getRekapAbsensi(
+          bulan,
+          selectedKelasId || undefined,
+          selectedAsrama || undefined,
+          selectedMapel !== 'Semua' ? selectedMapel : undefined
+        ),
+        absensiService.getRekapDetailHarian(
+          bulan,
+          selectedKelasId || undefined,
+          selectedAsrama || undefined,
+          selectedMapel !== 'Semua' ? selectedMapel : undefined
+        ),
+      ]);
+      setRekapList(rekapData);
+      setDetailList(detailData);
+      // Buka semua santri secara default jika hasil sedikit
+      const initialExpanded: Record<string, boolean> = {};
+      detailData.forEach((s) => {
+        initialExpanded[s.santri_id] = true;
+      });
+      setExpandedSantri(initialExpanded);
     } catch (e) {
-      console.error('Gagal memuat rekap:', e);
+      console.error('Gagal memuat rekap absensi:', e);
     } finally {
       setIsLoading(false);
     }
@@ -487,15 +521,69 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
     loadRekap();
   }, [loadRekap]);
 
+  const toggleExpand = (santriId: string) => {
+    setExpandedSantri((prev) => ({
+      ...prev,
+      [santriId]: !prev[santriId],
+    }));
+  };
+
+  const handleToggleAll = (expand: boolean) => {
+    const updated: Record<string, boolean> = {};
+    detailList.forEach((s) => {
+      updated[s.santri_id] = expand;
+    });
+    setExpandedSantri(updated);
+  };
+
+  const handleExportCSV = () => {
+    const rows: string[][] = [
+      ['Nama Santri', 'Kelas', 'Asrama', 'Hari & Tanggal', 'Mata Pelajaran', 'Status Kehadiran', 'Keterangan'],
+    ];
+
+    detailList.forEach((s) => {
+      s.hari_list.forEach((h) => {
+        h.mapel_list.forEach((m) => {
+          rows.push([
+            `"${s.nama}"`,
+            `"${s.kelas_nama}"`,
+            `"${s.asrama || '-'}"`,
+            `"${h.tanggal_formatted}"`,
+            `"${m.mata_pelajaran}"`,
+            `"${m.status}"`,
+            `"${m.keterangan || ''}"`,
+          ]);
+        });
+      });
+    });
+
+    const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + rows.map((e) => e.join(',')).join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `Rekap_Absensi_Mapel_${bulan}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const getPersentaseBadge = (pct: number) => {
     if (pct >= 80) return 'success';
     if (pct >= 60) return 'warning';
     return 'danger';
   };
 
+  const filteredDetailList = detailList.filter((s) =>
+    s.nama.toLowerCase().includes(searchSantri.toLowerCase())
+  );
+
+  const filteredRekapList = rekapList.filter((s) =>
+    s.nama.toLowerCase().includes(searchSantri.toLowerCase())
+  );
+
   return (
     <div className="space-y-5">
-      {/* Filter */}
+      {/* Filter Card */}
       <Card className="p-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
@@ -558,55 +646,267 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
           </div>
         </div>
 
-        {/* Info Mode Rekap */}
-        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>
-            {selectedMapel === 'Semua'
-              ? '📊 Mode: Akumulasi seluruh jam pelajaran (total pertemuan gabungan).'
-              : `📚 Mode: Rekap presensi khusus mata pelajaran ${selectedMapel}.`}
-          </span>
-          <span className="font-semibold text-[#435B48]">
-            Periode: {bulan}
-          </span>
+        {/* Info Mode Rekap & Search Santri */}
+        <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Cari nama santri (misal: Fauzan)..."
+              value={searchSantri}
+              onChange={(e) => setSearchSantri(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 self-end sm:self-auto">
+            {/* View Mode Switcher */}
+            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
+              <button
+                onClick={() => setViewMode('detail')}
+                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                  viewMode === 'detail'
+                    ? 'bg-white text-[#435B48] shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>Rincian Santri & Mapel</span>
+              </button>
+              <button
+                onClick={() => setViewMode('table')}
+                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                  viewMode === 'table'
+                    ? 'bg-white text-[#435B48] shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>Tabel Ringkasan</span>
+              </button>
+            </div>
+          </div>
         </div>
       </Card>
 
-      {/* Export Button */}
-      <div className="flex justify-end">
-        <Button variant="outline" size="sm" icon={<Download className="h-4 w-4" />}>
-          Export Rekap
-        </Button>
+      {/* Action Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="text-slate-500">
+          Menampilkan <span className="font-bold text-[#435B48]">{filteredDetailList.length}</span> santri • Periode: <span className="font-semibold text-slate-700">{bulan}</span>
+          {selectedMapel !== 'Semua' && (
+            <span className="ml-2 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
+              Mapel: {selectedMapel}
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {viewMode === 'detail' && (
+            <>
+              <button
+                onClick={() => handleToggleAll(true)}
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium"
+              >
+                Buka Semua
+              </button>
+              <button
+                onClick={() => handleToggleAll(false)}
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium"
+              >
+                Tutup Semua
+              </button>
+            </>
+          )}
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.print()}
+            icon={<Printer className="h-4 w-4" />}
+          >
+            Cetak
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportCSV}
+            icon={<Download className="h-4 w-4" />}
+          >
+            Export CSV
+          </Button>
+        </div>
       </div>
 
-      {/* Tabel Rekap */}
-      <Card className="p-0 overflow-hidden">
-        {isLoading ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
-          </div>
-        ) : rekapList.length === 0 ? (
-          <div className="text-center py-16 text-slate-400">
-            <FileText className="h-10 w-10 mx-auto mb-3 opacity-30" />
-            <p className="font-semibold text-sm">Belum ada data rekap</p>
-            <p className="text-xs mt-1">Belum ada absensi yang diinput pada periode atau filter ini</p>
-          </div>
-        ) : (
+      {/* Konten Rekap */}
+      {isLoading ? (
+        <div className="flex items-center justify-center py-16">
+          <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
+        </div>
+      ) : filteredDetailList.length === 0 ? (
+        <Card className="text-center py-16 text-slate-400">
+          <FileText className="h-10 w-10 mx-auto mb-3 opacity-30" />
+          <p className="font-semibold text-sm">Belum ada data rekap presensi</p>
+          <p className="text-xs mt-1">
+            Belum ada absensi yang diinput pada periode atau kata kunci santri ini
+          </p>
+        </Card>
+      ) : viewMode === 'detail' ? (
+        /* ================= TAMPILAN 1: RINCIAN PER SANTRI & PER MAPEL (PERSIS CONTOH USER) ================= */
+        <div className="space-y-4">
+          {filteredDetailList.map((santri) => {
+            const isExpanded = expandedSantri[santri.santri_id] ?? true;
+            return (
+              <div
+                key={santri.santri_id}
+                className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden transition-all"
+              >
+                {/* Header Santri: Fauzan */}
+                <div
+                  onClick={() => toggleExpand(santri.santri_id)}
+                  className="p-4 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/80 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-xl bg-[#435B48]/10 text-[#435B48] flex items-center justify-center font-extrabold text-sm border border-[#435B48]/20">
+                      {santri.nama.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-bold text-slate-800 text-sm sm:text-base">
+                          {santri.nama}
+                        </h3>
+                        <Badge variant={getPersentaseBadge(santri.stats.persentase)}>
+                          {santri.stats.persentase}% Hadir
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        🏫 {santri.kelas_nama}
+                        {santri.asrama && santri.asrama !== '-' ? ` • 🏠 ${santri.asrama}` : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 self-end sm:self-center">
+                    <div className="flex items-center gap-2 text-xs text-slate-600 font-medium bg-slate-100/80 px-3 py-1.5 rounded-xl border border-slate-200/60">
+                      <span className="text-emerald-700 font-bold">{santri.stats.hadir} Hadir</span>
+                      <span>•</span>
+                      <span className="text-amber-700 font-bold">{santri.stats.sakit} Sakit</span>
+                      <span>•</span>
+                      <span className="text-sky-700 font-bold">{santri.stats.izin} Izin</span>
+                      <span>•</span>
+                      <span className="text-rose-700 font-bold">{santri.stats.alpha} Alpha</span>
+                    </div>
+
+                    <div className="text-slate-400 hover:text-slate-600 p-1">
+                      {isExpanded ? (
+                        <ChevronUp className="h-5 w-5" />
+                      ) : (
+                        <ChevronDown className="h-5 w-5" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Konten Harian Santri: Hari Senin -> Mapel IPS: Hadir, dll */}
+                {isExpanded && (
+                  <div className="p-4 space-y-3 bg-white">
+                    {santri.hari_list.length === 0 ? (
+                      <div className="text-center py-6 text-slate-400 text-xs">
+                        Belum ada catatan presensi pada bulan ini
+                      </div>
+                    ) : (
+                      santri.hari_list.map((hari) => (
+                        <div
+                          key={hari.tanggal}
+                          className="border border-slate-200/80 rounded-xl p-3.5 bg-slate-50/40 hover:bg-slate-50 transition-colors"
+                        >
+                          {/* Label Hari: Hari Senin, 04 November 2024 */}
+                          <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-200/70">
+                            <div className="flex items-center gap-2">
+                              <Calendar className="h-4 w-4 text-[#435B48]" />
+                              <span className="font-bold text-xs text-slate-800">
+                                {hari.tanggal_formatted}
+                              </span>
+                            </div>
+                            <span className="text-[11px] font-medium text-slate-500">
+                              {hari.mapel_list.length} Pertemuan
+                            </span>
+                          </div>
+
+                          {/* Detail Setiap Mata Pelajaran & Kehadiran */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            {hari.mapel_list.map((mapelItem, mIdx) => {
+                              const cfg = STATUS_CONFIG[mapelItem.status as StatusAbsensi];
+                              return (
+                                <div
+                                  key={mIdx}
+                                  className="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs hover:border-[#435B48]/40 transition-all"
+                                >
+                                  <div className="min-w-0 pr-2">
+                                    <div className="flex items-center gap-1.5">
+                                      <BookOpen className="h-3.5 w-3.5 text-[#435B48] shrink-0" />
+                                      <span className="text-xs font-bold text-slate-800 truncate">
+                                        Mata Pelajaran {mapelItem.mata_pelajaran}
+                                      </span>
+                                    </div>
+                                    {mapelItem.keterangan && (
+                                      <p className="text-[11px] text-slate-500 mt-0.5 truncate pl-5">
+                                        {mapelItem.keterangan}
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  <Badge variant={cfg?.badgeVariant || 'neutral'}>
+                                    {cfg?.emoji} {mapelItem.status}
+                                  </Badge>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        /* ================= TAMPILAN 2: TABEL RINGKASAN PERSENTASE ================= */
+        <Card className="p-0 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-100">
-                  <th className="text-left px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Nama Santri</th>
-                  <th className="text-left px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Kelas & Asrama</th>
-                  <th className="text-center px-3 py-3 text-xs font-bold text-slate-600 uppercase">Total Sesi</th>
-                  <th className="text-center px-3 py-3 text-xs font-bold text-emerald-600 uppercase">Hadir</th>
-                  <th className="text-center px-3 py-3 text-xs font-bold text-amber-600 uppercase">Sakit</th>
-                  <th className="text-center px-3 py-3 text-xs font-bold text-sky-600 uppercase">Izin</th>
-                  <th className="text-center px-3 py-3 text-xs font-bold text-rose-600 uppercase">Alpha</th>
-                  <th className="text-center px-3 py-3 text-xs font-bold text-slate-500 uppercase">% Hadir</th>
+                  <th className="text-left px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">
+                    Nama Santri
+                  </th>
+                  <th className="text-left px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">
+                    Kelas & Asrama
+                  </th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-slate-600 uppercase">
+                    Total Sesi
+                  </th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-emerald-600 uppercase">
+                    Hadir
+                  </th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-amber-600 uppercase">
+                    Sakit
+                  </th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-sky-600 uppercase">
+                    Izin
+                  </th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-rose-600 uppercase">
+                    Alpha
+                  </th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-slate-500 uppercase">
+                    % Hadir
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
-                {rekapList.map((r) => (
+                {filteredRekapList.map((r) => (
                   <tr key={r.santri_id} className="hover:bg-slate-50/50 transition-colors">
                     <td className="px-4 py-3">
                       <p className="font-semibold text-slate-800 text-sm">{r.nama}</p>
@@ -644,8 +944,8 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
               </tbody>
             </table>
           </div>
-        )}
-      </Card>
+        </Card>
+      )}
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, Calendar, BookOpen } from 'lucide-react';
 import { useWaliSantri } from '../../contexts/WaliSantriContext';
 import { absensiService } from '../../services/absensiService';
 import { Absensi } from '../../types/database.types';
@@ -72,6 +72,13 @@ function formatTanggalIndo(tanggal: string): string {
   const bulanNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const [y, m, d] = tanggal.split('-').map(Number);
   return `${d} ${bulanNames[m - 1]} ${y}`;
+}
+
+function getNamaHariIndo(tanggal: string): string {
+  const hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const [y, m, d] = tanggal.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  return hariNames[date.getDay()] || 'Hari';
 }
 
 function formatMonthIndo(bulan: string): string {
@@ -259,49 +266,97 @@ export const WaliAbsensiPage: React.FC = () => {
             </div>
           </Card>
 
-          {/* Daftar Riwayat */}
-          <Card className="p-0 overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-100">
-              <p className="text-sm font-bold text-slate-700">Riwayat Absensi</p>
+          {/* Daftar Riwayat Harian Per Mata Pelajaran */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <p className="text-sm font-bold text-slate-700">Rincian Kehadiran Per Mata Pelajaran</p>
+              <span className="text-xs text-slate-400">Total {absensiList.length} Sesi Pertemuan</span>
             </div>
+
             {absensiList.length === 0 ? (
-              <div className="text-center py-10 text-slate-400">
+              <Card className="text-center py-10 text-slate-400">
                 <ClipboardList className="h-8 w-8 mx-auto mb-2 opacity-30" />
                 <p className="text-sm font-semibold">Belum ada catatan absensi</p>
-                <p className="text-xs mt-1">Data akan muncul setelah admin mencatat kehadiran</p>
-              </div>
+                <p className="text-xs mt-1">Data akan muncul setelah ustadz/guru mencatat kehadiran</p>
+              </Card>
             ) : (
-              <div className="divide-y divide-slate-50">
-                {absensiList.map((a) => {
-                  const cfg = STATUS_CONFIG[a.status as StatusAbsensi];
-                  return (
-                    <div key={a.id} className="flex items-center justify-between px-4 py-3">
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <p className="text-sm font-semibold text-slate-800">
-                            {formatTanggalIndo(a.tanggal)}
-                          </p>
-                          {(a.mata_pelajaran || a.keterangan?.includes('[Mapel:')) && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">
-                              📚 {a.mata_pelajaran || a.keterangan?.match(/\[Mapel:\s*(.*?)\]/)?.[1] || 'Mapel'}
+              (() => {
+                // Kelompokkan per tanggal
+                const dateGroups: Record<string, Absensi[]> = {};
+                absensiList.forEach((a) => {
+                  if (!dateGroups[a.tanggal]) dateGroups[a.tanggal] = [];
+                  dateGroups[a.tanggal].push(a);
+                });
+                const sortedDates = Object.keys(dateGroups).sort((a, b) => b.localeCompare(a));
+
+                return (
+                  <div className="space-y-3">
+                    {sortedDates.map((tgl) => {
+                      const items = dateGroups[tgl];
+                      return (
+                        <div
+                          key={tgl}
+                          className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3.5 space-y-2.5"
+                        >
+                          {/* Label Hari */}
+                          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                            <div className="flex items-center gap-2">
+                              <Calendar className="h-4 w-4 text-[#435B48]" />
+                              <span className="text-xs font-bold text-slate-800">
+                                Hari {getNamaHariIndo(tgl)}, {formatTanggalIndo(tgl)}
+                              </span>
+                            </div>
+                            <span className="text-[10px] text-slate-400 font-medium">
+                              {items.length} Mapel
                             </span>
-                          )}
+                          </div>
+
+                          {/* Sesi Mata Pelajaran */}
+                          <div className="grid grid-cols-1 gap-2">
+                            {items.map((a) => {
+                              const cfg = STATUS_CONFIG[a.status as StatusAbsensi];
+                              const mapelName =
+                                a.mata_pelajaran ||
+                                a.keterangan?.match(/\[Mapel:\s*(.*?)\]/)?.[1] ||
+                                'Umum';
+                              const cleanKet = a.keterangan
+                                ? a.keterangan.replace(/\[Mapel:\s*.*?\]\s*/g, '').trim()
+                                : '';
+
+                              return (
+                                <div
+                                  key={a.id}
+                                  className="flex items-center justify-between p-2.5 bg-slate-50/70 rounded-xl border border-slate-100 hover:bg-slate-50 transition-colors"
+                                >
+                                  <div className="min-w-0 pr-2">
+                                    <div className="flex items-center gap-1.5">
+                                      <BookOpen className="h-3.5 w-3.5 text-[#435B48] shrink-0" />
+                                      <span className="text-xs font-bold text-slate-800 truncate">
+                                        Mata Pelajaran {mapelName}
+                                      </span>
+                                    </div>
+                                    {cleanKet && (
+                                      <p className="text-[11px] text-slate-400 mt-0.5 truncate pl-5">
+                                        {cleanKet}
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  <Badge variant={cfg?.badgeVariant || 'neutral'}>
+                                    {cfg?.emoji} {a.status}
+                                  </Badge>
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
-                        {a.keterangan && (
-                          <p className="text-xs text-slate-400 mt-0.5">
-                            {a.keterangan.replace(/\[Mapel:\s*.*?\]\s*/g, '')}
-                          </p>
-                        )}
-                      </div>
-                      <Badge variant={cfg?.badgeVariant || 'neutral'}>
-                        {cfg?.emoji} {a.status}
-                      </Badge>
-                    </div>
-                  );
-                })}
-              </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()
             )}
-          </Card>
+          </div>
         </>
       )}
     </div>
