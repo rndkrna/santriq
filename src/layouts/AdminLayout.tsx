@@ -32,11 +32,14 @@ export const AdminLayout: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const isSuperAdmin = role === 'super_admin' || role === 'admin';
+  const isWaliKelas = role === 'wali_kelas';
 
   const navItems = [
     { label: 'Home', path: '/admin', icon: Home, exact: true },
     { label: 'Manajemen Santri', path: '/admin/santri', icon: Users },
-    { label: 'Manajemen Keuangan', path: '/admin/keuangan', icon: Wallet },
+    ...(!isWaliKelas
+      ? [{ label: 'Manajemen Keuangan', path: '/admin/keuangan', icon: Wallet }]
+      : []),
     { label: 'Manajemen Izin', path: '/admin/izin', icon: FileText },
     { label: 'Akademik & Tahfidz', path: '/admin/akademik', icon: BookOpen },
     { label: 'Absensi Santri', path: '/admin/absensi', icon: ClipboardList },

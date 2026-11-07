@@ -125,14 +125,18 @@ export const AdminDashboardPage: React.FC = () => {
       iconBg: 'bg-rose-600',
       path: '/admin/kesehatan',
     },
-    {
-      label: 'Total Kas & Saldo',
-      value: formatRupiah(stats.totalSaldo),
-      icon: Wallet,
-      color: 'bg-indigo-50 text-indigo-700 border-indigo-100',
-      iconBg: 'bg-indigo-600',
-      path: '/admin/keuangan',
-    },
+    ...(!isSuperAdmin
+      ? []
+      : [
+          {
+            label: 'Total Kas & Saldo',
+            value: formatRupiah(stats.totalSaldo),
+            icon: Wallet,
+            color: 'bg-indigo-50 text-indigo-700 border-indigo-100',
+            iconBg: 'bg-indigo-600',
+            path: '/admin/keuangan',
+          },
+        ]),
     {
       label: 'Agenda Kegiatan',
       value: stats.totalEvent.toString(),
@@ -201,75 +205,77 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {/* Quick Actions & Recent Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Recent Transactions */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-[#435B48]">Transaksi Terkini</h3>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate('/admin/keuangan')}
-            >
-              Lihat Semua
-            </Button>
+      <div className={`grid grid-cols-1 ${isSuperAdmin ? 'lg:grid-cols-3' : ''} gap-6`}>
+        {/* Left 2 Cols: Recent Transactions (Super Admin only) */}
+        {isSuperAdmin && (
+          <div className="lg:col-span-2 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-[#435B48]">Transaksi Terkini</h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate('/admin/keuangan')}
+              >
+                Lihat Semua
+              </Button>
+            </div>
+
+            <Card className="p-0 overflow-hidden">
+              {isLoading ? (
+                <div className="p-8 text-center text-sm text-slate-400">Memuat transaksi...</div>
+              ) : recentTransactions.length === 0 ? (
+                <div className="p-8 text-center text-sm text-slate-400">
+                  Belum ada transaksi tercatat.
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {recentTransactions.map((tx) => (
+                    <div
+                      key={tx.id}
+                      className="p-4 flex items-center justify-between hover:bg-slate-50/70 transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
+                            tx.jenis === 'Pemasukan'
+                              ? 'bg-emerald-50 text-emerald-600'
+                              : 'bg-rose-50 text-rose-600'
+                          }`}
+                        >
+                          {tx.jenis === 'Pemasukan' ? (
+                            <ArrowDownLeft className="h-5 w-5" />
+                          ) : (
+                            <ArrowUpRight className="h-5 w-5" />
+                          )}
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-800">
+                            {tx.santri?.nama || 'Santri'}
+                          </h4>
+                          <p className="text-xs text-slate-400">{tx.keterangan || tx.jenis}</p>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <span
+                          className={`text-sm font-extrabold ${
+                            tx.jenis === 'Pemasukan' ? 'text-emerald-600' : 'text-rose-600'
+                          }`}
+                        >
+                          {tx.jenis === 'Pemasukan' ? '+' : '-'} {formatRupiah(tx.nominal)}
+                        </span>
+                        <p className="text-[11px] text-slate-400">{formatShortDate(tx.created_at)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
           </div>
+        )}
 
-          <Card className="p-0 overflow-hidden">
-            {isLoading ? (
-              <div className="p-8 text-center text-sm text-slate-400">Memuat transaksi...</div>
-            ) : recentTransactions.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-400">
-                Belum ada transaksi tercatat.
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {recentTransactions.map((tx) => (
-                  <div
-                    key={tx.id}
-                    className="p-4 flex items-center justify-between hover:bg-slate-50/70 transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          tx.jenis === 'Pemasukan'
-                            ? 'bg-emerald-50 text-emerald-600'
-                            : 'bg-rose-50 text-rose-600'
-                        }`}
-                      >
-                        {tx.jenis === 'Pemasukan' ? (
-                          <ArrowDownLeft className="h-5 w-5" />
-                        ) : (
-                          <ArrowUpRight className="h-5 w-5" />
-                        )}
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-800">
-                          {tx.santri?.nama || 'Santri'}
-                        </h4>
-                        <p className="text-xs text-slate-400">{tx.keterangan || tx.jenis}</p>
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <span
-                        className={`text-sm font-extrabold ${
-                          tx.jenis === 'Pemasukan' ? 'text-emerald-600' : 'text-rose-600'
-                        }`}
-                      >
-                        {tx.jenis === 'Pemasukan' ? '+' : '-'} {formatRupiah(tx.nominal)}
-                      </span>
-                      <p className="text-[11px] text-slate-400">{formatShortDate(tx.created_at)}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-        </div>
-
-        {/* Right 1 Col: Pengumuman Terkini */}
-        <div className="space-y-4">
+        {/* Pengumuman Terkini */}
+        <div className={`space-y-4 ${!isSuperAdmin ? 'w-full' : ''}`}>
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-[#435B48]">Pengumuman</h3>
           </div>
