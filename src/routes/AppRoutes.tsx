@@ -99,14 +99,7 @@ export const AppRoutes: React.FC = () => {
         <Route index element={<AdminDashboardPage />} />
         <Route path="santri" element={<SantriManagementPage />} />
         <Route path="santri/:id" element={<DetailSantriPage />} />
-        <Route
-          path="keuangan"
-          element={
-            <ProtectedRoute allowedRoles={['super_admin', 'admin']}>
-              <KeuanganPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="keuangan" element={<KeuanganPage />} />
         <Route path="izin" element={<PerizinanPage />} />
         <Route path="akademik" element={<AkademikTahfidzPage />} />
         <Route path="absensi" element={<AbsensiPage />} />

@@ -214,19 +214,17 @@ export const DetailSantriPage: React.FC = () => {
           <span>Tahfidz ({tahfidzList.length})</span>
         </button>
 
-        {role !== 'wali_kelas' && (
-          <button
-            onClick={() => setActiveTab('keuangan')}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all ${
-              activeTab === 'keuangan'
-                ? 'border-[#435B48] text-[#435B48]'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <Wallet className="h-4 w-4" />
-            <span>Keuangan ({keuanganList.length})</span>
-          </button>
-        )}
+        <button
+          onClick={() => setActiveTab('keuangan')}
+          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all ${
+            activeTab === 'keuangan'
+              ? 'border-[#435B48] text-[#435B48]'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Wallet className="h-4 w-4" />
+          <span>Keuangan ({keuanganList.length})</span>
+        </button>
 
         <button
           onClick={() => setActiveTab('izin')}
@@ -326,7 +324,7 @@ export const DetailSantriPage: React.FC = () => {
       )}
 
       {/* Tab 2: Keuangan */}
-      {activeTab === 'keuangan' && role !== 'wali_kelas' && (
+      {activeTab === 'keuangan' && (
         <Card className="p-0 overflow-hidden">
           {keuanganList.length === 0 ? (
             <div className="p-12 text-center text-slate-400 text-sm">
