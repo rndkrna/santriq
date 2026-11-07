@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { Card } from '../../components/common/Card';
+import { PondokInfoCard } from '../../components/common/PondokInfoCard';
 
 export const WaliLainnyaPage: React.FC = () => {
   const navigate = useNavigate();
@@ -125,6 +126,9 @@ export const WaliLainnyaPage: React.FC = () => {
           </div>
         </div>
       ))}
+
+      {/* Informasi Alamat & Media Sosial Pondok */}
+      <PondokInfoCard />
 
       {/* Logout & App Info */}
       <div className="pt-2">

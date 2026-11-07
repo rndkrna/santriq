@@ -16,6 +16,7 @@ import { useDialog } from '../../contexts/DialogContext';
 import { masterService } from '../../services/masterService';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
+import { PondokInfoCard } from '../../components/common/PondokInfoCard';
 
 export const WaliProfilPage: React.FC = () => {
   const { user, logout, updateCurrentUser } = useAuth();
@@ -169,20 +170,8 @@ export const WaliProfilPage: React.FC = () => {
         </form>
       </Card>
 
-      {/* Sekretariat Contact */}
-      <Card className="p-4 bg-slate-50 border-slate-200/70 space-y-2">
-        <div className="flex items-center gap-2 text-slate-800 font-bold text-xs">
-          <School className="h-4 w-4 text-[#435B48]" />
-          <span>Kantor Sekretariat Pondok Pesantren SantriQ</span>
-        </div>
-        <p className="text-xs text-slate-600 leading-relaxed">
-          Layanan call center & administrasi wali santri buka setiap hari Senin - Sabtu pukul 08:00 - 16:00 WIB.
-        </p>
-        <div className="flex items-center gap-2 text-xs font-bold text-[#435B48] pt-1">
-          <Phone className="h-3.5 w-3.5" />
-          <span>WhatsApp Hotline: 0812-3456-7890</span>
-        </div>
-      </Card>
+      {/* Informasi Alamat & Media Sosial Pondok */}
+      <PondokInfoCard />
     </div>
   );
 };

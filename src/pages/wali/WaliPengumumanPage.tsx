@@ -187,3 +187,4 @@ export const WaliPengumumanPage: React.FC = () => {
     </div>
   );
 };
+
