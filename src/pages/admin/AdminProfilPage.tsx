@@ -91,7 +91,7 @@ export const AdminProfilPage: React.FC = () => {
               <h3 className="text-lg font-bold text-slate-900">{user?.name}</h3>
               <p className="text-xs text-slate-500">{user?.email}</p>
               <span className="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-semibold">
-                {role === 'super_admin' ? 'Super Admin' : 'Wali Kelas'}
+                {role === 'super_admin' ? 'Super Admin' : role === 'guru' ? 'Guru Pengampu' : 'Wali Kelas'}
               </span>
             </div>
           </div>

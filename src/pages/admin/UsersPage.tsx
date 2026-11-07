@@ -224,6 +224,7 @@ export const UsersPage: React.FC = () => {
             <option value="Semua">Semua Peran</option>
             <option value="super_admin">Super Admin</option>
             <option value="wali_kelas">Wali Kelas</option>
+            <option value="guru">Guru Pengampu</option>
             <option value="wali_santri">Wali Santri</option>
           </select>
         </div>
@@ -269,6 +270,8 @@ export const UsersPage: React.FC = () => {
                             ? 'warning'
                             : u.role === 'wali_kelas'
                             ? 'primary'
+                            : u.role === 'guru'
+                            ? 'info'
                             : 'neutral'
                         }
                       >
@@ -276,6 +279,8 @@ export const UsersPage: React.FC = () => {
                           ? '👑 Super Admin'
                           : u.role === 'wali_kelas'
                           ? '👨‍🏫 Wali Kelas'
+                          : u.role === 'guru'
+                          ? '📚 Guru Pengampu'
                           : '👨‍👩‍👦 Wali Santri'}
                       </Badge>
                     </td>
@@ -360,9 +365,10 @@ export const UsersPage: React.FC = () => {
               onChange={(e) => setFormRole(e.target.value as any)}
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
             >
-              <option value="wali_santri">Wali Santri (Orang Tua)</option>
-              <option value="wali_kelas">Wali Kelas (Ustadz)</option>
-              <option value="super_admin">Super Admin (Pengelola)</option>
+              <option value="guru">📚 Guru Pengampu (Input Materi & Absensi)</option>
+              <option value="wali_kelas">👨‍🏫 Wali Kelas (Ustadz)</option>
+              <option value="wali_santri">👨‍👩‍👦 Wali Santri (Orang Tua)</option>
+              <option value="super_admin">👑 Super Admin (Pengelola)</option>
             </select>
           </div>
 

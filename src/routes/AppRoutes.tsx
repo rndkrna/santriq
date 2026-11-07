@@ -76,7 +76,12 @@ const RootRedirect: React.FC = () => {
     return <Navigate to="/login" replace />;
   }
 
-  if (user.role === 'super_admin' || user.role === 'admin' || user.role === 'wali_kelas') {
+  if (
+    user.role === 'super_admin' ||
+    user.role === 'admin' ||
+    user.role === 'wali_kelas' ||
+    user.role === 'guru'
+  ) {
     return <Navigate to="/admin" replace />;
   }
 
@@ -93,7 +98,7 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="/admin"
         element={
-          <ProtectedRoute allowedRoles={['super_admin', 'admin', 'wali_kelas']}>
+          <ProtectedRoute allowedRoles={['super_admin', 'admin', 'wali_kelas', 'guru']}>
             <AdminLayout />
           </ProtectedRoute>
         }

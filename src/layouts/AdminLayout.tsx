@@ -34,28 +34,37 @@ export const AdminLayout: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const isSuperAdmin = role === 'super_admin' || role === 'admin';
+  const isGuru = role === 'guru';
 
-  const navItems = [
-    { label: 'Home', path: '/admin', icon: Home, exact: true },
-    { label: 'Manajemen Santri', path: '/admin/santri', icon: Users },
-    { label: 'Manajemen Keuangan', path: '/admin/keuangan', icon: Wallet },
-    { label: 'Manajemen Izin', path: '/admin/izin', icon: FileText },
-    { label: 'Akademik & Tahfidz', path: '/admin/akademik', icon: BookOpen },
-    { label: 'Absensi Santri', path: '/admin/absensi', icon: ClipboardList },
-    { label: 'Catatan Kesehatan', path: '/admin/kesehatan', icon: HeartPulse },
-    { label: 'Kalender Kegiatan', path: '/admin/kalender', icon: Calendar },
-    { label: 'Tagihan SPP', path: '/admin/tagihan', icon: Receipt },
-    ...(isSuperAdmin
-      ? [
-          { label: 'Kelola Pengumuman', path: '/admin/pengumuman', icon: Megaphone },
-          { label: 'Akun Wali & User', path: '/admin/users', icon: UserCheck },
-          { label: 'Ruang Kelas', path: '/admin/kelas', icon: DoorOpen },
-          { label: 'Manajemen Asrama', path: '/admin/asrama', icon: Building },
-          { label: 'Monitoring Pembayaran', path: '/admin/xendit', icon: CreditCard },
-        ]
-      : []),
-    { label: 'Profil Akun', path: '/admin/profil', icon: UserIcon },
-  ];
+  const navItems = isGuru
+    ? [
+        { label: 'Home', path: '/admin', icon: Home, exact: true },
+        { label: 'Input Materi & Capaian', path: '/admin/akademik', icon: BookOpen },
+        { label: 'Absensi Mata Pelajaran', path: '/admin/absensi', icon: ClipboardList },
+        { label: 'Kalender Kegiatan', path: '/admin/kalender', icon: Calendar },
+        { label: 'Profil Akun', path: '/admin/profil', icon: UserIcon },
+      ]
+    : [
+        { label: 'Home', path: '/admin', icon: Home, exact: true },
+        { label: 'Manajemen Santri', path: '/admin/santri', icon: Users },
+        { label: 'Manajemen Keuangan', path: '/admin/keuangan', icon: Wallet },
+        { label: 'Manajemen Izin', path: '/admin/izin', icon: FileText },
+        { label: 'Akademik & Tahfidz', path: '/admin/akademik', icon: BookOpen },
+        { label: 'Absensi Santri', path: '/admin/absensi', icon: ClipboardList },
+        { label: 'Catatan Kesehatan', path: '/admin/kesehatan', icon: HeartPulse },
+        { label: 'Kalender Kegiatan', path: '/admin/kalender', icon: Calendar },
+        { label: 'Tagihan SPP', path: '/admin/tagihan', icon: Receipt },
+        ...(isSuperAdmin
+          ? [
+              { label: 'Kelola Pengumuman', path: '/admin/pengumuman', icon: Megaphone },
+              { label: 'Akun Wali & User', path: '/admin/users', icon: UserCheck },
+              { label: 'Ruang Kelas', path: '/admin/kelas', icon: DoorOpen },
+              { label: 'Manajemen Asrama', path: '/admin/asrama', icon: Building },
+              { label: 'Monitoring Pembayaran', path: '/admin/xendit', icon: CreditCard },
+            ]
+          : []),
+        { label: 'Profil Akun', path: '/admin/profil', icon: UserIcon },
+      ];
 
   const handleLogout = async () => {
     const confirmed = await confirm({
@@ -77,7 +86,11 @@ export const AdminLayout: React.FC = () => {
     );
     if (current) return current.label;
     if (location.pathname.includes('/santri/')) return 'Detail Santri';
-    return isSuperAdmin ? 'Dashboard Super Admin' : 'Dashboard Wali Kelas';
+    return isSuperAdmin
+      ? 'Dashboard Super Admin'
+      : isGuru
+      ? 'Dashboard Guru Pengampu'
+      : 'Dashboard Wali Kelas';
   };
 
   return (
@@ -114,7 +127,7 @@ export const AdminLayout: React.FC = () => {
                 {user?.name || 'Admin'}
               </h2>
               <span className="inline-block rounded-md bg-white/20 px-2 py-0.5 text-[11px] font-semibold text-white/90">
-                {isSuperAdmin ? 'Super Admin' : 'Wali Kelas'}
+                {isSuperAdmin ? 'Super Admin' : isGuru ? 'Guru Pengampu' : 'Wali Kelas'}
               </span>
             </div>
           </div>

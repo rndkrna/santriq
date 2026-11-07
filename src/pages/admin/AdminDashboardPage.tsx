@@ -11,6 +11,8 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   Megaphone,
+  BookOpen,
+  ClipboardList,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { santriService } from '../../services/santriService';
@@ -30,6 +32,7 @@ export const AdminDashboardPage: React.FC = () => {
   const { user, role } = useAuth();
   const navigate = useNavigate();
   const isSuperAdmin = role === 'super_admin' || role === 'admin';
+  const isGuru = role === 'guru';
 
   const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState({
@@ -92,60 +95,103 @@ export const AdminDashboardPage: React.FC = () => {
     }
   };
 
-  const statCards = [
-    {
-      label: isSuperAdmin ? 'Total Santri' : 'Santri Kelas',
-      value: stats.totalSantri.toString(),
-      icon: Users,
-      color: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-      iconBg: 'bg-emerald-600',
-      path: '/admin/santri',
-    },
-    {
-      label: isSuperAdmin ? 'Total Kelas' : 'Kelas Diampu',
-      value: stats.totalKelas.toString(),
-      icon: DoorOpen,
-      color: 'bg-amber-50 text-amber-700 border-amber-100',
-      iconBg: 'bg-[#E67E22]',
-      path: isSuperAdmin ? '/admin/kelas' : '/admin/santri',
-    },
-    {
-      label: 'Izin Aktif',
-      value: stats.activeIzin.toString(),
-      icon: FileText,
-      color: 'bg-sky-50 text-sky-700 border-sky-100',
-      iconBg: 'bg-sky-600',
-      path: '/admin/izin',
-    },
-    {
-      label: 'Santri Dipantau Medis',
-      value: stats.totalSakit.toString(),
-      icon: HeartPulse,
-      color: 'bg-rose-50 text-rose-700 border-rose-100',
-      iconBg: 'bg-rose-600',
-      path: '/admin/kesehatan',
-    },
-    ...(!isSuperAdmin
-      ? []
-      : [
-          {
-            label: 'Total Kas & Saldo',
-            value: formatRupiah(stats.totalSaldo),
-            icon: Wallet,
-            color: 'bg-indigo-50 text-indigo-700 border-indigo-100',
-            iconBg: 'bg-indigo-600',
-            path: '/admin/keuangan',
-          },
-        ]),
-    {
-      label: 'Agenda Kegiatan',
-      value: stats.totalEvent.toString(),
-      icon: Calendar,
-      color: 'bg-teal-50 text-teal-700 border-teal-100',
-      iconBg: 'bg-teal-600',
-      path: '/admin/kalender',
-    },
-  ];
+  const statCards = isGuru
+    ? [
+        {
+          label: 'Total Santri',
+          value: stats.totalSantri.toString(),
+          icon: Users,
+          color: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+          iconBg: 'bg-emerald-600',
+          path: '/admin/akademik',
+        },
+        {
+          label: 'Ruang Kelas',
+          value: stats.totalKelas.toString(),
+          icon: DoorOpen,
+          color: 'bg-amber-50 text-amber-700 border-amber-100',
+          iconBg: 'bg-[#E67E22]',
+          path: '/admin/akademik',
+        },
+        {
+          label: 'Input Materi KBM',
+          value: 'Pagi & Siang',
+          icon: BookOpen,
+          color: 'bg-blue-50 text-blue-700 border-blue-100',
+          iconBg: 'bg-blue-600',
+          path: '/admin/akademik',
+        },
+        {
+          label: 'Absensi Santri',
+          value: 'Per Mapel',
+          icon: ClipboardList,
+          color: 'bg-sky-50 text-sky-700 border-sky-100',
+          iconBg: 'bg-sky-600',
+          path: '/admin/absensi',
+        },
+        {
+          label: 'Agenda Kegiatan',
+          value: stats.totalEvent.toString(),
+          icon: Calendar,
+          color: 'bg-teal-50 text-teal-700 border-teal-100',
+          iconBg: 'bg-teal-600',
+          path: '/admin/kalender',
+        },
+      ]
+    : [
+        {
+          label: isSuperAdmin ? 'Total Santri' : 'Santri Kelas',
+          value: stats.totalSantri.toString(),
+          icon: Users,
+          color: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+          iconBg: 'bg-emerald-600',
+          path: '/admin/santri',
+        },
+        {
+          label: isSuperAdmin ? 'Total Kelas' : 'Kelas Diampu',
+          value: stats.totalKelas.toString(),
+          icon: DoorOpen,
+          color: 'bg-amber-50 text-amber-700 border-amber-100',
+          iconBg: 'bg-[#E67E22]',
+          path: isSuperAdmin ? '/admin/kelas' : '/admin/santri',
+        },
+        {
+          label: 'Izin Aktif',
+          value: stats.activeIzin.toString(),
+          icon: FileText,
+          color: 'bg-sky-50 text-sky-700 border-sky-100',
+          iconBg: 'bg-sky-600',
+          path: '/admin/izin',
+        },
+        {
+          label: 'Santri Dipantau Medis',
+          value: stats.totalSakit.toString(),
+          icon: HeartPulse,
+          color: 'bg-rose-50 text-rose-700 border-rose-100',
+          iconBg: 'bg-rose-600',
+          path: '/admin/kesehatan',
+        },
+        ...(!isSuperAdmin
+          ? []
+          : [
+              {
+                label: 'Total Kas & Saldo',
+                value: formatRupiah(stats.totalSaldo),
+                icon: Wallet,
+                color: 'bg-indigo-50 text-indigo-700 border-indigo-100',
+                iconBg: 'bg-indigo-600',
+                path: '/admin/keuangan',
+              },
+            ]),
+        {
+          label: 'Agenda Kegiatan',
+          value: stats.totalEvent.toString(),
+          icon: Calendar,
+          color: 'bg-teal-50 text-teal-700 border-teal-100',
+          iconBg: 'bg-teal-600',
+          path: '/admin/kalender',
+        },
+      ];
 
   return (
     <div className="space-y-7">
@@ -153,7 +199,7 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="rounded-3xl bg-gradient-to-r from-[#435B48] to-[#2E3E32] p-6 sm:p-8 text-white shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs uppercase tracking-widest text-emerald-200 font-semibold">
-            Panel Informasi Terpadu
+            {isGuru ? 'Portal Guru Pengampu' : 'Panel Informasi Terpadu'}
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
             Selamat Datang, {user?.name} 👋
@@ -161,6 +207,8 @@ export const AdminDashboardPage: React.FC = () => {
           <p className="text-sm text-slate-200 mt-1 max-w-xl">
             {isSuperAdmin
               ? 'Kelola seluruh aktivitas pondok pesantren, manajemen santri, asrama, kelas, dan keuangan.'
+              : isGuru
+              ? 'Catat materi & capaian pembelajaran (KBM Pagi & Siang) serta lakukan absensi santri per mata pelajaran.'
               : 'Pantau kelas ampunan Anda, evaluasi setoran tahfidz, persetujuan izin, dan kesehatan santri.'}
           </p>
         </div>
@@ -181,6 +229,26 @@ export const AdminDashboardPage: React.FC = () => {
               onClick={() => navigate('/admin/santri')}
             >
               Tambah Santri
+            </Button>
+          </div>
+        )}
+
+        {isGuru && (
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Button
+              variant="secondary"
+              icon={<BookOpen className="h-4 w-4" />}
+              onClick={() => navigate('/admin/akademik')}
+            >
+              Input Materi KBM
+            </Button>
+            <Button
+              variant="outline"
+              className="bg-white/10 text-white border-white/20 hover:bg-white/20"
+              icon={<ClipboardList className="h-4 w-4" />}
+              onClick={() => navigate('/admin/absensi')}
+            >
+              Absensi Mapel
             </Button>
           </div>
         )}
