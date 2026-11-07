@@ -19,6 +19,7 @@ import {
   X,
   ShieldCheck,
   ClipboardList,
+  Megaphone,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
@@ -45,6 +46,7 @@ export const AdminLayout: React.FC = () => {
     { label: 'Tagihan SPP', path: '/admin/tagihan', icon: Receipt },
     ...(isSuperAdmin
       ? [
+          { label: 'Kelola Pengumuman', path: '/admin/pengumuman', icon: Megaphone },
           { label: 'Akun Wali & User', path: '/admin/users', icon: UserCheck },
           { label: 'Ruang Kelas', path: '/admin/kelas', icon: DoorOpen },
           { label: 'Manajemen Asrama', path: '/admin/asrama', icon: Building },

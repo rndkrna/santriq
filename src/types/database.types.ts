@@ -128,6 +128,9 @@ export interface Pengumuman {
   isi: string;
   kategori: string;
   target_role?: string | null;
+  file_url?: string | null;
+  file_type?: 'image' | 'pdf' | null;
+  file_name?: string | null;
   pembuat_id?: string | null;
   created_at: string;
   pembuat?: {

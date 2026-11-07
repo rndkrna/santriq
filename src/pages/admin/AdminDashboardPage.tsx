@@ -278,6 +278,15 @@ export const AdminDashboardPage: React.FC = () => {
         <div className={`space-y-4 ${!isSuperAdmin ? 'w-full' : ''}`}>
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-[#435B48]">Pengumuman</h3>
+            {isSuperAdmin && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate('/admin/pengumuman')}
+              >
+                Kelola Semua
+              </Button>
+            )}
           </div>
 
           <div className="space-y-3">

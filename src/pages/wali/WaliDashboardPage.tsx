@@ -14,6 +14,9 @@ import {
   ShieldCheck,
   DoorOpen,
   Home,
+  FileText as FileTextIcon,
+  Image as ImageIcon,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useWaliSantri } from '../../contexts/WaliSantriContext';
@@ -284,7 +287,12 @@ export const WaliDashboardPage: React.FC = () => {
           <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
             Pengumuman Pondok
           </h3>
-          <span className="text-[11px] font-semibold text-[#E67E22]">Terkini</span>
+          <button
+            onClick={() => navigate('/wali/pengumuman')}
+            className="text-[11px] font-bold text-[#E67E22] flex items-center gap-0.5 hover:underline"
+          >
+            Lihat Semua <ArrowRight className="h-3 w-3" />
+          </button>
         </div>
 
         <div className="space-y-2.5">
@@ -307,6 +315,28 @@ export const WaliDashboardPage: React.FC = () => {
                 <p className="text-xs text-slate-600 line-clamp-2 mt-1 leading-relaxed">
                   {p.isi}
                 </p>
+
+                {/* Lampiran PDF / Flyer */}
+                {p.file_url && (
+                  <div className="mt-2 pt-2 border-t border-slate-100">
+                    <a
+                      href={p.file_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#435B48] bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition-colors border border-emerald-200/60"
+                    >
+                      {p.file_type === 'pdf' ? (
+                        <FileTextIcon className="h-3 w-3 text-rose-600" />
+                      ) : (
+                        <ImageIcon className="h-3 w-3 text-emerald-600" />
+                      )}
+                      <span>
+                        {p.file_type === 'pdf' ? 'Buka Surat Edaran (PDF)' : 'Lihat Flyer'}
+                      </span>
+                      <ExternalLink className="h-2.5 w-2.5 opacity-60" />
+                    </a>
+                  </div>
+                )}
               </Card>
             ))
           )}

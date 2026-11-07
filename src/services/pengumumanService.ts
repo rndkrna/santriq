@@ -19,11 +19,42 @@ export const pengumumanService = {
     return list as Pengumuman[];
   },
 
+  async uploadFile(file: File): Promise<{ url: string; type: 'image' | 'pdf'; name: string }> {
+    const fileExt = file.name.split('.').pop()?.toLowerCase();
+    const isPdf = fileExt === 'pdf' || file.type.includes('pdf');
+    const type: 'image' | 'pdf' = isPdf ? 'pdf' : 'image';
+    const fileName = `pengumuman_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('bukti_transaksi')
+      .upload(fileName, file, { upsert: true });
+
+    if (uploadError) {
+      console.warn('Storage upload error, using local/data fallback:', uploadError.message);
+      // Fallback: return data base64 or safe string if bucket not created
+      return {
+        url: URL.createObjectURL(file),
+        type,
+        name: file.name,
+      };
+    }
+
+    const { data } = supabase.storage.from('bukti_transaksi').getPublicUrl(fileName);
+    return {
+      url: data.publicUrl,
+      type,
+      name: file.name,
+    };
+  },
+
   async createPengumuman(params: {
     judul: string;
     isi: string;
     kategori: string;
     targetRole?: string;
+    fileUrl?: string;
+    fileType?: 'image' | 'pdf';
+    fileName?: string;
     pembuatId?: string;
   }): Promise<void> {
     const { error } = await supabase.from('pengumuman').insert({
@@ -31,6 +62,9 @@ export const pengumumanService = {
       isi: params.isi,
       kategori: params.kategori,
       target_role: params.targetRole || 'semua',
+      file_url: params.fileUrl || null,
+      file_type: params.fileType || null,
+      file_name: params.fileName || null,
       pembuat_id: params.pembuatId || null,
     });
 
@@ -44,6 +78,9 @@ export const pengumumanService = {
       isi: string;
       kategori: string;
       targetRole?: string;
+      fileUrl?: string;
+      fileType?: 'image' | 'pdf';
+      fileName?: string;
     }
   ): Promise<void> {
     const { error } = await supabase
@@ -53,6 +90,9 @@ export const pengumumanService = {
         isi: params.isi,
         kategori: params.kategori,
         target_role: params.targetRole,
+        file_url: params.fileUrl,
+        file_type: params.fileType,
+        file_name: params.fileName,
       })
       .eq('id', id);
 

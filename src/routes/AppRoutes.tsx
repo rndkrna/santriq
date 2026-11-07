@@ -21,6 +21,7 @@ import { AsramaPage } from '../pages/admin/AsramaPage';
 import { XenditLogsPage } from '../pages/admin/XenditLogsPage';
 import { AdminProfilPage } from '../pages/admin/AdminProfilPage';
 import { AbsensiPage } from '../pages/admin/AbsensiPage';
+import { PengumumanPage } from '../pages/admin/PengumumanPage';
 
 // Wali Pages
 import { WaliDashboardPage } from '../pages/wali/WaliDashboardPage';
@@ -33,6 +34,7 @@ import { WaliTagihanPage } from '../pages/wali/WaliTagihanPage';
 import { WaliKalenderPage } from '../pages/wali/WaliKalenderPage';
 import { WaliProfilPage } from '../pages/wali/WaliProfilPage';
 import { WaliAbsensiPage } from '../pages/wali/WaliAbsensiPage';
+import { WaliPengumumanPage } from '../pages/wali/WaliPengumumanPage';
 
 const ProtectedRoute: React.FC<{
   children: React.ReactNode;
@@ -106,6 +108,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="kesehatan" element={<KesehatanPage />} />
         <Route path="kalender" element={<KalenderPage />} />
         <Route path="tagihan" element={<TagihanSPPPage />} />
+        <Route path="pengumuman" element={<PengumumanPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="kelas" element={<KelasPage />} />
         <Route path="asrama" element={<AsramaPage />} />
@@ -127,6 +130,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="keuangan" element={<WaliKeuanganPage />} />
         <Route path="izin" element={<WaliIzinPage />} />
         <Route path="absensi" element={<WaliAbsensiPage />} />
+        <Route path="pengumuman" element={<WaliPengumumanPage />} />
         <Route path="sehat" element={<WaliSehatPage />} />
         <Route path="lainnya" element={<WaliLainnyaPage />} />
         <Route path="tagihan" element={<WaliTagihanPage />} />

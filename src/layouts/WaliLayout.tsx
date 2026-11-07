@@ -15,6 +15,7 @@ import {
   LogOut,
   ChevronDown,
   ClipboardList,
+  Megaphone,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useWaliSantri } from '../contexts/WaliSantriContext';
@@ -46,6 +47,7 @@ export const WaliLayout: React.FC = () => {
     { label: 'Perizinan', path: '/wali/izin', icon: FileText },
     { label: 'Absensi', path: '/wali/absensi', icon: ClipboardList },
     { label: 'Catatan Kesehatan', path: '/wali/sehat', icon: HeartPulse },
+    { label: 'Pengumuman Pondok', path: '/wali/pengumuman', icon: Megaphone },
     { label: 'Tagihan SPP', path: '/wali/tagihan', icon: Receipt },
     { label: 'Kalender Pondok', path: '/wali/kalender', icon: Calendar },
     { label: 'Profil Akun', path: '/wali/profil', icon: User },
