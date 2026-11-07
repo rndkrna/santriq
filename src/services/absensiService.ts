@@ -4,6 +4,7 @@ import { Absensi } from '../types/database.types';
 export interface AbsensiItem {
   santri_id: string;
   tanggal: string;
+  mata_pelajaran?: string;
   status: 'Hadir' | 'Sakit' | 'Izin' | 'Alpha';
   keterangan?: string;
   dicatat_oleh?: string;
@@ -107,12 +108,14 @@ export const absensiService = {
     tanggal: string,
     status: string,
     keterangan: string,
-    dicatatOleh: string
+    dicatatOleh: string,
+    mataPelajaran?: string
   ): Promise<void> {
     const { error } = await supabase.from('absensi').upsert(
       {
         santri_id: santriId,
         tanggal,
+        mata_pelajaran: mataPelajaran || null,
         status,
         keterangan: keterangan || null,
         dicatat_oleh: dicatatOleh || null,
@@ -132,6 +135,7 @@ export const absensiService = {
     const payload = items.map((item) => ({
       santri_id: item.santri_id,
       tanggal: item.tanggal,
+      mata_pelajaran: item.mata_pelajaran || null,
       status: item.status,
       keterangan: item.keterangan || null,
       dicatat_oleh: item.dicatat_oleh || null,

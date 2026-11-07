@@ -23,6 +23,9 @@ import { Modal } from '../../components/common/Modal';
 export const KeuanganPage: React.FC = () => {
   const { user, role } = useAuth();
   const { alert, toast } = useDialog();
+  const isSuperAdmin = role === 'super_admin' || role === 'admin';
+  const isWaliKelas = role === 'wali_kelas';
+
   const [transaksiList, setTransaksiList] = useState<TransaksiKeuangan[]>([]);
   const [santriList, setSantriList] = useState<Santri[]>([]);
   const [kelasList, setKelasList] = useState<Kelas[]>([]);
@@ -155,6 +158,11 @@ export const KeuanganPage: React.FC = () => {
     .filter((t) => t.jenis === 'Pengeluaran')
     .reduce((acc, curr) => acc + (Number(curr.nominal) || 0), 0);
 
+  const totalSaldoSantri = santriList.reduce(
+    (acc, curr) => acc + (Number(curr.saldo_jajan) || 0),
+    0
+  );
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -162,7 +170,9 @@ export const KeuanganPage: React.FC = () => {
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Manajemen Keuangan</h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Pencatatan kas dan saldo uang jajan santri pondok pesantren
+            {isWaliKelas
+              ? 'Monitoring saldo uang jajan santri di kelas binaan Anda'
+              : 'Pencatatan kas dan saldo uang jajan santri pondok pesantren'}
           </p>
         </div>
 
@@ -175,13 +185,15 @@ export const KeuanganPage: React.FC = () => {
             Cetak Rekap A4
           </Button>
 
-          <Button
-            variant="secondary"
-            icon={<Plus className="h-4 w-4" />}
-            onClick={openAddModal}
-          >
-            Catat Transaksi
-          </Button>
+          {isSuperAdmin && (
+            <Button
+              variant="secondary"
+              icon={<Plus className="h-4 w-4" />}
+              onClick={openAddModal}
+            >
+              Catat Transaksi
+            </Button>
+          )}
         </div>
       </div>
 
@@ -193,43 +205,79 @@ export const KeuanganPage: React.FC = () => {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="p-4 bg-emerald-50/60 border-emerald-100">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
-              Total Pemasukan
-            </span>
-            <ArrowDownLeft className="h-4 w-4 text-emerald-600" />
-          </div>
-          <p className="text-xl font-extrabold text-emerald-700 mt-2">
-            +{formatRupiah(totalPemasukan)}
-          </p>
-        </Card>
+      {isWaliKelas ? (
+        /* Tampilan Wali Kelas: Hanya melihat nominal saldo santri */
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Card className="p-4 bg-emerald-50/60 border-emerald-100">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
+                Total Saldo Jajan Santri (Kelas)
+              </span>
+              <Wallet className="h-4 w-4 text-emerald-600" />
+            </div>
+            <p className="text-xl font-extrabold text-emerald-700 mt-2">
+              {formatRupiah(totalSaldoSantri)}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Akumulasi uang jajan seluruh santri yang aktif di kelas Anda
+            </p>
+          </Card>
 
-        <Card className="p-4 bg-rose-50/60 border-rose-100">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-rose-800 uppercase tracking-wider">
-              Total Pengeluaran
-            </span>
-            <ArrowUpRight className="h-4 w-4 text-rose-600" />
-          </div>
-          <p className="text-xl font-extrabold text-rose-700 mt-2">
-            -{formatRupiah(totalPengeluaran)}
-          </p>
-        </Card>
+          <Card className="p-4 bg-slate-50 border-slate-200">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Jumlah Santri Binaan
+              </span>
+              <span className="text-xs font-bold text-slate-500">Kelas</span>
+            </div>
+            <p className="text-xl font-extrabold text-slate-900 mt-2">
+              {santriList.length} Santri
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Data terhubung otomatis dengan wali santri
+            </p>
+          </Card>
+        </div>
+      ) : (
+        /* Tampilan Super Admin: Arus Bersih, Pemasukan & Pengeluaran */
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Card className="p-4 bg-emerald-50/60 border-emerald-100">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
+                Total Pemasukan
+              </span>
+              <ArrowDownLeft className="h-4 w-4 text-emerald-600" />
+            </div>
+            <p className="text-xl font-extrabold text-emerald-700 mt-2">
+              +{formatRupiah(totalPemasukan)}
+            </p>
+          </Card>
 
-        <Card className="p-4 bg-slate-50 border-slate-200">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Arus Bersih
-            </span>
-            <Wallet className="h-4 w-4 text-slate-500" />
-          </div>
-          <p className="text-xl font-extrabold text-slate-900 mt-2">
-            {formatRupiah(totalPemasukan - totalPengeluaran)}
-          </p>
-        </Card>
-      </div>
+          <Card className="p-4 bg-rose-50/60 border-rose-100">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-rose-800 uppercase tracking-wider">
+                Total Pengeluaran
+              </span>
+              <ArrowUpRight className="h-4 w-4 text-rose-600" />
+            </div>
+            <p className="text-xl font-extrabold text-rose-700 mt-2">
+              -{formatRupiah(totalPengeluaran)}
+            </p>
+          </Card>
+
+          <Card className="p-4 bg-slate-50 border-slate-200">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Arus Bersih
+              </span>
+              <Wallet className="h-4 w-4 text-slate-500" />
+            </div>
+            <p className="text-xl font-extrabold text-slate-900 mt-2">
+              {formatRupiah(totalPemasukan - totalPengeluaran)}
+            </p>
+          </Card>
+        </div>
+      )}
 
       {/* Filters (No print) */}
       <div className="flex flex-col gap-3 no-print">
@@ -296,79 +344,135 @@ export const KeuanganPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Transactions Table / List */}
-      <Card className="p-0 overflow-hidden">
-        {isLoading ? (
-          <div className="py-20 text-center text-sm text-slate-400">Memuat transaksi...</div>
-        ) : filteredList.length === 0 ? (
-          <div className="py-16 text-center text-slate-400">
-            <Wallet className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
-            <p className="text-sm font-semibold">Tidak ada transaksi ditemukan.</p>
+      {/* Tampilan Khusus Wali Kelas: Daftar Saldo Uang Jajan Santri */}
+      {isWaliKelas ? (
+        <Card className="p-0 overflow-hidden">
+          <div className="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+            <h3 className="text-sm font-bold text-[#435B48]">
+              Daftar Saldo Uang Jajan Santri ({santriList.length} Santri)
+            </h3>
+            <span className="text-xs text-slate-500">
+              *Hak akses terbatas: Hanya nominal saldo aktif
+            </span>
           </div>
-        ) : (
+
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm text-slate-700">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100">
+              <thead className="bg-slate-50/50 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 <tr>
-                  <th className="py-3.5 px-4 font-semibold">Tanggal</th>
+                  <th className="py-3.5 px-4 font-semibold">No</th>
                   <th className="py-3.5 px-4 font-semibold">Nama Santri</th>
-                  <th className="py-3.5 px-4 font-semibold">Jenis</th>
-                  <th className="py-3.5 px-4 font-semibold">Keterangan</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Nominal</th>
-                  <th className="py-3.5 px-4 font-semibold text-center no-print">Bukti</th>
+                  <th className="py-3.5 px-4 font-semibold">Kelas</th>
+                  <th className="py-3.5 px-4 font-semibold">Asrama</th>
+                  <th className="py-3.5 px-4 font-semibold text-right">Saldo Uang Jajan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredList.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">
-                      {formatDateTime(tx.created_at)}
-                    </td>
-                    <td className="py-3.5 px-4 font-bold text-slate-900">
-                      {tx.santri?.nama || 'Santri'}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${
-                          tx.jenis === 'Pemasukan'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-rose-50 text-rose-700'
-                        }`}
-                      >
-                        {tx.jenis === 'Pemasukan' ? '+' : '-'} {tx.jenis}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-600 max-w-xs truncate">
-                      {tx.keterangan || '-'}
-                    </td>
-                    <td
-                      className={`py-3.5 px-4 text-right font-extrabold whitespace-nowrap ${
-                        tx.jenis === 'Pemasukan' ? 'text-emerald-600' : 'text-rose-600'
-                      }`}
-                    >
-                      {tx.jenis === 'Pemasukan' ? '+' : '-'} {formatRupiah(tx.nominal)}
-                    </td>
-                    <td className="py-3.5 px-4 text-center no-print">
-                      {tx.bukti_foto_path ? (
-                        <a
-                          href={tx.bukti_foto_path}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center text-xs font-semibold text-[#435B48] hover:underline"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5 mr-1" /> Lihat
-                        </a>
-                      ) : (
-                        <span className="text-slate-300">-</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {santriList
+                  .filter((s) => {
+                    const matchesSearch =
+                      (s.nama || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                      (s.asrama || '').toLowerCase().includes(searchQuery.toLowerCase());
+                    const matchesKelas =
+                      selectedKelasFilter === 'Semua' ||
+                      s.kelas?.nama === selectedKelasFilter ||
+                      s.kelas_id === selectedKelasFilter;
+                    const matchesAsrama =
+                      selectedAsramaFilter === 'Semua' || s.asrama === selectedAsramaFilter;
+                    return matchesSearch && matchesKelas && matchesAsrama;
+                  })
+                  .map((s, idx) => (
+                    <tr key={s.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="py-3.5 px-4 text-xs text-slate-400">{idx + 1}</td>
+                      <td className="py-3.5 px-4 font-bold text-slate-900">{s.nama}</td>
+                      <td className="py-3.5 px-4 text-xs text-slate-600">
+                        {s.kelas?.nama || '-'}
+                      </td>
+                      <td className="py-3.5 px-4 text-xs text-slate-600">{s.asrama || '-'}</td>
+                      <td className="py-3.5 px-4 text-right font-extrabold text-[#435B48]">
+                        {formatRupiah(s.saldo_jajan)}
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>
-        )}
-      </Card>
+        </Card>
+      ) : (
+        /* Transactions Table / List untuk Super Admin */
+        <Card className="p-0 overflow-hidden">
+          {isLoading ? (
+            <div className="py-20 text-center text-sm text-slate-400">Memuat transaksi...</div>
+          ) : filteredList.length === 0 ? (
+            <div className="py-16 text-center text-slate-400">
+              <Wallet className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
+              <p className="text-sm font-semibold">Tidak ada transaksi ditemukan.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm text-slate-700">
+                <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                  <tr>
+                    <th className="py-3.5 px-4 font-semibold">Tanggal</th>
+                    <th className="py-3.5 px-4 font-semibold">Nama Santri</th>
+                    <th className="py-3.5 px-4 font-semibold">Jenis</th>
+                    <th className="py-3.5 px-4 font-semibold">Keterangan</th>
+                    <th className="py-3.5 px-4 font-semibold text-right">Nominal</th>
+                    <th className="py-3.5 px-4 font-semibold text-center no-print">Bukti</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredList.map((tx) => (
+                    <tr key={tx.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">
+                        {formatDateTime(tx.created_at)}
+                      </td>
+                      <td className="py-3.5 px-4 font-bold text-slate-900">
+                        {tx.santri?.nama || 'Santri'}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${
+                            tx.jenis === 'Pemasukan'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : 'bg-rose-50 text-rose-700'
+                          }`}
+                        >
+                          {tx.jenis === 'Pemasukan' ? '+' : '-'} {tx.jenis}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-slate-600 max-w-xs truncate">
+                        {tx.keterangan || '-'}
+                      </td>
+                      <td
+                        className={`py-3.5 px-4 text-right font-extrabold whitespace-nowrap ${
+                          tx.jenis === 'Pemasukan' ? 'text-emerald-600' : 'text-rose-600'
+                        }`}
+                      >
+                        {tx.jenis === 'Pemasukan' ? '+' : '-'} {formatRupiah(tx.nominal)}
+                      </td>
+                      <td className="py-3.5 px-4 text-center no-print">
+                        {tx.bukti_foto_path ? (
+                          <a
+                            href={tx.bukti_foto_path}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center text-xs font-semibold text-[#435B48] hover:underline"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5 mr-1" /> Lihat
+                          </a>
+                        ) : (
+                          <span className="text-slate-300">-</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      )}
 
       {/* Modal Tambah Transaksi */}
       <Modal

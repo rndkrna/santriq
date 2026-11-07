@@ -13,6 +13,7 @@ import { absensiService, AbsensiItem, RekapAbsensi } from '../../services/absens
 import { masterService } from '../../services/masterService';
 import { santriService } from '../../services/santriService';
 import { Absensi, Kelas, Asrama, Santri } from '../../types/database.types';
+import { getMapelByKelas } from '../../constants/kurikulumData';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
@@ -65,6 +66,8 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
   const [filterMode, setFilterMode] = useState<'kelas' | 'asrama'>('kelas');
   const [selectedKelasId, setSelectedKelasId] = useState('');
   const [selectedAsrama, setSelectedAsrama] = useState('');
+  const [kategoriMapel, setKategoriMapel] = useState<'KBM Pagi' | 'KBM Siang'>('KBM Pagi');
+  const [selectedMapel, setSelectedMapel] = useState('');
   const [santriList, setSantriList] = useState<Santri[]>([]);
   const [absensiMap, setAbsensiMap] = useState<Record<string, { status: StatusAbsensi; keterangan: string }>>({});
   const [isLoading, setIsLoading] = useState(false);
@@ -81,6 +84,20 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
       setSelectedAsrama(asramaList[0].nama);
     }
   }, [asramaList, selectedAsrama]);
+
+  // Dapatkan nama kelas yang sedang dipilih
+  const currentKelasObj = kelasList.find((k) => k.id === selectedKelasId);
+  const currentKelasNama = currentKelasObj?.nama || 'Kelas 7 A';
+
+  // Daftar mapel per kelas & kategori
+  const availableMapelList = getMapelByKelas(currentKelasNama, kategoriMapel);
+
+  // Set default mapel
+  useEffect(() => {
+    if (availableMapelList.length > 0 && (!selectedMapel || !availableMapelList.includes(selectedMapel))) {
+      setSelectedMapel(availableMapelList[0]);
+    }
+  }, [availableMapelList, selectedMapel]);
 
   const loadData = useCallback(async () => {
     if (!tanggal) return;
@@ -99,6 +116,10 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
       let absensiList: Absensi[] = [];
       try {
         absensiList = await absensiService.getAbsensiByTanggal(tanggal);
+        // Filter jika absensi spesifik mata pelajaran
+        if (selectedMapel) {
+          absensiList = absensiList.filter((a) => !a.mata_pelajaran || a.mata_pelajaran === selectedMapel);
+        }
       } catch (e) {
         console.warn('Gagal memuat catatan absensi:', e);
       }
@@ -125,7 +146,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
     } finally {
       setIsLoading(false);
     }
-  }, [filterMode, selectedKelasId, selectedAsrama, tanggal]);
+  }, [filterMode, selectedKelasId, selectedAsrama, tanggal, selectedMapel]);
 
   useEffect(() => {
     loadData();
@@ -149,6 +170,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
     const items: AbsensiItem[] = santriList.map((s) => ({
       santri_id: s.id,
       tanggal,
+      mata_pelajaran: filterMode === 'kelas' ? selectedMapel : undefined,
       status: absensiMap[s.id]?.status || 'Hadir',
       keterangan: absensiMap[s.id]?.keterangan || '',
       dicatat_oleh: userId,
@@ -258,6 +280,61 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
             )}
           </div>
         </div>
+
+        {/* Pemilih Mata Pelajaran (Khusus Mode Per Kelas / Jam Pelajaran) */}
+        {filterMode === 'kelas' && (
+          <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+                Kategori Mata Pelajaran
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setKategoriMapel('KBM Pagi')}
+                  className={`py-2 text-xs font-bold rounded-xl border transition-all ${
+                    kategoriMapel === 'KBM Pagi'
+                      ? 'bg-[#435B48] text-white border-[#435B48]'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  ☀️ Sekolah (Pagi)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKategoriMapel('KBM Siang')}
+                  className={`py-2 text-xs font-bold rounded-xl border transition-all ${
+                    kategoriMapel === 'KBM Siang'
+                      ? 'bg-[#435B48] text-white border-[#435B48]'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  🌙 Pondok (Siang)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+                Mata Pelajaran yang Sedang Berlangsung *
+              </label>
+              <select
+                value={selectedMapel}
+                onChange={(e) => setSelectedMapel(e.target.value)}
+                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              >
+                {availableMapelList.map((m, idx) => (
+                  <option key={m} value={m}>
+                    {idx + 1}. {m}
+                  </option>
+                ))}
+              </select>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Absensi dicatat per jam mata pelajaran ({currentKelasNama})
+              </p>
+            </div>
+          </div>
+        )}
       </Card>
 
       {/* Bulk Actions */}

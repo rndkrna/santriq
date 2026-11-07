@@ -326,7 +326,25 @@ export const DetailSantriPage: React.FC = () => {
       {/* Tab 2: Keuangan */}
       {activeTab === 'keuangan' && (
         <Card className="p-0 overflow-hidden">
-          {keuanganList.length === 0 ? (
+          {role === 'wali_kelas' ? (
+            /* Khusus Wali Kelas: Hanya melihat nominal saldo jajan santri */
+            <div className="p-6 text-center space-y-3">
+              <div className="h-12 w-12 rounded-2xl bg-emerald-50 text-[#435B48] mx-auto flex items-center justify-center">
+                <Wallet className="h-6 w-6" />
+              </div>
+              <div>
+                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  Saldo Uang Jajan Saat Ini
+                </span>
+                <p className="text-2xl font-extrabold text-[#435B48] mt-1">
+                  {formatRupiah(santri.saldo_jajan)}
+                </p>
+              </div>
+              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                Wali Kelas memiliki wewenang memantau ketersediaan saldo uang jajan santri. Rincian riwayat mutasi kas dan pengeluaran dikelola langsung oleh Bendahara / Admin Utama.
+              </p>
+            </div>
+          ) : keuanganList.length === 0 ? (
             <div className="p-12 text-center text-slate-400 text-sm">
               Belum ada riwayat transaksi jajan untuk santri ini.
             </div>

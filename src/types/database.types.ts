@@ -221,6 +221,7 @@ export interface Absensi {
   id: string;
   santri_id: string;
   tanggal: string;
+  mata_pelajaran?: string | null;
   status: 'Hadir' | 'Sakit' | 'Izin' | 'Alpha';
   keterangan?: string | null;
   dicatat_oleh?: string | null;
