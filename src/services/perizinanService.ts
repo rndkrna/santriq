@@ -5,6 +5,7 @@ export const perizinanService = {
   async getPerizinanList(filter?: {
     santriId?: string;
     status?: string;
+    kategori?: string;
     role?: string;
     currentUserId?: string;
   }): Promise<Perizinan[]> {
@@ -25,6 +26,30 @@ export const perizinanService = {
 
     let list = (data as any[]) || [];
 
+    // Parse kategori if stored in alasan with format "[Kategori: ...]" or "[...]"
+    list = list.map((item) => {
+      let kat = item.kategori;
+      let cleanAlasan = item.alasan || '';
+
+      if (!kat && cleanAlasan.startsWith('[')) {
+        const match = cleanAlasan.match(/^\[(?:Kategori:\s*)?(.*?)\]\s*(.*)/s);
+        if (match) {
+          kat = match[1];
+          cleanAlasan = match[2];
+        }
+      }
+
+      return {
+        ...item,
+        kategori: kat || 'Izin Pulang',
+        alasan: cleanAlasan,
+      };
+    });
+
+    if (filter?.kategori && filter.kategori !== 'Semua') {
+      list = list.filter((p) => p.kategori === filter.kategori);
+    }
+
     // If wali_kelas, only see their class's santri
     if (filter?.role === 'wali_kelas' && filter.currentUserId) {
       list = list.filter(
@@ -37,19 +62,41 @@ export const perizinanService = {
 
   async createPerizinan(params: {
     santriId: string;
+    kategori?: string;
     tanggalMulai: string;
     tanggalSelesai: string;
     alasan: string;
   }): Promise<void> {
+    const chosenKategori = params.kategori || 'Izin Pulang';
+
+    // Try direct insert with column `kategori`
     const { error } = await supabase.from('perizinan').insert({
       santri_id: params.santriId,
+      kategori: chosenKategori,
       tanggal_mulai: params.tanggalMulai,
       tanggal_selesai: params.tanggalSelesai,
       alasan: params.alasan,
       status: 'Menunggu',
     });
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      // Fallback if column `kategori` does not exist yet in Supabase schema
+      if (
+        error.message?.includes('kategori') ||
+        error.message?.includes('schema cache')
+      ) {
+        const { error: fallbackError } = await supabase.from('perizinan').insert({
+          santri_id: params.santriId,
+          tanggal_mulai: params.tanggalMulai,
+          tanggal_selesai: params.tanggalSelesai,
+          alasan: `[Kategori: ${chosenKategori}] ${params.alasan}`,
+          status: 'Menunggu',
+        });
+        if (fallbackError) throw new Error(fallbackError.message);
+        return;
+      }
+      throw new Error(error.message);
+    }
   },
 
   async updateStatusPerizinan(

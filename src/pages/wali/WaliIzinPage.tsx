@@ -18,6 +18,7 @@ export const WaliIzinPage: React.FC = () => {
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [formKategori, setFormKategori] = useState('Izin Pulang');
   const [formAlasan, setFormAlasan] = useState('');
   const [formMulai, setFormMulai] = useState(new Date().toISOString().split('T')[0]);
   const [formSelesai, setFormSelesai] = useState(
@@ -58,6 +59,7 @@ export const WaliIzinPage: React.FC = () => {
       setIsSubmitting(true);
       await perizinanService.createPerizinan({
         santriId: selectedSantri.id,
+        kategori: formKategori,
         tanggalMulai: formMulai,
         tanggalSelesai: formSelesai,
         alasan: formAlasan.trim(),
@@ -65,6 +67,7 @@ export const WaliIzinPage: React.FC = () => {
 
       setIsModalOpen(false);
       setFormAlasan('');
+      setFormKategori('Izin Pulang');
       await loadIzin(selectedSantri.id);
       toast('Permohonan izin berhasil diajukan dan sedang menunggu persetujuan ustadz.', 'success');
     } catch (err: any) {
@@ -116,7 +119,14 @@ export const WaliIzinPage: React.FC = () => {
           izinList.map((item) => (
             <Card key={item.id} className="p-4 space-y-2">
               <div className="flex items-start justify-between gap-2">
-                <h4 className="text-sm font-bold text-slate-900">{item.alasan}</h4>
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#435B48]/10 text-[#435B48] border border-[#435B48]/20">
+                      {item.kategori || 'Izin Pulang'}
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-900">{item.alasan}</h4>
+                </div>
                 <Badge
                   variant={
                     item.status === 'Disetujui'
@@ -161,6 +171,23 @@ export const WaliIzinPage: React.FC = () => {
           <p className="text-xs text-slate-600">
             Mengajukan izin untuk santri: <strong>{selectedSantri.nama}</strong>.
           </p>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              Kategori Izin *
+            </label>
+            <select
+              value={formKategori}
+              onChange={(e) => setFormKategori(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
+            >
+              <option value="Izin Pulang">🏠 Izin Pulang / Libur</option>
+              <option value="Izin Keluar Sementara">🚶‍♂️ Izin Keluar Sementara (Beberapa Jam)</option>
+              <option value="Izin Sakit">🏥 Izin Sakit / Pengobatan Medis</option>
+              <option value="Izin Mendesak">⚠️ Izin Mendesak / Urusan Keluarga Inti</option>
+              <option value="Izin Lainnya">📝 Izin Lainnya</option>
+            </select>
+          </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">

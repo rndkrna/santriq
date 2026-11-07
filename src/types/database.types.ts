@@ -150,6 +150,7 @@ export interface KalenderKegiatan {
 export interface Perizinan {
   id: string;
   santri_id: string;
+  kategori?: string | null;
   tanggal_mulai: string;
   tanggal_selesai: string;
   alasan: string;

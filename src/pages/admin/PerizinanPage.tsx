@@ -29,6 +29,7 @@ export const PerizinanPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedKelasFilter, setSelectedKelasFilter] = useState('Semua');
   const [selectedAsramaFilter, setSelectedAsramaFilter] = useState('Semua');
+  const [selectedKategoriFilter, setSelectedKategoriFilter] = useState('Semua');
   const [isLoading, setIsLoading] = useState(true);
 
   // Reject Modal State
@@ -136,8 +137,10 @@ export const PerizinanPage: React.FC = () => {
       item.santri?.kelas?.id === selectedKelasFilter;
     const matchesAsrama =
       selectedAsramaFilter === 'Semua' || item.santri?.asrama === selectedAsramaFilter;
+    const matchesKategori =
+      selectedKategoriFilter === 'Semua' || item.kategori === selectedKategoriFilter;
 
-    return matchesTab && matchesSearch && matchesKelas && matchesAsrama;
+    return matchesTab && matchesSearch && matchesKelas && matchesAsrama && matchesKategori;
   });
 
   return (
@@ -209,6 +212,19 @@ export const PerizinanPage: React.FC = () => {
               </option>
             ))}
           </select>
+
+          <select
+            value={selectedKategoriFilter}
+            onChange={(e) => setSelectedKategoriFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
+          >
+            <option value="Semua">📋 Semua Kategori Izin</option>
+            <option value="Izin Pulang">🏠 Izin Pulang / Libur</option>
+            <option value="Izin Keluar Sementara">🚶‍♂️ Izin Keluar Sementara</option>
+            <option value="Izin Sakit">🏥 Izin Sakit / Berobat</option>
+            <option value="Izin Mendesak">⚠️ Izin Mendesak / Khusus</option>
+            <option value="Izin Lainnya">📝 Izin Lainnya</option>
+          </select>
         </div>
       </div>
 
@@ -233,6 +249,9 @@ export const PerizinanPage: React.FC = () => {
                     <h3 className="font-bold text-base text-slate-900">
                       {item.santri?.nama || 'Santri'}
                     </h3>
+                    <span className="text-[11px] bg-[#435B48]/10 text-[#435B48] px-2 py-0.5 rounded-md font-semibold border border-[#435B48]/20">
+                      {item.kategori || 'Izin Pulang'}
+                    </span>
                     {item.santri?.kelas?.nama && (
                       <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-medium border border-emerald-100">
                         🏫 {item.santri.kelas.nama}
