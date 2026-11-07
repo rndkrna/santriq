@@ -24,6 +24,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
 import { NotificationBell } from '../components/common/NotificationBell';
+import { PondokSidebarSocials } from '../components/common/PondokSidebarSocials';
 
 export const AdminLayout: React.FC = () => {
   const { user, role, logout } = useAuth();
@@ -147,6 +148,9 @@ export const AdminLayout: React.FC = () => {
               </NavLink>
             );
           })}
+
+          {/* Di Bawah Menu Profil Akun: Alamat & 4 Logo Media Sosial */}
+          <PondokSidebarSocials />
         </div>
 
         {/* Logout Button */}

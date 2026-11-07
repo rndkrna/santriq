@@ -91,6 +91,50 @@ export const PondokInfoCard: React.FC<{
         </div>
       </div>
 
+      {/* Bagian Media Sosial Resmi (4 Tombol Logo Interaktif Utama) */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <Share2 className="h-3.5 w-3.5 text-[#435B48]" />
+            <span className="text-xs font-bold text-slate-700">
+              Media Sosial Resmi (Klik Logo Langsung Masuk)
+            </span>
+          </div>
+          <span className="text-[10px] text-slate-400">4 Saluran Resmi</span>
+        </div>
+
+        {/* Grid 4 Media Sosial */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {socialButtons.map((soc) => {
+            const Icon = soc.icon;
+            return (
+              <a
+                key={soc.name}
+                href={soc.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Kunjungi ${soc.name} Resmi Pondok`}
+                className={`group flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/80 bg-white hover:shadow-md transition-all duration-200 ${soc.hoverBorder} active:scale-95`}
+              >
+                <div
+                  className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 ${soc.iconBg}`}
+                >
+                  <Icon />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className={`text-xs font-bold text-slate-800 transition-colors ${soc.hoverText} truncate`}>
+                    {soc.name}
+                  </div>
+                  <div className="text-[10px] text-slate-400 truncate font-mono">
+                    {soc.handle}
+                  </div>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Bagian Alamat Pondok */}
       <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
         <div className="flex items-start gap-2.5">
@@ -135,50 +179,6 @@ export const PondokInfoCard: React.FC<{
           <Phone className="h-3.5 w-3.5 text-emerald-600" />
           <span>{PONDOK_CONFIG.telepon}</span>
         </a>
-      </div>
-
-      {/* Bagian Media Sosial Resmi (4 Tombol Interaktif) */}
-      <div className="pt-2 border-t border-slate-100">
-        <div className="flex items-center justify-between mb-2.5">
-          <div className="flex items-center gap-1.5">
-            <Share2 className="h-3.5 w-3.5 text-[#435B48]" />
-            <span className="text-xs font-bold text-slate-700">
-              Media Sosial Resmi
-            </span>
-          </div>
-          <span className="text-[10px] text-slate-400">Klik logo untuk mengunjungi</span>
-        </div>
-
-        {/* Grid 4 Media Sosial */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {socialButtons.map((soc) => {
-            const Icon = soc.icon;
-            return (
-              <a
-                key={soc.name}
-                href={soc.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`Kunjungi ${soc.name} Resmi Pondok`}
-                className={`group flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/80 bg-white hover:shadow-md transition-all duration-200 ${soc.hoverBorder} active:scale-95`}
-              >
-                <div
-                  className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 ${soc.iconBg}`}
-                >
-                  <Icon />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className={`text-xs font-bold text-slate-800 transition-colors ${soc.hoverText} truncate`}>
-                    {soc.name}
-                  </div>
-                  <div className="text-[10px] text-slate-400 truncate font-mono">
-                    {soc.handle}
-                  </div>
-                </div>
-              </a>
-            );
-          })}
-        </div>
       </div>
     </Card>
   );

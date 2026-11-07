@@ -21,6 +21,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useWaliSantri } from '../contexts/WaliSantriContext';
 import { useDialog } from '../contexts/DialogContext';
 import { NotificationBell } from '../components/common/NotificationBell';
+import { PondokSidebarSocials } from '../components/common/PondokSidebarSocials';
 
 export const WaliLayout: React.FC = () => {
   const { user, logout } = useAuth();
@@ -123,6 +124,9 @@ export const WaliLayout: React.FC = () => {
               </button>
             );
           })}
+
+          {/* Di Bawah Menu Profil Akun: Alamat & 4 Logo Media Sosial */}
+          <PondokSidebarSocials />
         </div>
 
         <div className="p-4 border-t border-slate-100">
