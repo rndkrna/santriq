@@ -277,11 +277,20 @@ export const WaliAbsensiPage: React.FC = () => {
                   return (
                     <div key={a.id} className="flex items-center justify-between px-4 py-3">
                       <div>
-                        <p className="text-sm font-semibold text-slate-700">
-                          {formatTanggalIndo(a.tanggal)}
-                        </p>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-sm font-semibold text-slate-800">
+                            {formatTanggalIndo(a.tanggal)}
+                          </p>
+                          {(a.mata_pelajaran || a.keterangan?.includes('[Mapel:')) && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">
+                              📚 {a.mata_pelajaran || a.keterangan?.match(/\[Mapel:\s*(.*?)\]/)?.[1] || 'Mapel'}
+                            </span>
+                          )}
+                        </div>
                         {a.keterangan && (
-                          <p className="text-xs text-slate-400 mt-0.5">{a.keterangan}</p>
+                          <p className="text-xs text-slate-400 mt-0.5">
+                            {a.keterangan.replace(/\[Mapel:\s*.*?\]\s*/g, '')}
+                          </p>
                         )}
                       </div>
                       <Badge variant={cfg?.badgeVariant || 'neutral'}>

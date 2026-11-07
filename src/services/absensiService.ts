@@ -141,18 +141,43 @@ export const absensiService = {
       dicatat_oleh: item.dicatat_oleh || null,
     }));
 
+    // First attempt: upsert with mata_pelajaran
     const { error } = await supabase
       .from('absensi')
       .upsert(payload, { onConflict: 'santri_id,tanggal' });
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (error.message?.includes('mata_pelajaran')) {
+        // Fallback: embed mapel into keterangan if column does not exist yet
+        const fallbackPayload = items.map((item) => ({
+          santri_id: item.santri_id,
+          tanggal: item.tanggal,
+          status: item.status,
+          keterangan: item.mata_pelajaran
+            ? `[Mapel: ${item.mata_pelajaran}] ${item.keterangan || ''}`.trim()
+            : item.keterangan || null,
+          dicatat_oleh: item.dicatat_oleh || null,
+        }));
+        const { error: err2 } = await supabase
+          .from('absensi')
+          .upsert(fallbackPayload, { onConflict: 'santri_id,tanggal' });
+        if (err2) throw new Error(err2.message);
+        return;
+      }
+      throw new Error(error.message);
+    }
   },
 
   /**
-   * Rekap absensi per bulan (opsional: filter per kelas dan per asrama)
+   * Rekap absensi per bulan (opsional: filter per kelas, per asrama, dan per mata pelajaran)
    * bulan format: 'YYYY-MM'
    */
-  async getRekapAbsensi(bulan: string, kelasId?: string, asrama?: string): Promise<RekapAbsensi[]> {
+  async getRekapAbsensi(
+    bulan: string,
+    kelasId?: string,
+    asrama?: string,
+    mataPelajaran?: string
+  ): Promise<RekapAbsensi[]> {
     const startDate = `${bulan}-01`;
     const endDate = new Date(
       parseInt(bulan.split('-')[0]),
@@ -164,7 +189,7 @@ export const absensiService = {
 
     let query = supabase
       .from('absensi')
-      .select('santri_id, status, santri:santri_id(id, nama, asrama, kelas:kelas_id(id, nama))')
+      .select('santri_id, status, keterangan, santri:santri_id(id, nama, asrama, kelas:kelas_id(id, nama))')
       .gte('tanggal', startDate)
       .lte('tanggal', endDate);
 
@@ -174,6 +199,8 @@ export const absensiService = {
     const rawData = (data as unknown as Array<{
       santri_id: string;
       status: string;
+      keterangan?: string | null;
+      mata_pelajaran?: string | null;
       santri: {
         id: string;
         nama: string;
@@ -189,6 +216,15 @@ export const absensiService = {
     }
     if (asrama) {
       filtered = filtered.filter((r) => r.santri?.asrama === asrama);
+    }
+
+    // Filter per mata pelajaran jika dipilih
+    if (mataPelajaran && mataPelajaran !== 'Semua') {
+      filtered = filtered.filter((r) => {
+        if (r.mata_pelajaran === mataPelajaran) return true;
+        if (r.keterangan && r.keterangan.includes(`[Mapel: ${mataPelajaran}]`)) return true;
+        return false;
+      });
     }
 
     // Agregasi per santri

@@ -458,8 +458,13 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
   const [bulan, setBulan] = useState(getThisMonthString());
   const [selectedKelasId, setSelectedKelasId] = useState('');
   const [selectedAsrama, setSelectedAsrama] = useState('');
+  const [selectedMapel, setSelectedMapel] = useState('Semua');
   const [rekapList, setRekapList] = useState<RekapAbsensi[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  const selectedKelas = kelasList.find((k) => k.id === selectedKelasId);
+  const mapelPagiList = getMapelByKelas(selectedKelas?.nama || 'Kelas 7 A', 'KBM Pagi');
+  const mapelSiangList = getMapelByKelas(selectedKelas?.nama || 'Kelas 7 A', 'KBM Siang');
 
   const loadRekap = useCallback(async () => {
     setIsLoading(true);
@@ -467,7 +472,8 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
       const data = await absensiService.getRekapAbsensi(
         bulan,
         selectedKelasId || undefined,
-        selectedAsrama || undefined
+        selectedAsrama || undefined,
+        selectedMapel !== 'Semua' ? selectedMapel : undefined
       );
       setRekapList(data);
     } catch (e) {
@@ -475,7 +481,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
     } finally {
       setIsLoading(false);
     }
-  }, [bulan, selectedKelasId, selectedAsrama]);
+  }, [bulan, selectedKelasId, selectedAsrama, selectedMapel]);
 
   useEffect(() => {
     loadRekap();
@@ -491,7 +497,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
     <div className="space-y-5">
       {/* Filter */}
       <Card className="p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5">Bulan</label>
             <input
@@ -505,7 +511,10 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
             <label className="block text-xs font-semibold text-slate-500 mb-1.5">Filter Kelas</label>
             <select
               value={selectedKelasId}
-              onChange={(e) => setSelectedKelasId(e.target.value)}
+              onChange={(e) => {
+                setSelectedKelasId(e.target.value);
+                setSelectedMapel('Semua');
+              }}
               className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
             >
               <option value="">Semua Kelas</option>
@@ -527,6 +536,38 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
               ))}
             </select>
           </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Mata Pelajaran</label>
+            <select
+              value={selectedMapel}
+              onChange={(e) => setSelectedMapel(e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+            >
+              <option value="Semua">📊 Semua Mapel (Akumulasi)</option>
+              <optgroup label="KBM Pagi (Sekolah)">
+                {mapelPagiList.map((m: string) => (
+                  <option key={`pagi-${m}`} value={m}>{m}</option>
+                ))}
+              </optgroup>
+              <optgroup label="KBM Siang (Pondok)">
+                {mapelSiangList.map((m: string) => (
+                  <option key={`siang-${m}`} value={m}>{m}</option>
+                ))}
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        {/* Info Mode Rekap */}
+        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>
+            {selectedMapel === 'Semua'
+              ? '📊 Mode: Akumulasi seluruh jam pelajaran (total pertemuan gabungan).'
+              : `📚 Mode: Rekap presensi khusus mata pelajaran ${selectedMapel}.`}
+          </span>
+          <span className="font-semibold text-[#435B48]">
+            Periode: {bulan}
+          </span>
         </div>
       </Card>
 
@@ -556,6 +597,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
                 <tr className="bg-slate-50 border-b border-slate-100">
                   <th className="text-left px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Nama Santri</th>
                   <th className="text-left px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Kelas & Asrama</th>
+                  <th className="text-center px-3 py-3 text-xs font-bold text-slate-600 uppercase">Total Sesi</th>
                   <th className="text-center px-3 py-3 text-xs font-bold text-emerald-600 uppercase">Hadir</th>
                   <th className="text-center px-3 py-3 text-xs font-bold text-amber-600 uppercase">Sakit</th>
                   <th className="text-center px-3 py-3 text-xs font-bold text-sky-600 uppercase">Izin</th>
@@ -574,6 +616,11 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
                       {r.asrama && r.asrama !== '-' && (
                         <p className="text-xs text-slate-400">🏠 {r.asrama}</p>
                       )}
+                    </td>
+                    <td className="text-center px-3 py-3">
+                      <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded text-xs">
+                        {r.total} Sesi
+                      </span>
                     </td>
                     <td className="text-center px-3 py-3">
                       <span className="font-bold text-emerald-600">{r.hadir}</span>
