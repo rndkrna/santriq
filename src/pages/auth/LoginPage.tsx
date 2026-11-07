@@ -146,14 +146,21 @@ export const LoginPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => handleQuickLogin('walikelas@santriq.com', '123456')}
+                onClick={() => handleQuickLogin('fauzan@santriq.com', '123456')}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 transition-colors"
               >
                 👨‍🏫 Wali Kelas
               </button>
               <button
                 type="button"
-                onClick={() => handleQuickLogin('walisantri@santriq.com', '123456')}
+                onClick={() => handleQuickLogin('guru@santriq.com', '123456')}
+                className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[11px] font-semibold text-blue-700 transition-colors border border-blue-200/60"
+              >
+                📚 Guru Pengampu
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickLogin('budi@santriq.com', '123456')}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 transition-colors"
               >
                 👨‍👩‍👦 Wali Santri
