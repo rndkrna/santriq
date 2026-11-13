@@ -53,3 +53,4 @@ CREATE POLICY "Allow delete for all"
 ON public.materi_kbm FOR DELETE
 TO authenticated, anon
 USING (true);
+
