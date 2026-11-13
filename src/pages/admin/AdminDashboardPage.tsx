@@ -13,6 +13,7 @@ import {
   Megaphone,
   BookOpen,
   ClipboardList,
+  ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { santriService } from '../../services/santriService';
@@ -249,6 +250,26 @@ export const AdminDashboardPage: React.FC = () => {
               onClick={() => navigate('/admin/absensi')}
             >
               Absensi Mapel
+            </Button>
+          </div>
+        )}
+
+        {!isSuperAdmin && !isGuru && (
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Button
+              variant="secondary"
+              icon={<ShieldAlert className="h-4 w-4" />}
+              onClick={() => navigate('/admin/pelanggaran')}
+            >
+              Catat Pelanggaran
+            </Button>
+            <Button
+              variant="outline"
+              className="bg-white/10 text-white border-white/20 hover:bg-white/20"
+              icon={<BookOpen className="h-4 w-4" />}
+              onClick={() => navigate('/admin/akademik')}
+            >
+              Tahfidz & Nilai
             </Button>
           </div>
         )}

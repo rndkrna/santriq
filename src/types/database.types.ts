@@ -252,3 +252,35 @@ export interface XenditLog {
   created_at?: string;
 }
 
+export type TingkatPelanggaran = 'Ringan' | 'Sedang' | 'Berat';
+export type StatusPelanggaran = 'Dalam Pembinaan' | 'Selesai';
+
+export interface PelanggaranSantri {
+  id: string;
+  santri_id: string;
+  tanggal: string; // YYYY-MM-DD
+  judul_pelanggaran: string;
+  kategori?: string | null;
+  tingkat: TingkatPelanggaran;
+  poin: number;
+  hukuman?: string | null;
+  keterangan?: string | null;
+  status: StatusPelanggaran;
+  dicatat_oleh?: string | null;
+  created_at?: string;
+  santri?: {
+    id: string;
+    nama: string;
+    asrama?: string | null;
+    kelas?: {
+      id?: string;
+      nama?: string;
+      wali_kelas_id?: string | null;
+    } | null;
+  } | null;
+  pencatat?: {
+    id: string;
+    name: string;
+  } | null;
+}
+

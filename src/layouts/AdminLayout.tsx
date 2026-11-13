@@ -18,6 +18,7 @@ import {
   Menu,
   X,
   ShieldCheck,
+  ShieldAlert,
   ClipboardList,
   Megaphone,
 } from 'lucide-react';
@@ -41,6 +42,7 @@ export const AdminLayout: React.FC = () => {
         { label: 'Home', path: '/admin', icon: Home, exact: true },
         { label: 'Input Materi & Capaian', path: '/admin/akademik', icon: BookOpen },
         { label: 'Absensi Mata Pelajaran', path: '/admin/absensi', icon: ClipboardList },
+        { label: 'Laporan Pelanggaran', path: '/admin/pelanggaran', icon: ShieldAlert },
         { label: 'Kalender Kegiatan', path: '/admin/kalender', icon: Calendar },
         { label: 'Profil Akun', path: '/admin/profil', icon: UserIcon },
       ]
@@ -52,6 +54,7 @@ export const AdminLayout: React.FC = () => {
         { label: 'Akademik & Tahfidz', path: '/admin/akademik', icon: BookOpen },
         { label: 'Absensi Santri', path: '/admin/absensi', icon: ClipboardList },
         { label: 'Catatan Kesehatan', path: '/admin/kesehatan', icon: HeartPulse },
+        { label: 'Laporan Pelanggaran', path: '/admin/pelanggaran', icon: ShieldAlert },
         { label: 'Kalender Kegiatan', path: '/admin/kalender', icon: Calendar },
         { label: 'Tagihan SPP', path: '/admin/tagihan', icon: Receipt },
         ...(isSuperAdmin

@@ -12,6 +12,7 @@ import {
   Megaphone,
   ArrowRight,
   ShieldCheck,
+  ShieldAlert,
   DoorOpen,
   Home,
   FileText as FileTextIcon,
@@ -25,6 +26,7 @@ import { tahfidzService } from '../../services/tahfidzService';
 import { keuanganService } from '../../services/keuanganService';
 import { perizinanService } from '../../services/perizinanService';
 import { pengumumanService } from '../../services/pengumumanService';
+import { pelanggaranService } from '../../services/pelanggaranService';
 import {
   TahfidzEvaluasi,
   TransaksiKeuangan,
@@ -48,6 +50,7 @@ export const WaliDashboardPage: React.FC = () => {
   const [recentTx, setRecentTx] = useState<TransaksiKeuangan[]>([]);
   const [recentIzin, setRecentIzin] = useState<Perizinan[]>([]);
   const [announcements, setAnnouncements] = useState<Pengumuman[]>([]);
+  const [pelanggaranStats, setPelanggaranStats] = useState({ total: 0, pembinaan: 0 });
   const [isLoading, setIsLoading] = useState(true);
 
   // Top Up Modal
@@ -70,17 +73,22 @@ export const WaliDashboardPage: React.FC = () => {
   const loadSantriData = async (santriId: string) => {
     try {
       setIsLoading(true);
-      const [tData, txData, iData, pData] = await Promise.all([
+      const [tData, txData, iData, pData, pelData] = await Promise.all([
         tahfidzService.getTahfidzList({ santriId }),
         keuanganService.getTransaksiList({ santriId }),
         perizinanService.getPerizinanList({ santriId }),
         pengumumanService.getPengumumanList('wali_santri'),
+        pelanggaranService.getPelanggaranList({ santriId }).catch(() => []),
       ]);
 
       setTahfidzList(tData);
       setRecentTx(txData.slice(0, 3));
       setRecentIzin(iData.slice(0, 2));
       setAnnouncements(pData.slice(0, 3));
+      setPelanggaranStats({
+        total: pelData.length,
+        pembinaan: pelData.filter((p) => p.status === 'Dalam Pembinaan').length,
+      });
     } catch (e) {
       console.error('Failed to load wali dashboard:', e);
     } finally {
@@ -278,6 +286,44 @@ export const WaliDashboardPage: React.FC = () => {
               </button>
             );
           })}
+        </div>
+
+        {/* Banner Status Kedisiplinan & Pelanggaran */}
+        <div
+          onClick={() => navigate('/wali/pelanggaran')}
+          className="mt-3 p-3 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between cursor-pointer hover:bg-slate-50 hover:border-[#435B48]/30 transition-all active:scale-[0.99]"
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`h-10 w-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                pelanggaranStats.total > 0
+                  ? 'bg-rose-50 text-rose-600 border border-rose-100'
+                  : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+              }`}
+            >
+              {pelanggaranStats.total > 0 ? (
+                <ShieldAlert className="h-5 w-5" />
+              ) : (
+                <ShieldCheck className="h-5 w-5" />
+              )}
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-slate-800">Catatan Kedisiplinan & Pelanggaran</h4>
+                {pelanggaranStats.pembinaan > 0 && (
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-amber-50 text-amber-700 font-bold border border-amber-200">
+                    {pelanggaranStats.pembinaan} Pembinaan
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {pelanggaranStats.total === 0
+                  ? 'Alhamdulillah, ananda menjaga adab & belum ada pelanggaran'
+                  : `Tercatat ${pelanggaranStats.total} kasus pelanggaran • Klik untuk rincian`}
+              </p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
         </div>
       </div>
 

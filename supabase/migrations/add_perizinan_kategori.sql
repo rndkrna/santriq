@@ -1,4 +1,4 @@
--- ============================================================
+saya-- ============================================================
 -- Migration: Tambah kolom kategori di tabel perizinan
 -- Jalankan di Supabase SQL Editor:
 -- https://supabase.com/dashboard → SQL Editor

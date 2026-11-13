@@ -10,6 +10,7 @@ import {
   ChevronRight,
   LogOut,
   Info,
+  ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
@@ -31,6 +32,13 @@ export const WaliLainnyaPage: React.FC = () => {
           path: '/wali/tagihan',
           icon: Receipt,
           color: 'text-amber-600 bg-amber-50',
+        },
+        {
+          label: 'Catatan Kedisiplinan & Pelanggaran',
+          desc: 'Pantau pembinaan adab dan tata tertib santri',
+          path: '/wali/pelanggaran',
+          icon: ShieldAlert,
+          color: 'text-rose-600 bg-rose-50',
         },
         {
           label: 'Kalender & Jadwal Pondok',
