@@ -52,3 +52,4 @@ CREATE POLICY "Allow delete for all"
 ON public.pelanggaran FOR DELETE
 TO authenticated, anon
 USING (true);
+

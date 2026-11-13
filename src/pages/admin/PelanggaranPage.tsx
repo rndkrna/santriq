@@ -738,3 +738,4 @@ export const PelanggaranPage: React.FC = () => {
     </div>
   );
 };
+
