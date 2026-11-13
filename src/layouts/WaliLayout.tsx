@@ -45,6 +45,7 @@ export const WaliLayout: React.FC = () => {
   const drawerItems = [
     { label: 'Home', path: '/wali', icon: Home },
     { label: 'Akademik & Tahfidz', path: '/wali/akademik', icon: BookOpen },
+    { label: 'Materi KBM Santri', path: '/wali/materi', icon: BookOpen },
     { label: 'Keuangan Santri', path: '/wali/keuangan', icon: Wallet },
     { label: 'Perizinan', path: '/wali/izin', icon: FileText },
     { label: 'Absensi', path: '/wali/absensi', icon: ClipboardList },

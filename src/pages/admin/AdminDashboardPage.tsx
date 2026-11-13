@@ -115,12 +115,12 @@ export const AdminDashboardPage: React.FC = () => {
           path: '/admin/akademik',
         },
         {
-          label: 'Input Materi KBM',
+          label: 'Jurnal Materi KBM',
           value: 'Pagi & Siang',
           icon: BookOpen,
           color: 'bg-blue-50 text-blue-700 border-blue-100',
           iconBg: 'bg-blue-600',
-          path: '/admin/akademik',
+          path: '/admin/materi',
         },
         {
           label: 'Absensi Santri',
@@ -239,9 +239,9 @@ export const AdminDashboardPage: React.FC = () => {
             <Button
               variant="secondary"
               icon={<BookOpen className="h-4 w-4" />}
-              onClick={() => navigate('/admin/akademik')}
+              onClick={() => navigate('/admin/materi')}
             >
-              Input Materi KBM
+              Jurnal Materi KBM
             </Button>
             <Button
               variant="outline"

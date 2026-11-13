@@ -284,3 +284,28 @@ export interface PelanggaranSantri {
   } | null;
 }
 
+export interface MateriKBM {
+  id: string;
+  tanggal: string; // YYYY-MM-DD
+  jam_ke?: string | null; // Contoh: "Jam 1-2 (07:30 - 09:00)"
+  kategori: 'KBM Pagi' | 'KBM Siang';
+  kelas_id: string;
+  mata_pelajaran: string;
+  judul_materi: string; // Judul Bab / Topik Pembahasan
+  ringkasan_materi: string; // Uraian pokok bahasan
+  tugas_santri?: string | null; // Latihan / Tugas / PR
+  status_pembelajaran?: 'Selesai' | 'Berlanjut';
+  file_url?: string | null; // Link modul / file PDF materi
+  guru_id?: string | null;
+  created_at?: string;
+  kelas?: {
+    id: string;
+    nama: string;
+    wali_kelas_id?: string | null;
+  } | null;
+  guru?: {
+    id: string;
+    name: string;
+  } | null;
+}
+

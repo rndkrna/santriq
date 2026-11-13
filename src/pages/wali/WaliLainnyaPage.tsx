@@ -11,6 +11,7 @@ import {
   LogOut,
   Info,
   ShieldAlert,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
@@ -26,6 +27,13 @@ export const WaliLainnyaPage: React.FC = () => {
     {
       title: 'Fitur Santri & Administrasi',
       items: [
+        {
+          label: 'Agenda Materi Pembelajaran (KBM)',
+          desc: 'Topik bahasan yang dipelajari ananda di kelas',
+          path: '/wali/materi',
+          icon: BookOpen,
+          color: 'text-blue-600 bg-blue-50',
+        },
         {
           label: 'Tagihan SPP & Syahriah',
           desc: 'Rincian dan riwayat pelunasan SPP bulanan',

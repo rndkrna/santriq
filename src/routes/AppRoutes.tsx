@@ -23,10 +23,12 @@ import { AdminProfilPage } from '../pages/admin/AdminProfilPage';
 import { AbsensiPage } from '../pages/admin/AbsensiPage';
 import { PengumumanPage } from '../pages/admin/PengumumanPage';
 import { PelanggaranPage } from '../pages/admin/PelanggaranPage';
+import { MateriKBMPage } from '../pages/admin/MateriKBMPage';
 
 // Wali Pages
 import { WaliDashboardPage } from '../pages/wali/WaliDashboardPage';
 import { WaliAkademikPage } from '../pages/wali/WaliAkademikPage';
+import { WaliMateriPage } from '../pages/wali/WaliMateriPage';
 import { WaliKeuanganPage } from '../pages/wali/WaliKeuanganPage';
 import { WaliIzinPage } from '../pages/wali/WaliIzinPage';
 import { WaliSehatPage } from '../pages/wali/WaliSehatPage';
@@ -111,6 +113,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="keuangan" element={<KeuanganPage />} />
         <Route path="izin" element={<PerizinanPage />} />
         <Route path="akademik" element={<AkademikTahfidzPage />} />
+        <Route path="materi" element={<MateriKBMPage />} />
         <Route path="absensi" element={<AbsensiPage />} />
         <Route path="kesehatan" element={<KesehatanPage />} />
         <Route path="pelanggaran" element={<PelanggaranPage />} />
@@ -135,6 +138,7 @@ export const AppRoutes: React.FC = () => {
       >
         <Route index element={<WaliDashboardPage />} />
         <Route path="akademik" element={<WaliAkademikPage />} />
+        <Route path="materi" element={<WaliMateriPage />} />
         <Route path="keuangan" element={<WaliKeuanganPage />} />
         <Route path="izin" element={<WaliIzinPage />} />
         <Route path="absensi" element={<WaliAbsensiPage />} />

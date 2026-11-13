@@ -21,6 +21,7 @@ import {
   ShieldAlert,
   ClipboardList,
   Megaphone,
+  GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
@@ -40,8 +41,9 @@ export const AdminLayout: React.FC = () => {
   const navItems = isGuru
     ? [
         { label: 'Home', path: '/admin', icon: Home, exact: true },
-        { label: 'Input Materi & Capaian', path: '/admin/akademik', icon: BookOpen },
+        { label: 'Jurnal Materi KBM', path: '/admin/materi', icon: BookOpen },
         { label: 'Absensi Mata Pelajaran', path: '/admin/absensi', icon: ClipboardList },
+        { label: 'Nilai & Capaian Rapor', path: '/admin/akademik', icon: GraduationCap },
         { label: 'Laporan Pelanggaran', path: '/admin/pelanggaran', icon: ShieldAlert },
         { label: 'Kalender Kegiatan', path: '/admin/kalender', icon: Calendar },
         { label: 'Profil Akun', path: '/admin/profil', icon: UserIcon },
@@ -51,7 +53,8 @@ export const AdminLayout: React.FC = () => {
         { label: 'Manajemen Santri', path: '/admin/santri', icon: Users },
         { label: 'Manajemen Keuangan', path: '/admin/keuangan', icon: Wallet },
         { label: 'Manajemen Izin', path: '/admin/izin', icon: FileText },
-        { label: 'Akademik & Tahfidz', path: '/admin/akademik', icon: BookOpen },
+        { label: 'Jurnal Materi KBM', path: '/admin/materi', icon: BookOpen },
+        { label: 'Akademik & Tahfidz', path: '/admin/akademik', icon: GraduationCap },
         { label: 'Absensi Santri', path: '/admin/absensi', icon: ClipboardList },
         { label: 'Catatan Kesehatan', path: '/admin/kesehatan', icon: HeartPulse },
         { label: 'Laporan Pelanggaran', path: '/admin/pelanggaran', icon: ShieldAlert },
