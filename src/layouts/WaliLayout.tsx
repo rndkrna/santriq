@@ -51,14 +51,13 @@ export const WaliLayout: React.FC = () => {
 
   const hideWhenCollapsed = isCollapsed ? 'lg:hidden' : '';
 
-  // Bottom nav khusus mobile (layar kecil)
+  // Bottom nav khusus mobile (5 Tab Vital: Home, Keuangan, Akademik, Perizinan, Akun)
   const bottomNavItems = [
     { label: 'Home', path: '/wali', icon: Home, exact: true },
-    { label: 'Akademik', path: '/wali/akademik', icon: BookOpen },
     { label: 'Keuangan', path: '/wali/keuangan', icon: Wallet },
-    { label: 'Izin', path: '/wali/izin', icon: FileText },
-    { label: 'Sehat', path: '/wali/sehat', icon: HeartPulse },
-    { label: 'Lainnya', path: '/wali/lainnya', icon: Grid },
+    { label: 'Akademik', path: '/wali/akademik', icon: BookOpen },
+    { label: 'Perizinan', path: '/wali/izin', icon: FileText },
+    { label: 'Akun', path: '/wali/profil', icon: User },
   ];
 
   interface NavItem {

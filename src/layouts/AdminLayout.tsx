@@ -52,6 +52,31 @@ export const AdminLayout: React.FC = () => {
   const isSuperAdmin = role === 'super_admin' || role === 'admin';
   const isGuru = role === 'guru';
 
+  // Bottom nav khusus mobile layar HP (5 Tab Vital sesuai Role, item ke-5 selalu Akun)
+  const bottomNavItems = isGuru
+    ? [
+        { label: 'Home', path: '/admin', icon: Home, exact: true },
+        { label: 'Absensi', path: '/admin/absensi', icon: ClipboardList },
+        { label: 'Jurnal', path: '/admin/materi', icon: BookOpen },
+        { label: 'Nilai', path: '/admin/akademik', icon: GraduationCap },
+        { label: 'Akun', path: '/admin/profil', icon: UserIcon },
+      ]
+    : isSuperAdmin
+    ? [
+        { label: 'Home', path: '/admin', icon: Home, exact: true },
+        { label: 'Keuangan', path: '/admin/keuangan', icon: Wallet },
+        { label: 'Perizinan', path: '/admin/izin', icon: FileText },
+        { label: 'Santri', path: '/admin/santri', icon: Users },
+        { label: 'Akun', path: '/admin/profil', icon: UserIcon },
+      ]
+    : [
+        { label: 'Home', path: '/admin', icon: Home, exact: true },
+        { label: 'Absensi', path: '/admin/absensi', icon: ClipboardList },
+        { label: 'Perizinan', path: '/admin/izin', icon: FileText },
+        { label: 'Santri', path: '/admin/santri', icon: Users },
+        { label: 'Akun', path: '/admin/profil', icon: UserIcon },
+      ];
+
   interface NavItem {
     label: string;
     path: string;
@@ -378,10 +403,47 @@ export const AdminLayout: React.FC = () => {
           </div>
         </header>
 
-        {/* Page Body — Full width, no empty side spaces */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full">
+        {/* Page Body — Full width, no empty side spaces, pb-24 di mobile agar tidak terhalang bottom nav */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full pb-24 lg:pb-8">
           <Outlet />
         </main>
+
+        {/* Bottom Navigation Bar (Khusus Layar HP / Mobile saja, disembunyikan di Desktop) */}
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-100 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+          <div className="max-w-lg mx-auto flex items-center justify-around py-1.5 px-2">
+            {bottomNavItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = item.exact
+                ? location.pathname === item.path
+                : location.pathname.startsWith(item.path);
+
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  className={`flex flex-col items-center justify-center flex-1 py-1 transition-all ${
+                    isActive ? 'text-[#435B48]' : 'text-slate-400 hover:text-slate-600'
+                  }`}
+                >
+                  <div
+                    className={`p-1 rounded-xl transition-all ${
+                      isActive ? 'bg-[#435B48]/10' : ''
+                    }`}
+                  >
+                    <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
+                  </div>
+                  <span
+                    className={`text-[10px] mt-0.5 font-medium ${
+                      isActive ? 'text-[#435B48] font-bold' : ''
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </NavLink>
+              );
+            })}
+          </div>
+        </nav>
       </div>
     </div>
   );
