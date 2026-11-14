@@ -15,6 +15,7 @@ import { formatRupiah, formatDateTime } from '../../utils/formatters';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
+import { TabDropdown } from '../../components/common/TabDropdown';
 
 export const WaliKeuanganPage: React.FC = () => {
   const { selectedSantri, refreshSantriList } = useWaliSantri();
@@ -147,21 +148,18 @@ export const WaliKeuanganPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        {(['Semua', 'Pemasukan', 'Pengeluaran'] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setFilterJenis(tab)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              filterJenis === tab
-                ? 'bg-[#435B48] text-white shadow-sm'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
+      {/* Filter Dropdown Selector */}
+      <div>
+        <TabDropdown
+          options={[
+            { id: 'Semua', label: 'Semua Transaksi', icon: <Wallet className="h-4 w-4" /> },
+            { id: 'Pemasukan', label: 'Pemasukan / Top-up', icon: <ArrowDownLeft className="h-4 w-4 text-emerald-500" /> },
+            { id: 'Pengeluaran', label: 'Pengeluaran Uang Saku', icon: <ArrowUpRight className="h-4 w-4 text-rose-500" /> },
+          ]}
+          activeTab={filterJenis}
+          onChange={(id) => setFilterJenis(id as 'Semua' | 'Pemasukan' | 'Pengeluaran')}
+          label="Filter Jenis Transaksi"
+        />
       </div>
 
       {/* Transactions List */}

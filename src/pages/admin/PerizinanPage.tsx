@@ -20,6 +20,7 @@ import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { SearchInput } from '../../components/common/SearchInput';
 import { Modal } from '../../components/common/Modal';
+import { TabDropdown } from '../../components/common/TabDropdown';
 
 export const PerizinanPage: React.FC = () => {
   const { user, role } = useAuth();
@@ -248,25 +249,19 @@ export const PerizinanPage: React.FC = () => {
           </select>
         </div>
 
-        {/* Tab Chips */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {(['Menunggu', 'Disetujui', 'Ditolak', 'Semua'] as const).map((tab) => {
-            const count = tab === 'Semua' ? izinList.length : izinList.filter((i) => i.status === tab).length;
-            return (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                  activeTab === tab
-                    ? 'bg-[#435B48] text-white shadow-sm'
-                    : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
-                }`}
-              >
-                {tab} ({count})
-              </button>
-            );
-          })}
-        </div>
+        {/* Status Dropdown Selector */}
+        <TabDropdown
+          options={[
+            { id: 'Menunggu', label: 'Menunggu Persetujuan', icon: <Clock className="h-4 w-4 text-amber-500" />, badge: izinList.filter((i) => i.status === 'Menunggu').length },
+            { id: 'Disetujui', label: 'Disetujui', icon: <CheckCircle className="h-4 w-4 text-emerald-500" />, badge: izinList.filter((i) => i.status === 'Disetujui').length },
+            { id: 'Ditolak', label: 'Ditolak', icon: <XCircle className="h-4 w-4 text-rose-500" />, badge: izinList.filter((i) => i.status === 'Ditolak').length },
+            { id: 'Semua', label: 'Semua Status Izin', badge: izinList.length },
+          ]}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as any)}
+          label="Filter Status Izin"
+          className="w-full sm:w-auto"
+        />
       </div>
 
       {/* Permission Request Cards — matching CODETEA-2 card list */}

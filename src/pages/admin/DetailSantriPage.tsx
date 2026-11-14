@@ -33,6 +33,7 @@ import { calculateTotalJuz } from '../../utils/tahfidzCalculator';
 import { formatRupiah, formatDate, formatDateTime } from '../../utils/formatters';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
+import { TabDropdown } from '../../components/common/TabDropdown';
 
 export const DetailSantriPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -195,27 +196,19 @@ export const DetailSantriPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Tab Chips */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {[
-          { key: 'tahfidz', label: 'Tahfidz', icon: BookOpen, count: tahfidzList.length },
-          { key: 'keuangan', label: 'Keuangan', icon: Wallet, count: keuanganList.length },
-          { key: 'izin', label: 'Izin', icon: FileText, count: izinList.length },
-          { key: 'sehat', label: 'Kesehatan', icon: HeartPulse, count: sehatList.length },
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key as any)}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-              activeTab === tab.key
-                ? 'bg-[#435B48] text-white shadow-sm'
-                : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
-            }`}
-          >
-            <tab.icon className="h-3.5 w-3.5" />
-            {tab.label} ({tab.count})
-          </button>
-        ))}
+      {/* Tab Dropdown Selector */}
+      <div>
+        <TabDropdown
+          options={[
+            { id: 'tahfidz', label: 'Tahfidz & Quran', icon: <BookOpen className="h-4 w-4" />, badge: tahfidzList.length },
+            { id: 'keuangan', label: 'Uang Saku & Keuangan', icon: <Wallet className="h-4 w-4" />, badge: keuanganList.length },
+            { id: 'izin', label: 'Riwayat Izin', icon: <FileText className="h-4 w-4" />, badge: izinList.length },
+            { id: 'sehat', label: 'Catatan Kesehatan', icon: <HeartPulse className="h-4 w-4" />, badge: sehatList.length },
+          ]}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as any)}
+          label="Pilih Data Santri"
+        />
       </div>
 
       {/* Tab 1: Tahfidz */}

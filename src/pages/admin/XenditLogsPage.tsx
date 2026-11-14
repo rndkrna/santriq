@@ -14,6 +14,7 @@ import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
+import { TabDropdown } from '../../components/common/TabDropdown';
 
 export const XenditLogsPage: React.FC = () => {
   const [logs, setLogs] = useState<XenditLog[]>([]);
@@ -103,26 +104,19 @@ export const XenditLogsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Tab Chips — matching CODETEA-10 */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {[
-          { key: 'ALL', label: 'Semua' },
-          { key: 'PAID', label: 'PAID' },
-          { key: 'PENDING', label: 'PENDING' },
-          { key: 'FAILED', label: 'FAILED' },
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key as any)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-              activeTab === tab.key
-                ? 'bg-[#435B48] text-white shadow-sm'
-                : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Tab Dropdown Selector */}
+      <div>
+        <TabDropdown
+          options={[
+            { id: 'ALL', label: 'Semua Status (ALL)' },
+            { id: 'PAID', label: 'Berhasil / Lunas (PAID)' },
+            { id: 'PENDING', label: 'Menunggu (PENDING)' },
+            { id: 'FAILED', label: 'Gagal / Expired (FAILED)' },
+          ]}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as any)}
+          label="Filter Status Pembayaran"
+        />
       </div>
 
       {/* Payment Cards — matching CODETEA-10 */}

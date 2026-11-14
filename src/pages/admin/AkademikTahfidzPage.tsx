@@ -22,6 +22,7 @@ import { formatDate } from '../../utils/formatters';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
+import { TabDropdown } from '../../components/common/TabDropdown';
 
 export const AkademikTahfidzPage: React.FC = () => {
   const { user, role } = useAuth();
@@ -277,31 +278,17 @@ export const AkademikTahfidzPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Tab Navigation: Pelajaran vs Halaqoh */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        <button
-          onClick={() => setActiveTab('pelajaran')}
-          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-            activeTab === 'pelajaran'
-              ? 'bg-[#435B48] text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <GraduationCap className="h-3.5 w-3.5" />
-          <span>Pencapaian Pelajaran</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('halaqoh')}
-          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-            activeTab === 'halaqoh'
-              ? 'bg-[#435B48] text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <BookOpen className="h-3.5 w-3.5" />
-          <span>Halaqoh Al-Qur'an</span>
-        </button>
+      {/* Tab Dropdown Selector */}
+      <div>
+        <TabDropdown
+          options={[
+            { id: 'pelajaran', label: 'Pencapaian Pelajaran', icon: <GraduationCap className="h-4 w-4" /> },
+            { id: 'halaqoh', label: "Halaqoh Al-Qur'an", icon: <BookOpen className="h-4 w-4" /> },
+          ]}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as 'pelajaran' | 'halaqoh')}
+          label="Pilih Tampilan Akademik"
+        />
       </div>
 
       {/* TAB 1: PENCAPAIAN PELAJARAN (DIGABUNG SATU FORM DENGAN KATEGORI) */}

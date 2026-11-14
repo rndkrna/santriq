@@ -31,6 +31,7 @@ import { Absensi, Kelas, Asrama, Santri } from '../../types/database.types';
 import { getMapelByKelas } from '../../constants/kurikulumData';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
+import { TabDropdown } from '../../components/common/TabDropdown';
 
 type TabType = 'harian' | 'rekap' | 'riwayat';
 type StatusAbsensi = 'Hadir' | 'Sakit' | 'Izin' | 'Alpha';
@@ -1243,22 +1244,14 @@ export const AbsensiPage: React.FC = () => {
         <p className="text-xs text-slate-500 mt-0.5">Kelola kehadiran santri harian & rekap (Per Kelas & Per Asrama)</p>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              activeTab === tab.id
-                ? 'bg-[#435B48] text-white shadow-sm'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-            }`}
-          >
-            {tab.icon}
-            <span>{tab.label}</span>
-          </button>
-        ))}
+      {/* Tab Dropdown Selector */}
+      <div>
+        <TabDropdown
+          options={tabs}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as TabType)}
+          label="Pilih Menu Absensi"
+        />
       </div>
 
       {/* Tab Content */}

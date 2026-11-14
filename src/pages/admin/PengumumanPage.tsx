@@ -22,6 +22,7 @@ import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
+import { TabDropdown } from '../../components/common/TabDropdown';
 
 export const PengumumanPage: React.FC = () => {
   const { user, role } = useAuth();
@@ -202,21 +203,21 @@ export const PengumumanPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Filter Kategori */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        {['Semua', 'Penting', 'Akademik', 'Keuangan', 'Kegiatan', 'Umum'].map((kat) => (
-          <button
-            key={kat}
-            onClick={() => setFilterKategori(kat)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              filterKategori === kat
-                ? 'bg-[#435B48] text-white shadow-sm'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-            }`}
-          >
-            {kat}
-          </button>
-        ))}
+      {/* Filter Kategori Dropdown */}
+      <div>
+        <TabDropdown
+          options={[
+            { id: 'Semua', label: 'Semua Kategori' },
+            { id: 'Penting', label: 'Penting' },
+            { id: 'Akademik', label: 'Akademik' },
+            { id: 'Keuangan', label: 'Keuangan' },
+            { id: 'Kegiatan', label: 'Kegiatan' },
+            { id: 'Umum', label: 'Umum' },
+          ]}
+          activeTab={filterKategori}
+          onChange={(id) => setFilterKategori(id)}
+          label="Filter Kategori Pengumuman"
+        />
       </div>
 
       {/* Daftar Pengumuman Cards */}

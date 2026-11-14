@@ -17,6 +17,7 @@ import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { SearchInput } from '../../components/common/SearchInput';
 import { Modal } from '../../components/common/Modal';
+import { TabDropdown } from '../../components/common/TabDropdown';
 
 export const TagihanSPPPage: React.FC = () => {
   const { user, role } = useAuth();
@@ -197,30 +198,19 @@ export const TagihanSPPPage: React.FC = () => {
           </select>
         </div>
 
-        {/* Tab Chips */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {[
-            { key: 'Semua', label: 'Semua' },
-            { key: 'menunggu_konfirmasi', label: 'Menunggu' },
-            { key: 'belum_bayar', label: 'Belum Bayar' },
-            { key: 'lunas', label: 'Lunas' },
-          ].map((tab) => {
-            const count = tab.key === 'Semua' ? tagihanList.length : tagihanList.filter((t) => t.status === tab.key).length;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key as any)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                  activeTab === tab.key
-                    ? 'bg-[#435B48] text-white shadow-sm'
-                    : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
-                }`}
-              >
-                {tab.label} ({count})
-              </button>
-            );
-          })}
-        </div>
+        {/* Status Dropdown Selector */}
+        <TabDropdown
+          options={[
+            { id: 'Semua', label: 'Semua Tagihan', badge: tagihanList.length },
+            { id: 'menunggu_konfirmasi', label: 'Menunggu Konfirmasi', badge: tagihanList.filter((t) => t.status === 'menunggu_konfirmasi').length },
+            { id: 'belum_bayar', label: 'Belum Bayar', badge: tagihanList.filter((t) => t.status === 'belum_bayar').length },
+            { id: 'lunas', label: 'Sudah Lunas', badge: tagihanList.filter((t) => t.status === 'lunas').length },
+          ]}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as any)}
+          label="Filter Status Tagihan"
+          className="w-full sm:w-auto"
+        />
       </div>
 
       {/* Billing Cards — matching CODETEA-6 card list */}

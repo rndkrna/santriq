@@ -8,6 +8,7 @@ import { calculateTotalJuz } from '../../utils/tahfidzCalculator';
 import { formatDate } from '../../utils/formatters';
 import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
+import { TabDropdown } from '../../components/common/TabDropdown';
 
 export const WaliAkademikPage: React.FC = () => {
   const { selectedSantri } = useWaliSantri();
@@ -172,43 +173,18 @@ export const WaliAkademikPage: React.FC = () => {
         </div>
       )}
 
-      {/* 3 Tabs Sesuai Spesifikasi */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        <button
-          onClick={() => setActiveTab('halaqoh')}
-          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-            activeTab === 'halaqoh'
-              ? 'bg-[#435B48] text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <BookOpen className="h-3.5 w-3.5" />
-          <span>Halaqoh ({tahfidzList.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('pagi')}
-          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-            activeTab === 'pagi'
-              ? 'bg-[#435B48] text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <GraduationCap className="h-3.5 w-3.5" />
-          <span>KBM Pagi ({nilaiPagiList.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('siang')}
-          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-            activeTab === 'siang'
-              ? 'bg-[#435B48] text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <Award className="h-3.5 w-3.5" />
-          <span>KBM Siang ({nilaiSiangList.length})</span>
-        </button>
+      {/* Tab Dropdown Selector */}
+      <div>
+        <TabDropdown
+          options={[
+            { id: 'halaqoh', label: "Halaqoh Tahfidz Al-Qur'an", icon: <BookOpen className="h-4 w-4" />, badge: tahfidzList.length },
+            { id: 'pagi', label: 'KBM Pagi (Sekolah)', icon: <GraduationCap className="h-4 w-4" />, badge: nilaiPagiList.length },
+            { id: 'siang', label: 'KBM Siang (Pondok)', icon: <Award className="h-4 w-4" />, badge: nilaiSiangList.length },
+          ]}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as 'halaqoh' | 'pagi' | 'siang')}
+          label="Pilih Capaian Akademik"
+        />
       </div>
 
       {/* Konten Tab 1: Halaqoh */}
