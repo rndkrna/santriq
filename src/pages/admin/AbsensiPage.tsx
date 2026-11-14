@@ -409,23 +409,15 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
 
                       {/* Status Dropdown & Keterangan Input */}
                       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-2.5">
-                        {/* Status Dropdown Selector */}
+                        {/* Status Dropdown Selector (Tanpa warna teks, bersih dan netral) */}
                         <div className="sm:w-36 shrink-0">
                           <select
                             value={current?.status || 'Hadir'}
                             onChange={(e) => handleSetStatus(santri.id, e.target.value as StatusAbsensi)}
-                            className={`w-full text-xs font-bold rounded-xl px-3 py-2 border transition-all focus:outline-none focus:ring-2 focus:ring-[#435B48]/20 cursor-pointer ${
-                              current?.status === 'Hadir'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : current?.status === 'Sakit'
-                                ? 'bg-amber-50 text-amber-700 border-amber-200'
-                                : current?.status === 'Izin'
-                                ? 'bg-sky-50 text-sky-700 border-sky-200'
-                                : 'bg-rose-50 text-rose-700 border-rose-200'
-                            }`}
+                            className="w-full text-xs font-semibold rounded-xl px-3 py-2 border border-slate-200 bg-white text-slate-800 transition-all focus:outline-none focus:ring-2 focus:ring-[#435B48]/20 focus:border-[#435B48] cursor-pointer"
                           >
                             {(Object.keys(STATUS_CONFIG) as StatusAbsensi[]).map((s) => (
-                              <option key={s} value={s}>
+                              <option key={s} value={s} className="text-slate-800 bg-white">
                                 {STATUS_CONFIG[s].label}
                               </option>
                             ))}
