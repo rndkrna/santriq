@@ -97,7 +97,7 @@ export const WaliTagihanPage: React.FC = () => {
           <span className="font-mono font-bold text-emerald-900">7123-4567-89</span>
         </div>
         <p className="text-[11px] text-slate-500">
-          a.n. Yayasan Pondok Pesantren SantriQ
+          a.n. Yayasan Pondok Pesantren Madev
         </p>
       </div>
 

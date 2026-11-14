@@ -197,7 +197,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                     <h3 className="text-base font-bold text-slate-900">
                       {confirmState.options.title || 'Konfirmasi Tindakan'}
                     </h3>
-                    <span className="text-xs text-slate-400">SantriQ System</span>
+                    <span className="text-xs text-slate-400">Madev System</span>
                   </div>
                 </div>
 
@@ -277,7 +277,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                           ? 'Berhasil'
                           : 'Informasi')}
                     </h3>
-                    <span className="text-xs text-slate-400">SantriQ System</span>
+                    <span className="text-xs text-slate-400">Madev System</span>
                   </div>
                 </div>
 

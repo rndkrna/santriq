@@ -191,7 +191,7 @@ export const KeuanganPage: React.FC = () => {
 
       {/* Printable Header (Visible only when printing) */}
       <div className="hidden print:block text-center border-b pb-4 mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">PONDOK PESANTREN SANTRIQ</h1>
+        <h1 className="text-2xl font-bold text-slate-900">PONDOK PESANTREN MADEV</h1>
         <p className="text-sm text-slate-600">Laporan Rekapitulasi Kas & Transaksi Santri</p>
         <p className="text-xs text-slate-400 mt-1">Dicetak pada: {formatDate(new Date())}</p>
       </div>

@@ -87,7 +87,7 @@ export const WaliLainnyaPage: React.FC = () => {
   const handleLogout = async () => {
     const confirmed = await confirm({
       title: 'Keluar Akun',
-      message: 'Apakah Anda yakin ingin keluar dari aplikasi SantriQ?',
+      message: 'Apakah Anda yakin ingin keluar dari aplikasi Madev?',
       confirmText: 'Ya, Keluar',
       cancelText: 'Batal',
       variant: 'danger',
@@ -151,11 +151,11 @@ export const WaliLainnyaPage: React.FC = () => {
           className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 text-xs font-bold hover:bg-rose-100 transition-colors"
         >
           <LogOut className="h-4 w-4" />
-          <span>Keluar Akun SantriQ</span>
+          <span>Keluar Akun Madev</span>
         </button>
 
         <p className="text-center text-[11px] text-slate-400 mt-4">
-          SantriQ Mobile Web App • Versi 1.0.0 (Migrasi Flutter ke React)
+          Madev Mobile Web App • Versi 1.0.0 (Migrasi Flutter ke React)
         </p>
       </div>
     </div>

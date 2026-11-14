@@ -48,14 +48,14 @@ export const LoginPage: React.FC = () => {
           <div className="inline-flex p-4 bg-white rounded-3xl shadow-sm border border-slate-100 mb-4">
             <img
               src="/assets/images/logobaru.png"
-              alt="SantriQ Logo"
+              alt="Madev Logo"
               className="h-16 w-16 object-contain"
               onError={(e) => {
                 (e.target as HTMLElement).style.display = 'none';
               }}
             />
           </div>
-          <h1 className="text-3xl font-extrabold text-[#435B48] tracking-tight">SantriQ</h1>
+          <h1 className="text-3xl font-extrabold text-[#435B48] tracking-tight">Madev</h1>
           <p className="text-sm text-slate-500 mt-1">Sistem Informasi Pondok Pesantren</p>
         </div>
 
@@ -182,7 +182,7 @@ export const LoginPage: React.FC = () => {
             <School className="h-6 w-6" />
           </div>
           <p className="text-sm text-slate-600 leading-relaxed">
-            Untuk mereset password, mohon hubungi Sekretariat Admin Pondok Pesantren SantriQ
+            Untuk mereset password, mohon hubungi Sekretariat Admin Pondok Pesantren Madev
             atau ustadz pengampu yang bertugas.
           </p>
           <Button

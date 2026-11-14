@@ -362,7 +362,7 @@ export const UsersPage: React.FC = () => {
               required
               value={formEmail}
               onChange={(e) => setFormEmail(e.target.value)}
-              placeholder="nama@santriq.com"
+              placeholder="nama@madev.com"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
             />
           </div>
