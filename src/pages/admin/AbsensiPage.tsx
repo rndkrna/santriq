@@ -359,10 +359,22 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
           {(Object.keys(STATUS_CONFIG) as StatusAbsensi[]).map((s) => (
             <button
               key={s}
+              type="button"
               onClick={() => setAllStatus(s)}
-              className={`text-xs px-3 py-1.5 rounded-full font-semibold border transition-all ${STATUS_CONFIG[s].bg}`}
+              className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 transition-all shadow-2xs cursor-pointer"
             >
-              {STATUS_CONFIG[s].label}
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  s === 'Hadir'
+                    ? 'bg-emerald-500'
+                    : s === 'Sakit'
+                    ? 'bg-amber-500'
+                    : s === 'Izin'
+                    ? 'bg-sky-500'
+                    : 'bg-rose-500'
+                }`}
+              />
+              <span>{STATUS_CONFIG[s].label}</span>
             </button>
           ))}
         </div>
