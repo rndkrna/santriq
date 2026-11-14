@@ -176,7 +176,7 @@ export const TagihanSPPPage: React.FC = () => {
             onChange={(e) => setSelectedKelasFilter(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
           >
-            <option value="Semua">🏫 Semua Kelas</option>
+            <option value="Semua">Semua Kelas</option>
             {kelasList.map((k) => (
               <option key={k.id} value={k.nama}>
                 {k.nama}
@@ -189,7 +189,7 @@ export const TagihanSPPPage: React.FC = () => {
             onChange={(e) => setSelectedAsramaFilter(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
           >
-            <option value="Semua">🏠 Semua Asrama</option>
+            <option value="Semua">Semua Asrama</option>
             {asramaList.map((a) => (
               <option key={a.id} value={a.nama}>
                 {a.nama}
@@ -429,7 +429,6 @@ export const TagihanSPPPage: React.FC = () => {
                 type="text"
                 value={adminNote}
                 onChange={(e) => setAdminNote(e.target.value)}
-                placeholder="Contoh: Diterima via transfer Mandiri"
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
               />
             </div>

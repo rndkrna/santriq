@@ -291,12 +291,12 @@ export const UsersPage: React.FC = () => {
                       }
                     >
                       {u.role === 'super_admin'
-                        ? '👑 Super Admin'
+                        ? 'Super Admin'
                         : u.role === 'wali_kelas'
-                        ? '👨‍🏫 Wali Kelas'
+                        ? 'Wali Kelas'
                         : u.role === 'guru'
-                        ? '📚 Guru'
-                        : '👨‍👩‍👦 Wali Santri'}
+                        ? 'Guru'
+                        : 'Wali Santri'}
                     </Badge>
                   </div>
 
@@ -437,7 +437,6 @@ export const UsersPage: React.FC = () => {
               required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Masukkan password baru"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none font-mono"
             />
           </div>

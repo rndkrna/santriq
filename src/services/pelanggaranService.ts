@@ -182,7 +182,7 @@ export const pelanggaranService = {
     try {
       await supabase.from('notifikasi').insert({
         role_target: 'wali_santri',
-        judul: `⚠️ Catatan Kedisiplinan: ${params.santriData?.nama || 'Santri'}`,
+        judul: `Catatan Kedisiplinan: ${params.santriData?.nama || 'Santri'}`,
         pesan: `Tercatat pelanggaran "${params.judul_pelanggaran}" (${params.tingkat}). Pembinaan: ${params.hukuman || 'Dalam pembinaan wali kelas'}.`,
         is_read: false,
       });

@@ -293,9 +293,9 @@ export const PelanggaranPage: React.FC = () => {
   const countDalamPembinaan = pelanggaranList.filter((p) => p.status === 'Dalam Pembinaan').length;
 
   const getTingkatBadge = (tingkat: TingkatPelanggaran) => {
-    if (tingkat === 'Ringan') return <Badge variant="warning">🟡 Ringan</Badge>;
-    if (tingkat === 'Sedang') return <Badge variant="info">🟠 Sedang</Badge>;
-    return <Badge variant="danger">🔴 Berat</Badge>;
+    if (tingkat === 'Ringan') return <Badge variant="warning">Ringan</Badge>;
+    if (tingkat === 'Sedang') return <Badge variant="info">Sedang</Badge>;
+    return <Badge variant="danger">Berat</Badge>;
   };
 
   return (
@@ -375,9 +375,9 @@ export const PelanggaranPage: React.FC = () => {
               className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
             >
               <option value="Semua">Semua Tingkat Pelanggaran</option>
-              <option value="Ringan">🟡 Ringan</option>
-              <option value="Sedang">🟠 Sedang</option>
-              <option value="Berat">🔴 Berat</option>
+              <option value="Ringan">Ringan</option>
+              <option value="Sedang">Sedang</option>
+              <option value="Berat">Berat</option>
             </select>
           </div>
 
@@ -388,8 +388,8 @@ export const PelanggaranPage: React.FC = () => {
               className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
             >
               <option value="Semua">Semua Status Pembinaan</option>
-              <option value="Dalam Pembinaan">⏳ Dalam Pembinaan</option>
-              <option value="Selesai">✅ Selesai</option>
+              <option value="Dalam Pembinaan">Dalam Pembinaan</option>
+              <option value="Selesai">Selesai</option>
             </select>
           </div>
 
@@ -440,11 +440,11 @@ export const PelanggaranPage: React.FC = () => {
                       {item.santri?.nama || 'Santri'}
                     </span>
                     <span className="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium border border-slate-200">
-                      🏫 {item.santri?.kelas?.nama || '-'}
+                      {item.santri?.kelas?.nama || '-'}
                     </span>
                     {item.santri?.asrama && item.santri.asrama !== '-' && (
                       <span className="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium border border-slate-200">
-                        🏠 {item.santri.asrama}
+                        {item.santri.asrama}
                       </span>
                     )}
                     {getTingkatBadge(item.tingkat)}

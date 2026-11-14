@@ -231,7 +231,7 @@ export const KesehatanPage: React.FC = () => {
             onChange={(e) => setSelectedKelasFilter(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
           >
-            <option value="Semua">🏫 Semua Kelas</option>
+            <option value="Semua">Semua Kelas</option>
             {kelasList.map((k) => (
               <option key={k.id} value={k.nama}>
                 {k.nama}
@@ -244,7 +244,7 @@ export const KesehatanPage: React.FC = () => {
             onChange={(e) => setSelectedAsramaFilter(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
           >
-            <option value="Semua">🏠 Semua Asrama</option>
+            <option value="Semua">Semua Asrama</option>
             {asramaList.map((a) => (
               <option key={a.id} value={a.nama}>
                 {a.nama}
@@ -405,8 +405,8 @@ export const KesehatanPage: React.FC = () => {
                 onChange={(e) => setFormStatus(e.target.value as any)}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-[#435B48] focus:ring-2 focus:ring-[#435B48]/20 transition-all outline-none"
               >
-                <option value="Dipantau">🟡 Dipantau (Sakit / Rawat UKS)</option>
-                <option value="Sembuh">🟢 Sembuh (Sudah Pulih)</option>
+                <option value="Dipantau">Dipantau (Sakit / Rawat UKS)</option>
+                <option value="Sembuh">Sembuh (Sudah Pulih)</option>
               </select>
             </div>
           </div>
@@ -421,7 +421,6 @@ export const KesehatanPage: React.FC = () => {
               required
               value={formKeluhan}
               onChange={(e) => setFormKeluhan(e.target.value)}
-              placeholder="Contoh: Demam 38.5°C, pusing, batuk pilek, nyeri perut"
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-[#435B48] focus:ring-2 focus:ring-[#435B48]/20 transition-all outline-none"
             />
           </div>
@@ -435,7 +434,6 @@ export const KesehatanPage: React.FC = () => {
               rows={3}
               value={formTindakan}
               onChange={(e) => setFormTindakan(e.target.value)}
-              placeholder="Contoh: Diberi Paracetamol 500mg sesudah makan, dikompres air hangat, istirahat di poskestren"
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-[#435B48] focus:ring-2 focus:ring-[#435B48]/20 transition-all outline-none resize-none"
             />
           </div>

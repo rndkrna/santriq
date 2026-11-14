@@ -95,9 +95,9 @@ export const WaliPelanggaranPage: React.FC = () => {
   const StatusIcon = statusDisiplin.icon;
 
   const getTingkatBadge = (tingkat: TingkatPelanggaran) => {
-    if (tingkat === 'Ringan') return <Badge variant="warning">🟡 Ringan</Badge>;
-    if (tingkat === 'Sedang') return <Badge variant="info">🟠 Sedang</Badge>;
-    return <Badge variant="danger">🔴 Berat</Badge>;
+    if (tingkat === 'Ringan') return <Badge variant="warning">Ringan</Badge>;
+    if (tingkat === 'Sedang') return <Badge variant="info">Sedang</Badge>;
+    return <Badge variant="danger">Berat</Badge>;
   };
 
   return (

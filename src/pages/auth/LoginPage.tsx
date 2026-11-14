@@ -81,9 +81,8 @@ export const LoginPage: React.FC = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email Anda"
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 pl-11 pr-4 text-sm text-slate-800 placeholder-slate-400 focus:border-[#435B48] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/20 transition-all"
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 pl-11 pr-4 text-sm text-slate-800 focus:border-[#435B48] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/20 transition-all"
                 />
               </div>
             </div>
@@ -98,9 +97,8 @@ export const LoginPage: React.FC = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 pl-11 pr-11 text-sm text-slate-800 placeholder-slate-400 focus:border-[#435B48] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/20 transition-all"
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 pl-11 pr-11 text-sm text-slate-800 focus:border-[#435B48] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/20 transition-all"
                 />
                 <button
                   type="button"
@@ -142,28 +140,28 @@ export const LoginPage: React.FC = () => {
                 onClick={() => handleQuickLogin('admin@santriq.com', '123456')}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 transition-colors"
               >
-                👑 Super Admin
+                Super Admin
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickLogin('fauzan@santriq.com', '123456')}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 transition-colors"
               >
-                👨‍🏫 Wali Kelas
+                Wali Kelas
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickLogin('guru@santriq.com', '123456')}
                 className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[11px] font-semibold text-blue-700 transition-colors border border-blue-200/60"
               >
-                📚 Guru Pengampu
+                Guru Pengampu
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickLogin('budi@santriq.com', '123456')}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 transition-colors"
               >
-                👨‍👩‍👦 Wali Santri
+                Wali Santri
               </button>
             </div>
           </div>

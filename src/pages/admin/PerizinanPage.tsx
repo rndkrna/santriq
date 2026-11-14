@@ -214,7 +214,7 @@ export const PerizinanPage: React.FC = () => {
             onChange={(e) => setSelectedKelasFilter(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
           >
-            <option value="Semua">🏫 Semua Kelas</option>
+            <option value="Semua">Semua Kelas</option>
             {kelasList.map((k) => (
               <option key={k.id} value={k.nama}>
                 {k.nama}
@@ -227,7 +227,7 @@ export const PerizinanPage: React.FC = () => {
             onChange={(e) => setSelectedAsramaFilter(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
           >
-            <option value="Semua">🏠 Semua Asrama</option>
+            <option value="Semua">Semua Asrama</option>
             {asramaList.map((a) => (
               <option key={a.id} value={a.nama}>
                 {a.nama}
@@ -240,12 +240,12 @@ export const PerizinanPage: React.FC = () => {
             onChange={(e) => setSelectedKategoriFilter(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
           >
-            <option value="Semua">📋 Semua Kategori Izin</option>
-            <option value="Izin Pulang">🏠 Izin Pulang / Libur</option>
-            <option value="Izin Keluar Sementara">🚶‍♂️ Izin Keluar Sementara</option>
-            <option value="Izin Sakit">🏥 Izin Sakit / Berobat</option>
-            <option value="Izin Mendesak">⚠️ Izin Mendesak / Khusus</option>
-            <option value="Izin Lainnya">📝 Izin Lainnya</option>
+            <option value="Semua">Semua Kategori Izin</option>
+            <option value="Izin Pulang">Izin Pulang / Libur</option>
+            <option value="Izin Keluar Sementara">Izin Keluar Sementara</option>
+            <option value="Izin Sakit">Izin Sakit / Berobat</option>
+            <option value="Izin Mendesak">Izin Mendesak / Khusus</option>
+            <option value="Izin Lainnya">Izin Lainnya</option>
           </select>
         </div>
 

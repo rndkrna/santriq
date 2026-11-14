@@ -200,7 +200,7 @@ export const AdminDashboardPage: React.FC = () => {
       <div>
         <p className="text-sm text-slate-500">Selamat Datang,</p>
         <h2 className="text-xl sm:text-2xl font-bold text-[#1E293B] tracking-tight">
-          {isSuperAdmin ? 'Super Admin' : isGuru ? 'Guru Pengampu' : 'Wali Kelas'} {user?.name} 👋
+          {isSuperAdmin ? 'Super Admin' : isGuru ? 'Guru Pengampu' : 'Wali Kelas'} {user?.name}
         </h2>
       </div>
 
