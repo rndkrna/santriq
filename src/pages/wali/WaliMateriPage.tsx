@@ -158,7 +158,7 @@ export const WaliMateriPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1.5 border-t border-slate-100 text-xs">
                 {item.tugas_santri ? (
                   <div className="flex items-start gap-1 text-amber-800 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200/60 text-[11px]">
-                    <span><b>Tugas / PR:</b> {item.tugas_santri}</span>
+                    <span><b>Tugas:</b> {item.tugas_santri}</span>
                   </div>
                 ) : (
                   <span className="text-slate-400 text-[11px] italic">Tidak ada tugas rumah</span>

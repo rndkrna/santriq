@@ -286,8 +286,8 @@ export const MateriKBMPage: React.FC = () => {
               className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
             >
               <option value="Semua">Semua Kategori KBM</option>
-              <option value="KBM Pagi">KBM Pagi (Sekolah Umum)</option>
-              <option value="KBM Siang">KBM Siang (Pondok / Diniyah)</option>
+              <option value="KBM Pagi">KBM Pagi (Sekolah)</option>
+              <option value="KBM Siang">KBM Siang (Pondok)</option>
             </select>
           </div>
 
@@ -400,7 +400,7 @@ export const MateriKBMPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
                 {item.tugas_santri ? (
                   <div className="flex items-start gap-1.5 text-amber-800 bg-amber-50/80 px-2.5 py-1.5 rounded-lg border border-amber-200/70">
-                    <span><b>Tugas / Latihan:</b> {item.tugas_santri}</span>
+                    <span><b>Tugas:</b> {item.tugas_santri}</span>
                   </div>
                 ) : (
                   <span className="text-slate-400 italic">Tidak ada tugas/PR tambahan</span>
@@ -434,7 +434,7 @@ export const MateriKBMPage: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         maxWidth="xl"
-        title="Input Jurnal Materi KBM (Agenda Mengajar)"
+        title="Input Jurnal Materi KBM"
         subtitle="Catat materi yang diajarkan, ringkasan pembahasan, serta tugas santri pada sesi ini"
       >
         <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
@@ -453,7 +453,7 @@ export const MateriKBMPage: React.FC = () => {
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                KBM Pagi (Sekolah Umum)
+                KBM Pagi (Sekolah)
               </button>
               <button
                 type="button"
@@ -464,7 +464,7 @@ export const MateriKBMPage: React.FC = () => {
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                KBM Siang (Pondok / Diniyah)
+                KBM Siang (Pondok)
               </button>
             </div>
           </div>
@@ -541,10 +541,10 @@ export const MateriKBMPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Judul Bab / Topik Materi */}
+          {/* Topik Pembahasan */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Judul Bab / Topik Pembahasan <span className="text-rose-500">*</span>
+              Topik Pembahasan <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
@@ -558,7 +558,7 @@ export const MateriKBMPage: React.FC = () => {
           {/* Ringkasan Materi */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Ringkasan Materi yang Diajarkan <span className="text-rose-500">*</span>
+              Ringkasan Materi <span className="text-rose-500">*</span>
             </label>
             <textarea
               rows={3}
@@ -569,10 +569,10 @@ export const MateriKBMPage: React.FC = () => {
             />
           </div>
 
-          {/* Tugas / Latihan Santri */}
+          {/* Tugas */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Tugas / Latihan / PR Santri (Opsional)
+              Tugas
             </label>
             <input
               type="text"
@@ -582,7 +582,7 @@ export const MateriKBMPage: React.FC = () => {
             />
           </div>
 
-          {/* Status Ketercapaian & Link Modul */}
+          {/* Status Ketercapaian & Link Materi */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -600,7 +600,7 @@ export const MateriKBMPage: React.FC = () => {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Link Modul / File Materi (Opsional)
+                Link Materi
               </label>
               <input
                 type="url"
