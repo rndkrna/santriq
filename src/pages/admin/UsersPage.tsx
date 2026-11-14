@@ -66,7 +66,7 @@ export const UsersPage: React.FC = () => {
     setFormName('');
     setFormEmail('');
     setFormRole('wali_santri');
-    setFormPassword('123456');
+    setFormPassword('');
     setIsModalOpen(true);
   };
 

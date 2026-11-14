@@ -652,7 +652,7 @@ export const PelanggaranPage: React.FC = () => {
           {/* Tindakan Pembinaan / Hukuman Mendidik */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Bentuk Pembinaan / Sanksi Mendidik
+              Bentuk Pembinaan
             </label>
             <input
               type="text"
@@ -665,7 +665,7 @@ export const PelanggaranPage: React.FC = () => {
           {/* Kronologi */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Kronologi / Keterangan Tambahan (Opsional)
+              Kronologi
             </label>
             <textarea
               rows={2}

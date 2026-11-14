@@ -509,7 +509,7 @@ export const KeuanganPage: React.FC = () => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Lampirkan Foto Bukti (Opsional)
+              Lampirkan Foto Bukti
             </label>
             <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-xl p-4 cursor-pointer hover:bg-slate-50 transition-colors">
               <Upload className="h-6 w-6 text-slate-400 mb-1" />

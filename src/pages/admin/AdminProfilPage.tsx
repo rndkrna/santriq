@@ -14,7 +14,6 @@ import { useDialog } from '../../contexts/DialogContext';
 import { masterService } from '../../services/masterService';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
-import { PondokInfoCard } from '../../components/common/PondokInfoCard';
 
 export const AdminProfilPage: React.FC = () => {
   const { user, role, logout, updateCurrentUser } = useAuth();
@@ -165,9 +164,6 @@ export const AdminProfilPage: React.FC = () => {
           </div>
         </form>
       </div>
-
-      {/* Informasi Alamat & Media Sosial Pondok */}
-      <PondokInfoCard />
     </div>
   );
 };

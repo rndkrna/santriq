@@ -15,7 +15,6 @@ import { useWaliSantri } from '../../contexts/WaliSantriContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { masterService } from '../../services/masterService';
 import { Button } from '../../components/common/Button';
-import { PondokInfoCard } from '../../components/common/PondokInfoCard';
 
 export const WaliProfilPage: React.FC = () => {
   const { user, logout, updateCurrentUser } = useAuth();
@@ -168,9 +167,6 @@ export const WaliProfilPage: React.FC = () => {
           </div>
         </form>
       </div>
-
-      {/* Informasi Alamat & Media Sosial Pondok */}
-      <PondokInfoCard />
     </div>
   );
 };
