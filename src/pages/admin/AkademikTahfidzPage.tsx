@@ -294,15 +294,10 @@ export const AkademikTahfidzPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Form Input Satu Tempat */}
           <div className="lg:col-span-1 p-6 space-y-4 h-fit bg-white rounded-2xl border border-slate-100/80 shadow-sm">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#435B48] flex items-center gap-2">
-                <Plus className="h-4 w-4" />
-                <span>Input Nilai Pelajaran</span>
-              </h3>
-              <Badge variant={formPelKategori === 'KBM Pagi' ? 'warning' : 'primary'}>
-                {formPelKategori === 'KBM Pagi' ? 'Sekolah' : 'Pondok'}
-              </Badge>
-            </div>
+            <h3 className="text-base font-bold text-[#435B48] flex items-center gap-2">
+              <Plus className="h-4 w-4" />
+              <span>Input Nilai Pelajaran</span>
+            </h3>
 
             <form onSubmit={handleSubmitPelajaran} className="space-y-4">
               {/* Pilihan Kategori: KBM Pagi (Sekolah) / KBM Siang (Pondok) */}
