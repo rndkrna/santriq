@@ -3,9 +3,6 @@ import {
   BookOpen,
   Calendar,
   Clock,
-  Sun,
-  Moon,
-  Bookmark,
   Link as LinkIcon,
   User,
   CheckCircle2,
@@ -78,23 +75,23 @@ export const WaliMateriPage: React.FC = () => {
         </button>
         <button
           onClick={() => setKategoriTab('KBM Pagi')}
-          className={`flex-1 py-2 text-center rounded-xl transition-all flex items-center justify-center gap-1 ${
+          className={`flex-1 py-2 text-center rounded-xl transition-all flex items-center justify-center ${
             kategoriTab === 'KBM Pagi'
               ? 'bg-white text-sky-700 shadow-xs'
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Sun className="h-3.5 w-3.5" /> KBM Pagi (Sekolah)
+          KBM Pagi (Sekolah)
         </button>
         <button
           onClick={() => setKategoriTab('KBM Siang')}
-          className={`flex-1 py-2 text-center rounded-xl transition-all flex items-center justify-center gap-1 ${
+          className={`flex-1 py-2 text-center rounded-xl transition-all flex items-center justify-center ${
             kategoriTab === 'KBM Siang'
               ? 'bg-white text-emerald-700 shadow-xs'
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Moon className="h-3.5 w-3.5" /> KBM Siang (Pondok)
+          KBM Siang (Pondok)
         </button>
       </div>
 
@@ -119,18 +116,17 @@ export const WaliMateriPage: React.FC = () => {
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 flex-wrap">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
+                    className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
                       item.kategori === 'KBM Pagi'
                         ? 'bg-sky-50 text-sky-700 border border-sky-200'
                         : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     }`}
                   >
-                    {item.kategori === 'KBM Pagi' ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
                     {item.kategori}
                   </span>
 
                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#435B48]/10 text-[#435B48] border border-[#435B48]/20">
-                    📚 {item.mata_pelajaran}
+                    {item.mata_pelajaran}
                   </span>
                 </div>
 
@@ -162,7 +158,6 @@ export const WaliMateriPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1.5 border-t border-slate-100 text-xs">
                 {item.tugas_santri ? (
                   <div className="flex items-start gap-1 text-amber-800 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200/60 text-[11px]">
-                    <Bookmark className="h-3 w-3 shrink-0 mt-0.5 text-amber-600" />
                     <span><b>Tugas / PR:</b> {item.tugas_santri}</span>
                   </div>
                 ) : (
