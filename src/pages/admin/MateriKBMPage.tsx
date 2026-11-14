@@ -433,21 +433,31 @@ export const MateriKBMPage: React.FC = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Input Jurnal Materi KBM (Agenda Mengajar)"
+        maxWidth="xl"
+        title={
+          <div>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+              Input Jurnal Materi KBM
+            </h3>
+            <p className="text-xs font-normal text-slate-500 mt-0.5">
+              Agenda Mengajar & Catatan Pembelajaran
+            </p>
+          </div>
+        }
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
           {/* Pilihan Kategori KBM */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 mb-2">
               Kategori KBM <span className="text-rose-500">*</span>
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setFormKategori('KBM Pagi')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center ${
+                className={`py-2.5 px-4 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center text-center ${
                   formKategori === 'KBM Pagi'
-                    ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
+                    ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -456,9 +466,9 @@ export const MateriKBMPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setFormKategori('KBM Siang')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center ${
+                className={`py-2.5 px-4 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center text-center ${
                   formKategori === 'KBM Siang'
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -468,16 +478,16 @@ export const MateriKBMPage: React.FC = () => {
           </div>
 
           {/* Pilih Kelas & Mapel */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Ruang Kelas <span className="text-rose-500">*</span>
               </label>
               <select
                 required
                 value={formKelasId}
                 onChange={(e) => setFormKelasId(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48] transition-all"
               >
                 {kelasList.map((k) => (
                   <option key={k.id} value={k.id}>
@@ -488,14 +498,14 @@ export const MateriKBMPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Mata Pelajaran <span className="text-rose-500">*</span>
               </label>
               <select
                 required
                 value={formMapel}
                 onChange={(e) => setFormMapel(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48] transition-all"
               >
                 {availableMapelList.map((m) => (
                   <option key={m} value={m}>
@@ -507,9 +517,9 @@ export const MateriKBMPage: React.FC = () => {
           </div>
 
           {/* Tanggal & Jam Pelajaran */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Tanggal KBM <span className="text-rose-500">*</span>
               </label>
               <input
@@ -517,18 +527,18 @@ export const MateriKBMPage: React.FC = () => {
                 required
                 value={formTanggal}
                 onChange={(e) => setFormTanggal(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48] transition-all"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Jam / Sesi Pelajaran
               </label>
               <select
                 value={formJam}
                 onChange={(e) => setFormJam(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48] transition-all"
               >
                 {PRESET_JAM.map((j) => (
                   <option key={j} value={j}>
@@ -541,7 +551,7 @@ export const MateriKBMPage: React.FC = () => {
 
           {/* Judul Bab / Topik Materi */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Judul Bab / Topik Pembahasan <span className="text-rose-500">*</span>
             </label>
             <input
@@ -549,13 +559,13 @@ export const MateriKBMPage: React.FC = () => {
               required
               value={formJudul}
               onChange={(e) => setFormJudul(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48] transition-all"
             />
           </div>
 
           {/* Ringkasan Materi */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Ringkasan Materi yang Diajarkan <span className="text-rose-500">*</span>
             </label>
             <textarea
@@ -563,33 +573,33 @@ export const MateriKBMPage: React.FC = () => {
               required
               value={formRingkasan}
               onChange={(e) => setFormRingkasan(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48] transition-all"
             />
           </div>
 
           {/* Tugas / Latihan Santri */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Tugas / Latihan / PR Santri (Opsional)
             </label>
             <input
               type="text"
               value={formTugas}
               onChange={(e) => setFormTugas(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48] transition-all"
             />
           </div>
 
           {/* Status Ketercapaian & Link Modul */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Status Materi
               </label>
               <select
                 value={formStatus}
                 onChange={(e) => setFormStatus(e.target.value as any)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48] transition-all"
               >
                 <option value="Selesai">Selesai Diajarkan</option>
                 <option value="Berlanjut">Berlanjut Pertemuan Berikutnya</option>
@@ -597,20 +607,20 @@ export const MateriKBMPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Link Modul / File Materi (Opsional)
               </label>
               <input
                 type="url"
                 value={formFileUrl}
                 onChange={(e) => setFormFileUrl(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48] transition-all"
               />
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 mt-6">
             <Button
               type="button"
               variant="outline"
@@ -621,7 +631,7 @@ export const MateriKBMPage: React.FC = () => {
             </Button>
             <Button
               type="submit"
-              className="bg-[#435B48] hover:bg-[#344838] text-white"
+              className="bg-[#435B48] hover:bg-[#344838] text-white px-5"
               isLoading={isSubmitting}
             >
               Simpan Jurnal Materi
