@@ -1078,32 +1078,23 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri, kelasList, asramaLis
           </div>
         </div>
 
-        {/* List Hasil Pencarian Santri */}
-        <div className="border border-slate-100 rounded-xl p-2 bg-slate-50/50 max-h-48 overflow-y-auto">
-          <p className="text-[11px] font-semibold text-slate-400 mb-1.5 px-1">
-            Pilih Santri ({filteredSantri.length} ditemukan):
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {filteredSantri.map((s) => {
-              const isSelected = selectedSantriId === s.id;
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => setSelectedSantriId(s.id)}
-                  className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-all text-left flex items-center gap-1.5 ${
-                    isSelected
-                      ? 'bg-[#435B48] text-white shadow-sm'
-                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <span>{s.nama}</span>
-                  <span className={`text-[10px] ${isSelected ? 'text-white/80' : 'text-slate-400'}`}>
-                    ({s.kelas?.nama || '-'})
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        {/* Pilih Santri Dropdown */}
+        <div className="pt-3 border-t border-slate-100">
+          <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+            Pilih Santri ({filteredSantri.length} ditemukan)
+          </label>
+          <select
+            value={selectedSantriId}
+            onChange={(e) => setSelectedSantriId(e.target.value)}
+            className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#435B48]/20 focus:border-[#435B48] cursor-pointer"
+          >
+            <option value="">-- Pilih Santri untuk Melihat Riwayat --</option>
+            {filteredSantri.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nama} ({s.kelas?.nama ? `Kelas ${s.kelas.nama}` : ''}{s.asrama ? ` - ${s.asrama}` : ''})
+              </option>
+            ))}
+          </select>
         </div>
 
         {selectedSantriId && (
