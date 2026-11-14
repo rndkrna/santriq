@@ -5,8 +5,6 @@ import {
   Trash2,
   Award,
   GraduationCap,
-  Sun,
-  Moon,
   Filter,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -316,26 +314,24 @@ export const AkademikTahfidzPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setFormPelKategori('KBM Pagi')}
-                    className={`flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold rounded-xl border transition-all ${
+                    className={`flex items-center justify-center py-2.5 text-xs font-bold rounded-xl border transition-all ${
                       formPelKategori === 'KBM Pagi'
                         ? 'bg-[#435B48] text-white border-[#435B48] shadow-sm'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
-                    <Sun className="h-3.5 w-3.5 text-amber-300" />
                     <span>Sekolah (Pagi)</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setFormPelKategori('KBM Siang')}
-                    className={`flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold rounded-xl border transition-all ${
+                    className={`flex items-center justify-center py-2.5 text-xs font-bold rounded-xl border transition-all ${
                       formPelKategori === 'KBM Siang'
                         ? 'bg-[#435B48] text-white border-[#435B48] shadow-sm'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
-                    <Moon className="h-3.5 w-3.5 text-indigo-300" />
                     <span>Pondok (Siang)</span>
                   </button>
                 </div>
@@ -425,11 +421,10 @@ export const AkademikTahfidzPage: React.FC = () => {
               {/* Ringkasan Materi */}
               <div>
                 <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-                  Ringkasan Materi / Bab (Opsional)
+                  Ringkasan Materi
                 </label>
                 <input
                   type="text"
-                  placeholder="Contoh: Bab 2 - Operasi Aljabar / Thaharah"
                   value={formMateri}
                   onChange={(e) => setFormMateri(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
@@ -439,11 +434,10 @@ export const AkademikTahfidzPage: React.FC = () => {
               {/* Catatan */}
               <div>
                 <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-                  Catatan Guru / Musyrif (Opsional)
+                  Catatan Guru
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Catatan perkembangan pemahaman santri..."
                   value={formCatatan}
                   onChange={(e) => setFormCatatan(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
@@ -477,8 +471,8 @@ export const AkademikTahfidzPage: React.FC = () => {
                   className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#435B48] focus:border-[#435B48] focus:outline-none"
                 >
                   <option value="Semua">Semua Kategori (Pagi & Siang)</option>
-                  <option value="KBM Pagi">☀️ KBM Pagi (Sekolah)</option>
-                  <option value="KBM Siang">🌙 KBM Siang (Pondok)</option>
+                  <option value="KBM Pagi">KBM Pagi (Sekolah)</option>
+                  <option value="KBM Siang">KBM Siang (Pondok)</option>
                 </select>
 
                 <select
@@ -486,7 +480,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                   onChange={(e) => setSelectedKelasFilter(e.target.value)}
                   className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
                 >
-                  <option value="Semua">🏫 Semua Kelas</option>
+                  <option value="Semua">Semua Kelas</option>
                   {kelasList.map((k) => (
                     <option key={k.id} value={k.nama}>
                       {k.nama}
@@ -499,7 +493,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                   onChange={(e) => setSelectedAsramaFilter(e.target.value)}
                   className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
                 >
-                  <option value="Semua">🏠 Semua Asrama</option>
+                  <option value="Semua">Semua Asrama</option>
                   {asramaList.map((a) => (
                     <option key={a.id} value={a.nama}>
                       {a.nama}
@@ -535,16 +529,16 @@ export const AkademikTahfidzPage: React.FC = () => {
                                 : 'bg-indigo-50 text-indigo-800 border-indigo-200'
                             }`}
                           >
-                            {item.kategori === 'KBM Pagi' ? '☀️ Sekolah' : '🌙 Pondok'}: {item.mata_pelajaran}
+                            {item.kategori === 'KBM Pagi' ? 'Sekolah' : 'Pondok'}: {item.mata_pelajaran}
                           </span>
                           {item.santri?.kelas?.nama && (
                             <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">
-                              🏫 {item.santri.kelas.nama}
+                              {item.santri.kelas.nama}
                             </span>
                           )}
                           {item.santri?.asrama && (
                             <span className="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-medium">
-                              🏠 {item.santri.asrama}
+                              {item.santri.asrama}
                             </span>
                           )}
                         </div>
@@ -769,7 +763,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                   onChange={(e) => setSelectedKelasFilter(e.target.value)}
                   className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
                 >
-                  <option value="Semua">🏫 Semua Kelas</option>
+                  <option value="Semua">Semua Kelas</option>
                   {kelasList.map((k) => (
                     <option key={k.id} value={k.nama}>
                       {k.nama}
@@ -782,7 +776,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                   onChange={(e) => setSelectedAsramaFilter(e.target.value)}
                   className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#435B48] focus:outline-none"
                 >
-                  <option value="Semua">🏠 Semua Asrama</option>
+                  <option value="Semua">Semua Asrama</option>
                   {asramaList.map((a) => (
                     <option key={a.id} value={a.nama}>
                       {a.nama}
@@ -813,12 +807,12 @@ export const AkademikTahfidzPage: React.FC = () => {
                           </h4>
                           {t.santri?.kelas?.nama && (
                             <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-medium border border-emerald-100">
-                              🏫 {t.santri.kelas.nama}
+                              {t.santri.kelas.nama}
                             </span>
                           )}
                           {t.santri?.asrama && (
                             <span className="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-medium border border-blue-100">
-                              🏠 {t.santri.asrama}
+                              {t.santri.asrama}
                             </span>
                           )}
                           <span className="text-xs text-slate-500">
