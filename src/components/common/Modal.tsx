@@ -6,6 +6,8 @@ interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  description?: React.ReactNode;
   children: React.ReactNode;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }
@@ -14,6 +16,8 @@ export const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
   title,
+  subtitle,
+  description,
   children,
   maxWidth = 'md',
 }) => {
@@ -57,9 +61,16 @@ export const Modal: React.FC<ModalProps> = ({
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 bg-slate-50/50">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-normal">
-              {title}
-            </h3>
+            <div className="pr-2">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug">
+                {title}
+              </h3>
+              {(subtitle || description) && (
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  {subtitle || description}
+                </p>
+              )}
+            </div>
             <button
               onClick={onClose}
               className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors ml-4 shrink-0"
