@@ -156,19 +156,20 @@ export const KesehatanPage: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Kesehatan</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Kesehatan Santri</h2>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Monitoring keluhan sakit, rawat inap, dan pengobatan di poskestren
           </p>
         </div>
 
         <button
           onClick={handleOpenModal}
-          className="h-10 w-10 rounded-full bg-[#E67E22] text-white flex items-center justify-center shadow-lg shadow-[#E67E22]/30 hover:bg-[#D35400] transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#435B48] text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-[#344638] transition-all cursor-pointer shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus className="h-4.5 w-4.5" />
+          <span>Catat Keluhan Santri</span>
         </button>
       </div>
 
@@ -354,95 +355,104 @@ export const KesehatanPage: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Catat Keluhan Kesehatan Santri"
-        maxWidth="md"
+        maxWidth="xl"
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Santri *
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Santri Selection */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Pilih Santri <span className="text-rose-500">*</span>
             </label>
             <select
               value={formSantriId}
               onChange={(e) => setFormSantriId(e.target.value)}
               required
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-[#435B48] focus:ring-2 focus:ring-[#435B48]/20 transition-all outline-none"
             >
               {santriList.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.nama} ({s.asrama || 'Kamar -'})
+                  {s.nama} — {s.kelas?.nama ? `Kelas ${s.kelas.nama}` : ''} {s.asrama ? `(${s.asrama})` : ''}
                 </option>
               ))}
             </select>
+            <p className="text-[11px] text-slate-400">
+              Pilih santri yang sedang mengalami gangguan kesehatan atau dirawat.
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-                Tanggal Pemeriksaan
+          {/* Tanggal & Status (2 Kolom di Desktop) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Tanggal Pemeriksaan <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"
                 required
                 value={formTanggal}
                 onChange={(e) => setFormTanggal(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-[#435B48] focus:ring-2 focus:ring-[#435B48]/20 transition-all outline-none"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-                Status Perawatan
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Status Perawatan <span className="text-rose-500">*</span>
               </label>
               <select
                 value={formStatus}
                 onChange={(e) => setFormStatus(e.target.value as any)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-[#435B48] focus:ring-2 focus:ring-[#435B48]/20 transition-all outline-none"
               >
-                <option value="Dipantau">Dipantau (Sakit / Istirahat)</option>
-                <option value="Sembuh">Sembuh</option>
+                <option value="Dipantau">🟡 Dipantau (Sakit / Rawat UKS)</option>
+                <option value="Sembuh">🟢 Sembuh (Sudah Pulih)</option>
               </select>
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Keluhan Medis / Gejala *
+          {/* Keluhan Sakit */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Keluhan Medis / Gejala Sakit <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={formKeluhan}
               onChange={(e) => setFormKeluhan(e.target.value)}
-              placeholder="Contoh: Demam tinggi 38.5C, flu, pusing"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+              placeholder="Contoh: Demam 38.5°C, pusing, batuk pilek, nyeri perut"
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-[#435B48] focus:ring-2 focus:ring-[#435B48]/20 transition-all outline-none"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Tindakan / Obat Diberikan
+          {/* Tindakan / Obat Diberikan */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Tindakan / Penanganan & Obat yang Diberikan
             </label>
             <textarea
-              rows={2}
+              rows={3}
               value={formTindakan}
               onChange={(e) => setFormTindakan(e.target.value)}
-              placeholder="Contoh: Diberi Paracetamol 500mg, istirahat di UKS poskestren"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
+              placeholder="Contoh: Diberi Paracetamol 500mg sesudah makan, dikompres air hangat, istirahat di poskestren"
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-[#435B48] focus:ring-2 focus:ring-[#435B48]/20 transition-all outline-none resize-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          {/* Action Buttons */}
+          <div className="flex items-center justify-end gap-3 pt-5 border-t border-slate-100">
             <Button
               type="button"
               variant="outline"
               onClick={() => setIsModalOpen(false)}
+              className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold"
             >
               Batal
             </Button>
             <Button
               type="submit"
-              variant="secondary"
               isLoading={isSubmitting}
+              className="px-6 py-2.5 rounded-xl bg-[#435B48] text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-[#344638] transition-all"
             >
               Simpan Catatan
             </Button>
