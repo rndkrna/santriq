@@ -434,16 +434,7 @@ export const MateriKBMPage: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         maxWidth="xl"
-        title={
-          <div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-              Input Jurnal Materi KBM
-            </h3>
-            <p className="text-xs font-normal text-slate-500 mt-0.5">
-              Agenda Mengajar & Catatan Pembelajaran
-            </p>
-          </div>
-        }
+        title="Input Jurnal Materi KBM (Agenda Mengajar)"
       >
         <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
           {/* Pilihan Kategori KBM */}

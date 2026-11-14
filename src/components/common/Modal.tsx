@@ -56,12 +56,10 @@ export const Modal: React.FC<ModalProps> = ({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4.5 bg-slate-50/50">
-            {typeof title === 'string' ? (
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">{title}</h3>
-            ) : (
-              <div>{title}</div>
-            )}
+          <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 bg-slate-50/50">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-normal">
+              {title}
+            </h3>
             <button
               onClick={onClose}
               className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors ml-4 shrink-0"
