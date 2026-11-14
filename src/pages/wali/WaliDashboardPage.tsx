@@ -393,16 +393,13 @@ export const WaliDashboardPage: React.FC = () => {
         isOpen={isTopUpOpen}
         onClose={() => setIsTopUpOpen(false)}
         title="Isi Saldo Jajan Santri"
-        maxWidth="sm"
+        subtitle="Tambahkan uang saku digital santri untuk kebutuhan harian di pesantren"
+        maxWidth="md"
       >
         <form onSubmit={handleTopUpSubmit} className="space-y-4">
-          <p className="text-xs text-slate-600">
-            Tambahkan uang saku jajan untuk <strong>{selectedSantri.nama}</strong>.
-          </p>
-
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-              Nominal Top Up (Rp)
+            <label className="block text-xs font-semibold text-slate-700 mb-2">
+              Nominal Top Up (Rp) <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
@@ -456,16 +453,13 @@ export const WaliDashboardPage: React.FC = () => {
         isOpen={isLimitOpen}
         onClose={() => setIsLimitOpen(false)}
         title="Atur Limit Jajan Harian"
-        maxWidth="sm"
+        subtitle="Tetapkan batas nominal maksimal jajan santri di kantin pesantren per hari"
+        maxWidth="md"
       >
         <form onSubmit={handleLimitSubmit} className="space-y-4">
-          <p className="text-xs text-slate-600">
-            Batasi pengeluaran maksimal jajan santri di kantin pesantren per hari.
-          </p>
-
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-              Batas Maksimal Harian (Rp)
+            <label className="block text-xs font-semibold text-slate-700 mb-2">
+              Batas Maksimal Harian (Rp) <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"

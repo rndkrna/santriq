@@ -336,63 +336,61 @@ export const UsersPage: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={modalMode === 'create' ? 'Tambah Akun Pengguna' : 'Edit Akun Pengguna'}
+        subtitle={modalMode === 'create' ? 'Daftarkan akun baru untuk guru, wali kelas, wali santri, atau staf' : 'Perbarui informasi profil atau hak akses pengguna'}
         maxWidth="md"
       >
         <form onSubmit={handleFormSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Nama Lengkap *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Nama Lengkap <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
-              placeholder="Contoh: Ustadz Ahmad / Bpk Fauzan"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Email Login *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Email Login <span className="text-rose-500">*</span>
             </label>
             <input
               type="email"
               required
               value={formEmail}
               onChange={(e) => setFormEmail(e.target.value)}
-              placeholder="nama@madev.com"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Hak Akses (Role) *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Hak Akses (Role) <span className="text-rose-500">*</span>
             </label>
             <select
               value={formRole}
               onChange={(e) => setFormRole(e.target.value as any)}
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
             >
-              <option value="guru">📚 Guru Pengampu (Input Materi & Absensi)</option>
-              <option value="wali_kelas">👨‍🏫 Wali Kelas (Ustadz)</option>
-              <option value="wali_santri">👨‍👩‍👦 Wali Santri (Orang Tua)</option>
-              <option value="super_admin">👑 Super Admin (Pengelola)</option>
+              <option value="guru">Guru Pengampu (Input Materi & Absensi)</option>
+              <option value="wali_kelas">Wali Kelas (Ustadz)</option>
+              <option value="wali_santri">Wali Santri (Orang Tua)</option>
+              <option value="super_admin">Super Admin (Pengelola)</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Password Login *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Password Login <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={formPassword}
               onChange={(e) => setFormPassword(e.target.value)}
-              placeholder="123456"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none font-mono"
             />
           </div>
@@ -421,7 +419,8 @@ export const UsersPage: React.FC = () => {
         isOpen={isResetModalOpen}
         onClose={() => setIsResetModalOpen(false)}
         title="Reset Password Pengguna"
-        maxWidth="sm"
+        subtitle="Tetapkan kata sandi baru untuk memulihkan akses login akun pengguna"
+        maxWidth="md"
       >
         <form onSubmit={handleResetPasswordSubmit} className="space-y-4">
           <p className="text-xs text-slate-600">
@@ -430,8 +429,8 @@ export const UsersPage: React.FC = () => {
           </p>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Password Baru *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Password Baru <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"

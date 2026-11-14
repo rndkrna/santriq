@@ -319,6 +319,7 @@ export const TagihanSPPPage: React.FC = () => {
         isOpen={isBulkModalOpen}
         onClose={() => setIsBulkModalOpen(false)}
         title="Generate Tagihan SPP Massal"
+        subtitle="Buat invoice tagihan SPP bulanan secara otomatis untuk seluruh santri aktif"
         maxWidth="md"
       >
         <form onSubmit={handleGenerateBulk} className="space-y-4">
@@ -328,22 +329,21 @@ export const TagihanSPPPage: React.FC = () => {
           </p>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Bulan & Tahun Tagihan *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Bulan & Tahun Tagihan <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={bulkBulan}
               onChange={(e) => setBulkBulan(e.target.value)}
-              placeholder="Contoh: Juli 2026 / Agustus 2026"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Nominal SPP (Rp) *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Nominal SPP (Rp) <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
@@ -380,6 +380,7 @@ export const TagihanSPPPage: React.FC = () => {
         isOpen={isVerifyModalOpen}
         onClose={() => setIsVerifyModalOpen(false)}
         title="Verifikasi Pembayaran SPP"
+        subtitle="Periksa struk transfer dan konfirmasi validitas pembayaran SPP santri"
         maxWidth="md"
       >
         {selectedTagihan && (

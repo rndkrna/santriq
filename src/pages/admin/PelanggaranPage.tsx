@@ -530,18 +530,20 @@ export const PelanggaranPage: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Input Catatan Pelanggaran Santri"
+        subtitle="Catat insiden pelanggaran tata tertib, penetapan poin sanksi, dan tindakan pembinaan santri"
+        maxWidth="xl"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Pilih Santri */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Nama Santri <span className="text-rose-500">*</span>
             </label>
             <select
               required
               value={formSantriId}
               onChange={(e) => setFormSantriId(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
             >
               <option value="">-- Pilih Santri --</option>
               {santriList.map((s) => (
@@ -555,11 +557,11 @@ export const PelanggaranPage: React.FC = () => {
           {/* Quick Preset Buttons */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                <Sparkles className="h-3 w-3 text-[#E67E22]" /> Rekomendasi Pelanggaran Cepat
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                Rekomendasi Pelanggaran Cepat
               </label>
             </div>
-            <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1 bg-slate-50 rounded-xl border border-slate-100">
+            <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1.5 bg-slate-50 rounded-xl border border-slate-100">
               {PRESET_PELANGGARAN.map((preset, idx) => (
                 <button
                   key={idx}
@@ -576,7 +578,7 @@ export const PelanggaranPage: React.FC = () => {
           {/* Tanggal & Tingkat */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Tanggal Kejadian <span className="text-rose-500">*</span>
               </label>
               <input
@@ -584,22 +586,22 @@ export const PelanggaranPage: React.FC = () => {
                 required
                 value={formTanggal}
                 onChange={(e) => setFormTanggal(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Tingkat Pelanggaran <span className="text-rose-500">*</span>
               </label>
               <select
                 value={formTingkat}
                 onChange={(e) => handleTingkatChange(e.target.value as TingkatPelanggaran)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
               >
-                <option value="Ringan">🟡 Ringan (5 Poin)</option>
-                <option value="Sedang">🟠 Sedang (20 Poin)</option>
-                <option value="Berat">🔴 Berat (50 Poin)</option>
+                <option value="Ringan">Ringan (5 Poin)</option>
+                <option value="Sedang">Sedang (20 Poin)</option>
+                <option value="Berat">Berat (50 Poin)</option>
               </select>
             </div>
           </div>
@@ -607,21 +609,20 @@ export const PelanggaranPage: React.FC = () => {
           {/* Judul Pelanggaran & Poin */}
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Nama Pelanggaran <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
                 required
-                placeholder="Contoh: Terlambat Shalat Berjamaah Subuh"
                 value={formJudul}
                 onChange={(e) => setFormJudul(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Poin Sanksi
               </label>
               <input
@@ -630,56 +631,53 @@ export const PelanggaranPage: React.FC = () => {
                 max="100"
                 value={formPoin}
                 onChange={(e) => setFormPoin(Number(e.target.value))}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
               />
             </div>
           </div>
 
           {/* Kategori */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Kategori Pelanggaran
             </label>
             <input
               type="text"
-              placeholder="Contoh: Ibadah, Tata Tertib Asrama, Akademik, dll"
               value={formKategori}
               onChange={(e) => setFormKategori(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
             />
           </div>
 
           {/* Tindakan Pembinaan / Hukuman Mendidik */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Bentuk Pembinaan / Sanksi Mendidik
             </label>
             <input
               type="text"
-              placeholder="Contoh: Hafalan Juz Amma / Membersihkan Masjid / Teguran Lisan"
               value={formHukuman}
               onChange={(e) => setFormHukuman(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
             />
           </div>
 
           {/* Kronologi */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Kronologi / Keterangan Tambahan (Opsional)
             </label>
             <textarea
               rows={2}
-              placeholder="Catatan detail saat pelanggaran terjadi..."
               value={formKeterangan}
               onChange={(e) => setFormKeterangan(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
             />
           </div>
 
           {/* Status */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Status Pembinaan
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -692,7 +690,7 @@ export const PelanggaranPage: React.FC = () => {
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                ⏳ Dalam Pembinaan
+                Dalam Pembinaan
               </button>
               <button
                 type="button"
@@ -703,7 +701,7 @@ export const PelanggaranPage: React.FC = () => {
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                ✅ Selesai Dijalankan
+                Selesai Dijalankan
               </button>
             </div>
           </div>

@@ -355,6 +355,7 @@ export const KesehatanPage: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Catat Keluhan Kesehatan Santri"
+        subtitle="Catat riwayat keluhan, diagnosa awal, dan tindakan penanganan medis santri"
         maxWidth="xl"
       >
         <form onSubmit={handleSubmit} className="space-y-5">

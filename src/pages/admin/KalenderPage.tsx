@@ -331,27 +331,27 @@ export const KalenderPage: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Tambah Kegiatan Kalender Pondok"
-        maxWidth="md"
+        subtitle="Jadwalkan agenda, ujian, libur santri, atau acara pondok pesantren"
+        maxWidth="lg"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Nama / Judul Kegiatan *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Nama / Judul Kegiatan <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={formJudul}
               onChange={(e) => setFormJudul(e.target.value)}
-              placeholder="Contoh: Pengajian Akbar & Wisuda Tahfidz"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-                Tanggal Kegiatan
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Tanggal Kegiatan <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"
@@ -363,7 +363,7 @@ export const KalenderPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Waktu Pelaksanaan
               </label>
               <input
@@ -371,7 +371,6 @@ export const KalenderPage: React.FC = () => {
                 required
                 value={formWaktu}
                 onChange={(e) => setFormWaktu(e.target.value)}
-                placeholder="Contoh: 08:00 - Selesai"
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
               />
             </div>
@@ -379,7 +378,7 @@ export const KalenderPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Lokasi Kegiatan
               </label>
               <input
@@ -387,13 +386,12 @@ export const KalenderPage: React.FC = () => {
                 required
                 value={formLokasi}
                 onChange={(e) => setFormLokasi(e.target.value)}
-                placeholder="Contoh: Aula Utama / Masjid"
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Kategori
               </label>
               <select

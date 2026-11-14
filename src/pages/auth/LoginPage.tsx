@@ -175,7 +175,8 @@ export const LoginPage: React.FC = () => {
         isOpen={isForgotModalOpen}
         onClose={() => setIsForgotModalOpen(false)}
         title="Bantuan Lupa Password"
-        maxWidth="sm"
+        subtitle="Panduan pemulihan akses akun portal pesantren"
+        maxWidth="md"
       >
         <div className="space-y-4 text-center py-2">
           <div className="h-12 w-12 rounded-full bg-amber-50 text-[#E67E22] flex items-center justify-center mx-auto">

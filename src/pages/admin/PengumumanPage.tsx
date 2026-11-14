@@ -315,26 +315,26 @@ export const PengumumanPage: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={modalMode === 'create' ? 'Terbitkan Pengumuman Resmi' : 'Edit Pengumuman'}
+        subtitle={modalMode === 'create' ? 'Siarkan edaran, maklumat, atau informasi resmi ke wali santri & dewan guru' : 'Perbarui rincian isi maklumat atau edaran pengumuman'}
         maxWidth="lg"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Judul Pengumuman *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Judul Pengumuman <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={formJudul}
               onChange={(e) => setFormJudul(e.target.value)}
-              placeholder="Contoh: Pemberitahuan Libur Ramadhan 1448 H"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Kategori
               </label>
               <select
@@ -342,16 +342,16 @@ export const PengumumanPage: React.FC = () => {
                 onChange={(e) => setFormKategori(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
               >
-                <option value="Penting">🚨 Penting / Darurat</option>
-                <option value="Akademik">📚 Akademik & Pembelajaran</option>
-                <option value="Keuangan">💳 SPP & Keuangan</option>
-                <option value="Kegiatan">🎪 Event & Kegiatan</option>
-                <option value="Umum">📢 Informasi Umum</option>
+                <option value="Penting">Penting / Darurat</option>
+                <option value="Akademik">Akademik & Pembelajaran</option>
+                <option value="Keuangan">SPP & Keuangan</option>
+                <option value="Kegiatan">Event & Kegiatan</option>
+                <option value="Umum">Informasi Umum</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Target Penerima
               </label>
               <select
@@ -359,23 +359,22 @@ export const PengumumanPage: React.FC = () => {
                 onChange={(e) => setFormTargetRole(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
               >
-                <option value="semua">👥 Seluruh Pengguna (Umum)</option>
-                <option value="wali_santri">👨‍👩‍👦 Khusus Wali Santri</option>
-                <option value="wali_kelas">👨‍🏫 Khusus Dewan Guru & Staf</option>
+                <option value="semua">Seluruh Pengguna (Umum)</option>
+                <option value="wali_santri">Khusus Wali Santri</option>
+                <option value="wali_kelas">Khusus Dewan Guru & Staf</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Isi / Rincian Pengumuman *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Isi / Rincian Pengumuman <span className="text-rose-500">*</span>
             </label>
             <textarea
               rows={4}
               required
               value={formIsi}
               onChange={(e) => setFormIsi(e.target.value)}
-              placeholder="Tuliskan isi edaran atau maklumat secara jelas..."
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
             />
           </div>

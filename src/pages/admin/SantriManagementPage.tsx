@@ -308,26 +308,26 @@ export const SantriManagementPage: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={modalMode === 'create' ? 'Tambah Santri Baru' : 'Edit Data Santri'}
-        maxWidth="md"
+        subtitle={modalMode === 'create' ? 'Daftarkan santri baru beserta penetapan kelas, asrama, dan akun wali' : 'Perbarui profil data santri, kelas, asrama, atau wali'}
+        maxWidth="lg"
       >
         <form onSubmit={handleFormSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Nama Lengkap Santri *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Nama Lengkap Santri <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={formNama}
               onChange={(e) => setFormNama(e.target.value)}
-              placeholder="Contoh: Muhammad Farhan"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#435B48] focus:outline-none focus:ring-1 focus:ring-[#435B48]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Ruang Kelas
               </label>
               <select
@@ -345,7 +345,7 @@ export const SantriManagementPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Kamar / Asrama
               </label>
               <select
@@ -364,7 +364,7 @@ export const SantriManagementPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Akun Wali Santri
             </label>
             <select
@@ -383,7 +383,7 @@ export const SantriManagementPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Limit Jajan Harian (Rp)
               </label>
               <input
@@ -397,7 +397,7 @@ export const SantriManagementPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Saldo Awal (Rp)
               </label>
               <input

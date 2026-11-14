@@ -196,6 +196,7 @@ export const XenditLogsPage: React.FC = () => {
         isOpen={!!selectedPayload}
         onClose={() => setSelectedPayload(null)}
         title="Detail Webhook Payload Xendit"
+        subtitle="Inspeksi data mentah JSON notifikasi pembayaran otomatis dari payment gateway"
         maxWidth="lg"
       >
         <div className="space-y-4">

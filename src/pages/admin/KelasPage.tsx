@@ -218,25 +218,25 @@ export const KelasPage: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={modalMode === 'create' ? 'Tambah Ruang Kelas' : 'Edit Ruang Kelas'}
-        maxWidth="sm"
+        subtitle={modalMode === 'create' ? 'Tambahkan ruang kelas dan tetapkan wali kelas pengampu' : 'Perbarui informasi kelas atau wali kelas pengampu'}
+        maxWidth="md"
       >
         <form onSubmit={handleFormSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Nama Kelas *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Nama Kelas <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={formNama}
               onChange={(e) => setFormNama(e.target.value)}
-              placeholder="Contoh: Kelas 7A / Kelas 1 Ula"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#435B48] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Wali Kelas Pengampu (Ustadz)
             </label>
             <select

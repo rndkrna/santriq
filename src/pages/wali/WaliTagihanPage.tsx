@@ -164,7 +164,8 @@ export const WaliTagihanPage: React.FC = () => {
         isOpen={isPayModalOpen}
         onClose={() => setIsPayModalOpen(false)}
         title="Konfirmasi Pembayaran SPP"
-        maxWidth="sm"
+        subtitle="Unggah foto struk transfer bank untuk verifikasi pelunasan tagihan SPP santri"
+        maxWidth="md"
       >
         <form onSubmit={handleUploadProof} className="space-y-4">
           <div className="p-3 bg-slate-50 rounded-xl text-xs space-y-1 text-slate-700">
@@ -177,8 +178,8 @@ export const WaliTagihanPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-              Unggah Foto Struk / Bukti Transfer *
+            <label className="block text-xs font-semibold text-slate-700 mb-2">
+              Unggah Foto Struk / Bukti Transfer <span className="text-rose-500">*</span>
             </label>
             <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-xl p-5 cursor-pointer hover:bg-slate-50 transition-colors">
               <Upload className="h-6 w-6 text-slate-400 mb-1" />

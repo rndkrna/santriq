@@ -27,6 +27,7 @@ export const NotificationBell: React.FC = () => {
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         title="Pemberitahuan & Notifikasi"
+        subtitle="Daftar pembaruan aktivitas dan pemberitahuan sistem terkini"
         maxWidth="lg"
       >
         <div className="space-y-4">
