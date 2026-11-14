@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
-import { Card } from '../../components/common/Card';
 import { PondokInfoCard } from '../../components/common/PondokInfoCard';
 
 export const WaliLainnyaPage: React.FC = () => {
@@ -103,7 +102,7 @@ export const WaliLainnyaPage: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-[#435B48]">Menu Lainnya</h2>
+        <h2 className="text-xl font-bold text-slate-900">Menu Lainnya</h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Akses cepat layanan tagihan, kalender, dan bantuan pondok
         </p>
@@ -119,11 +118,10 @@ export const WaliLainnyaPage: React.FC = () => {
             {sec.items.map((item, i) => {
               const Icon = item.icon;
               return (
-                <Card
+                <div
                   key={i}
-                  hoverEffect
                   onClick={() => navigate(item.path)}
-                  className="p-3.5 flex items-center justify-between"
+                  className="p-3.5 flex items-center justify-between bg-white rounded-2xl border border-slate-100/80 shadow-sm cursor-pointer hover:border-[#435B48]/30 transition-all"
                 >
                   <div className="flex items-center gap-3">
                     <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${item.color}`}>
@@ -136,7 +134,7 @@ export const WaliLainnyaPage: React.FC = () => {
                   </div>
 
                   <ChevronRight className="h-4 w-4 text-slate-400" />
-                </Card>
+                </div>
               );
             })}
           </div>

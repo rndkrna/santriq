@@ -110,7 +110,7 @@ export const WaliKeuanganPage: React.FC = () => {
     <div className="space-y-5">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-[#435B48]">Keuangan & Uang Saku</h2>
+        <h2 className="text-xl font-bold text-slate-900">Keuangan & Uang Saku</h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Monitoring mutasi uang saku harian santri di kantin pesantren
         </p>
@@ -148,15 +148,15 @@ export const WaliKeuanganPage: React.FC = () => {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex border-b border-slate-200 gap-2">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {(['Semua', 'Pemasukan', 'Pengeluaran'] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setFilterJenis(tab)}
-            className={`px-4 py-2 text-xs font-bold border-b-2 transition-all ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
               filterJenis === tab
-                ? 'border-[#435B48] text-[#435B48]'
-                : 'border-transparent text-slate-400'
+                ? 'bg-[#435B48] text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
             }`}
           >
             {tab}
@@ -169,13 +169,13 @@ export const WaliKeuanganPage: React.FC = () => {
         {isLoading ? (
           <div className="py-12 text-center text-xs text-slate-400">Memuat transaksi...</div>
         ) : filteredList.length === 0 ? (
-          <Card className="py-12 text-center text-slate-400">
+          <div className="py-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
             <Wallet className="mx-auto h-10 w-10 text-slate-300 mb-2 stroke-1" />
             <p className="text-xs font-semibold">Tidak ada riwayat transaksi pada kategori ini.</p>
-          </Card>
+          </div>
         ) : (
           filteredList.map((tx) => (
-            <Card key={tx.id} className="p-3.5 flex items-center justify-between">
+            <div key={tx.id} className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div
                   className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
@@ -221,7 +221,7 @@ export const WaliKeuanganPage: React.FC = () => {
                   </div>
                 )}
               </div>
-            </Card>
+            </div>
           ))
         )}
       </div>

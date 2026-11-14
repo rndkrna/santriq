@@ -53,22 +53,27 @@ export const PondokSidebarSocials: React.FC = () => {
 
   return (
     <div className="pt-4 mt-3 border-t border-slate-100 px-2 space-y-2.5">
-      {/* Alamat Singkat Pondok */}
+      {/* Alamat Lengkap Pondok */}
       <a
         href={PONDOK_CONFIG.googleMapsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="group block p-2 rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-100 transition-colors"
+        title="Buka peta lokasi di Google Maps"
+        className="group block p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200/80 transition-colors"
       >
-        <div className="flex items-start gap-1.5">
-          <MapPin className="h-3.5 w-3.5 text-[#E67E22] shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2">
+          <MapPin className="h-4 w-4 text-[#E67E22] shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1">
-            <span className="text-[10px] font-bold text-slate-700 block truncate group-hover:text-[#435B48]">
+            <span className="text-xs font-bold text-slate-800 block group-hover:text-[#435B48] leading-snug">
               {PONDOK_CONFIG.nama}
             </span>
-            <p className="text-[10px] text-slate-500 line-clamp-2 leading-tight mt-0.5">
+            <p className="text-[11px] text-slate-600 leading-relaxed mt-1 whitespace-normal break-words">
               {PONDOK_CONFIG.alamat}
             </p>
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#E67E22] group-hover:text-[#D35400] mt-1.5">
+              <span>Buka di Google Maps</span>
+              <ExternalLink className="h-3 w-3" />
+            </span>
           </div>
         </div>
       </a>

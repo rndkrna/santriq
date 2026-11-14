@@ -86,7 +86,7 @@ export const WaliAkademikPage: React.FC = () => {
     <div className="space-y-5">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-[#435B48]">Progres Akademik & Halaqoh</h2>
+        <h2 className="text-xl font-bold text-slate-900">Progres Akademik & Halaqoh</h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Pantau capaian KBM Pagi (Sekolah), KBM Siang (Pondok), dan Halaqoh Al-Qur'an
         </p>
@@ -173,41 +173,41 @@ export const WaliAkademikPage: React.FC = () => {
       )}
 
       {/* 3 Tabs Sesuai Spesifikasi */}
-      <div className="flex border-b border-slate-200 overflow-x-auto gap-2 scrollbar-none">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         <button
           onClick={() => setActiveTab('halaqoh')}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 whitespace-nowrap transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
             activeTab === 'halaqoh'
-              ? 'border-[#435B48] text-[#435B48]'
-              : 'border-transparent text-slate-400'
+              ? 'bg-[#435B48] text-white shadow-sm'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          <BookOpen className="h-4 w-4" />
-          <span>Halaqoh Qur'an ({tahfidzList.length})</span>
+          <BookOpen className="h-3.5 w-3.5" />
+          <span>Halaqoh ({tahfidzList.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('pagi')}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 whitespace-nowrap transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
             activeTab === 'pagi'
-              ? 'border-[#435B48] text-[#435B48]'
-              : 'border-transparent text-slate-400'
+              ? 'bg-[#435B48] text-white shadow-sm'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          <GraduationCap className="h-4 w-4" />
-          <span>KBM Pagi (Sekolah) ({nilaiPagiList.length})</span>
+          <GraduationCap className="h-3.5 w-3.5" />
+          <span>KBM Pagi ({nilaiPagiList.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('siang')}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 whitespace-nowrap transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
             activeTab === 'siang'
-              ? 'border-[#435B48] text-[#435B48]'
-              : 'border-transparent text-slate-400'
+              ? 'bg-[#435B48] text-white shadow-sm'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          <Award className="h-4 w-4" />
-          <span>KBM Siang (Pondok) ({nilaiSiangList.length})</span>
+          <Award className="h-3.5 w-3.5" />
+          <span>KBM Siang ({nilaiSiangList.length})</span>
         </button>
       </div>
 
@@ -217,13 +217,13 @@ export const WaliAkademikPage: React.FC = () => {
           {isLoading ? (
             <div className="py-12 text-center text-xs text-slate-400">Memuat setoran...</div>
           ) : tahfidzList.length === 0 ? (
-            <Card className="py-12 text-center text-slate-400">
+            <div className="py-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
               <BookOpen className="mx-auto h-10 w-10 text-slate-300 mb-2 stroke-1" />
               <p className="text-xs font-semibold">Belum ada riwayat setoran hafalan tercatat.</p>
-            </Card>
+            </div>
           ) : (
             tahfidzList.map((t) => (
-              <Card key={t.id} className="p-4 flex items-center justify-between">
+              <div key={t.id} className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
                     <h4 className="text-sm font-bold text-slate-900">{t.surah}</h4>
@@ -247,7 +247,7 @@ export const WaliAkademikPage: React.FC = () => {
                 >
                   {t.nilai}
                 </Badge>
-              </Card>
+              </div>
             ))
           )}
         </div>
@@ -259,16 +259,16 @@ export const WaliAkademikPage: React.FC = () => {
           {isLoading ? (
             <div className="py-12 text-center text-xs text-slate-400">Memuat nilai KBM Pagi...</div>
           ) : nilaiPagiList.length === 0 ? (
-            <Card className="py-12 text-center text-slate-400">
+            <div className="py-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
               <GraduationCap className="mx-auto h-10 w-10 text-slate-300 mb-2 stroke-1" />
               <p className="text-xs font-semibold">Belum ada penilaian KBM Pagi (Sekolah) tercatat.</p>
               <p className="text-[11px] text-slate-400 mt-1">
                 Mata pelajaran: MTK, IPA, IPS, B. Inggris, B. Indo, TIK, SBM, PKN, PAI, B. Arab, SBQ.
               </p>
-            </Card>
+            </div>
           ) : (
             nilaiPagiList.map((item) => (
-              <Card key={item.id} className="p-4 flex items-center justify-between">
+              <div key={item.id} className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700">
@@ -300,7 +300,7 @@ export const WaliAkademikPage: React.FC = () => {
                     Predikat {item.predikat || 'A'}
                   </span>
                 </div>
-              </Card>
+              </div>
             ))
           )}
         </div>
@@ -312,16 +312,16 @@ export const WaliAkademikPage: React.FC = () => {
           {isLoading ? (
             <div className="py-12 text-center text-xs text-slate-400">Memuat nilai KBM Siang...</div>
           ) : nilaiSiangList.length === 0 ? (
-            <Card className="py-12 text-center text-slate-400">
+            <div className="py-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
               <Award className="mx-auto h-10 w-10 text-slate-300 mb-2 stroke-1" />
               <p className="text-xs font-semibold">Belum ada penilaian KBM Siang (Pondok) tercatat.</p>
               <p className="text-[11px] text-slate-400 mt-1">
                 Mata pelajaran: Tajwid, Akidah, Fiqih, Hadits, Sirah, Nahwu, Sorof, Ta'bir, Qiroah, Mahfudzot.
               </p>
-            </Card>
+            </div>
           ) : (
             nilaiSiangList.map((item) => (
-              <Card key={item.id} className="p-4 flex items-center justify-between">
+              <div key={item.id} className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800">
@@ -353,7 +353,7 @@ export const WaliAkademikPage: React.FC = () => {
                     Predikat {item.predikat || 'A'}
                   </span>
                 </div>
-              </Card>
+              </div>
             ))
           )}
         </div>

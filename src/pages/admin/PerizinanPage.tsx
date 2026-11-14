@@ -6,6 +6,8 @@ import {
   Clock,
   Calendar,
   User,
+  LogOut,
+  TimerReset,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialog } from '../../contexts/DialogContext';
@@ -143,48 +145,67 @@ export const PerizinanPage: React.FC = () => {
     return matchesTab && matchesSearch && matchesKelas && matchesAsrama && matchesKategori;
   });
 
+  const menungguCount = izinList.filter((i) => i.status === 'Menunggu').length;
+  const disetujuiCount = izinList.filter((i) => i.status === 'Disetujui').length;
+  const ditolakCount = izinList.filter((i) => i.status === 'Ditolak').length;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Manajemen Perizinan</h2>
-        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+        <h2 className="text-xl font-bold text-slate-900">Perizinan</h2>
+        <p className="text-xs text-slate-500 mt-0.5">
           Verifikasi permohonan santri untuk keluar atau pulang ke rumah
         </p>
       </div>
 
-      {/* Tabs, Search & Filters */}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex border-b border-slate-200 w-full sm:w-auto gap-2">
-            {(['Menunggu', 'Disetujui', 'Ditolak', 'Semua'] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 text-xs sm:text-sm font-bold border-b-2 transition-all ${
-                  activeTab === tab
-                    ? 'border-[#435B48] text-[#435B48]'
-                    : 'border-transparent text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                {tab} (
-                {tab === 'Semua'
-                  ? izinList.length
-                  : izinList.filter((i) => i.status === tab).length}
-                )
-              </button>
-            ))}
+      {/* Status Summary Cards — matching CODETEA-2 */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-amber-100 flex items-center justify-center">
+              <Clock className="h-5 w-5 text-amber-600" />
+            </div>
+            <div>
+              <p className="text-2xl font-extrabold text-slate-900">{menungguCount}</p>
+              <p className="text-[11px] text-slate-500 font-medium">Menunggu</p>
+            </div>
           </div>
-
-          <SearchInput
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Cari perizinan / nama santri..."
-            className="w-full sm:w-72"
-          />
         </div>
+        <div className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+              <LogOut className="h-5 w-5 text-emerald-600" />
+            </div>
+            <div>
+              <p className="text-2xl font-extrabold text-slate-900">{disetujuiCount}</p>
+              <p className="text-[11px] text-slate-500 font-medium">Disetujui</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-rose-100 flex items-center justify-center">
+              <TimerReset className="h-5 w-5 text-rose-600" />
+            </div>
+            <div>
+              <p className="text-2xl font-extrabold text-slate-900">{ditolakCount}</p>
+              <p className="text-[11px] text-slate-500 font-medium">Ditolak</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
-        {/* Filter Per Kelas & Per Asrama */}
+      {/* Search & Filters */}
+      <div className="flex flex-col gap-3">
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Cari perizinan / nama santri..."
+          className="w-full"
+        />
+
+        {/* Filter Pills */}
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs font-semibold text-slate-500">Filter:</span>
           <select
@@ -226,42 +247,67 @@ export const PerizinanPage: React.FC = () => {
             <option value="Izin Lainnya">📝 Izin Lainnya</option>
           </select>
         </div>
+
+        {/* Tab Chips */}
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {(['Menunggu', 'Disetujui', 'Ditolak', 'Semua'] as const).map((tab) => {
+            const count = tab === 'Semua' ? izinList.length : izinList.filter((i) => i.status === tab).length;
+            return (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                  activeTab === tab
+                    ? 'bg-[#435B48] text-white shadow-sm'
+                    : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                {tab} ({count})
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Cards List */}
-      <Card className="p-0 overflow-hidden">
-        {isLoading ? (
-          <div className="py-20 text-center text-sm text-slate-400">Memuat data perizinan...</div>
-        ) : filteredList.length === 0 ? (
-          <div className="py-16 text-center text-slate-400">
-            <FileText className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
-            <p className="text-sm font-semibold">Tidak ada pengajuan perizinan pada tab ini.</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-100">
-            {filteredList.map((item) => (
-              <div
-                key={item.id}
-                className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-bold text-base text-slate-900">
-                      {item.santri?.nama || 'Santri'}
-                    </h3>
-                    <span className="text-[11px] bg-[#435B48]/10 text-[#435B48] px-2 py-0.5 rounded-md font-semibold border border-[#435B48]/20">
-                      {item.kategori || 'Izin Pulang'}
-                    </span>
-                    {item.santri?.kelas?.nama && (
-                      <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-medium border border-emerald-100">
-                        🏫 {item.santri.kelas.nama}
-                      </span>
-                    )}
-                    {item.santri?.asrama && (
-                      <span className="text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-medium border border-blue-100">
-                        🏠 {item.santri.asrama}
-                      </span>
-                    )}
+      {/* Permission Request Cards — matching CODETEA-2 card list */}
+      {isLoading ? (
+        <div className="py-20 text-center text-sm text-slate-400">Memuat data perizinan...</div>
+      ) : filteredList.length === 0 ? (
+        <div className="py-16 text-center text-slate-400">
+          <FileText className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
+          <p className="text-sm font-semibold">Tidak ada pengajuan perizinan pada tab ini.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filteredList.map((item) => (
+            <div
+              key={item.id}
+              className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm hover:shadow-md transition-shadow"
+            >
+              <div className="flex items-start gap-3">
+                {/* Avatar */}
+                <div className="h-10 w-10 rounded-full bg-[#E67E22]/15 flex items-center justify-center shrink-0 mt-0.5">
+                  <User className="h-5 w-5 text-[#E67E22]" />
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900">
+                        {item.santri?.nama || 'Santri'}
+                      </h3>
+                      <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                        <span className="text-[10px] bg-[#435B48]/10 text-[#435B48] px-1.5 py-0.5 rounded font-semibold">
+                          {item.kategori || 'Izin Pulang'}
+                        </span>
+                        {item.santri?.kelas?.nama && (
+                          <span className="text-[10px] text-slate-400">
+                            {item.santri.kelas.nama}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                     <Badge
                       variant={
                         item.status === 'Disetujui'
@@ -275,51 +321,51 @@ export const PerizinanPage: React.FC = () => {
                     </Badge>
                   </div>
 
-                  <p className="text-sm text-slate-700 font-medium">{item.alasan}</p>
+                  <p className="text-xs text-slate-600 leading-relaxed">{item.alasan}</p>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
                     <span className="flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                      Rentang: {formatDate(item.tanggal_mulai)} s/d {formatDate(item.tanggal_selesai)}
+                      <Calendar className="h-3 w-3" />
+                      {formatDate(item.tanggal_mulai)} — {formatDate(item.tanggal_selesai)}
                     </span>
                     <span className="flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-slate-400" />
-                      Diajukan: {formatDate(item.created_at)}
+                      <Clock className="h-3 w-3" />
+                      {formatDate(item.created_at)}
                     </span>
                   </div>
 
                   {item.alasan_tolak && (
-                    <div className="rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700 border border-rose-100">
+                    <div className="rounded-xl bg-rose-50 p-2.5 text-[11px] text-rose-700 border border-rose-100 mt-1">
                       <strong>Catatan Penolakan:</strong> {item.alasan_tolak}
                     </div>
                   )}
-                </div>
 
-                {item.status === 'Menunggu' && (
-                  <div className="flex items-center gap-2 self-end md:self-center shrink-0">
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      icon={<CheckCircle className="h-4 w-4" />}
-                      onClick={() => handleApprove(item.id)}
-                    >
-                      Setujui
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      icon={<XCircle className="h-4 w-4" />}
-                      onClick={() => openRejectModal(item.id)}
-                    >
-                      Tolak
-                    </Button>
-                  </div>
-                )}
+                  {item.status === 'Menunggu' && (
+                    <div className="flex items-center gap-2 pt-2">
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        icon={<CheckCircle className="h-3.5 w-3.5" />}
+                        onClick={() => handleApprove(item.id)}
+                      >
+                        Setujui
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        icon={<XCircle className="h-3.5 w-3.5" />}
+                        onClick={() => openRejectModal(item.id)}
+                      >
+                        Tolak
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
-            ))}
-          </div>
-        )}
-      </Card>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Modal Tolak Izin */}
       <Modal

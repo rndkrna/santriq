@@ -31,7 +31,6 @@ import {
 } from '../../types/database.types';
 import { calculateTotalJuz } from '../../utils/tahfidzCalculator';
 import { formatRupiah, formatDate, formatDateTime } from '../../utils/formatters';
-import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 
@@ -137,12 +136,12 @@ export const DetailSantriPage: React.FC = () => {
 
   if (!santri) {
     return (
-      <Card className="py-16 text-center text-slate-400">
+      <div className="py-16 text-center text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
         <p className="text-base font-bold text-slate-700">Data santri tidak ditemukan.</p>
         <Button variant="outline" className="mt-4" onClick={() => navigate('/admin/santri')}>
           Kembali ke Daftar Santri
         </Button>
-      </Card>
+      </div>
     );
   }
 
@@ -160,101 +159,69 @@ export const DetailSantriPage: React.FC = () => {
         <span>Kembali ke Daftar Santri</span>
       </button>
 
-      {/* Profile Overview Card */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#435B48] to-[#2E3E32] p-6 text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          <div className="h-16 w-16 rounded-2xl bg-white/15 backdrop-blur-sm text-white flex items-center justify-center font-extrabold text-2xl shadow-inner">
+      {/* Profile Overview Card — redesigned */}
+      <div className="bg-white rounded-2xl border border-slate-100/80 p-5 shadow-sm">
+        <div className="flex items-start gap-4">
+          <div className="h-14 w-14 rounded-full bg-[#E67E22]/15 text-[#E67E22] flex items-center justify-center font-extrabold text-xl shrink-0">
             {santri.nama.charAt(0)}
           </div>
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
-              Profil Terdaftar
-            </span>
-            <h2 className="text-2xl font-bold tracking-tight mt-0.5">{santri.nama}</h2>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-white/80 mt-1.5">
+          <div className="flex-1">
+            <h2 className="text-lg font-bold text-slate-900">{santri.nama}</h2>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1">
               <span className="flex items-center gap-1">
-                <DoorOpen className="h-3.5 w-3.5" /> Kelas: {santri.kelas?.nama || '-'}
+                <DoorOpen className="h-3.5 w-3.5 text-slate-400" /> {santri.kelas?.nama || '-'}
               </span>
               <span className="flex items-center gap-1">
-                <Home className="h-3.5 w-3.5" /> Asrama: {santri.asrama || '-'}
+                <Home className="h-3.5 w-3.5 text-slate-400" /> {santri.asrama || '-'}
               </span>
               <span className="flex items-center gap-1">
-                <User className="h-3.5 w-3.5" /> Wali: {santri.wali_santri?.name || '-'}
+                <User className="h-3.5 w-3.5 text-slate-400" /> {santri.wali_santri?.name || '-'}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-4 bg-white/10 rounded-2xl px-5 py-3 backdrop-blur-sm self-stretch sm:self-auto justify-around">
-          <div>
-            <p className="text-[11px] text-white/70">Saldo Jajan</p>
-            <p className="text-lg font-bold text-white">{formatRupiah(santri.saldo_jajan)}</p>
+        <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100">
+          <div className="bg-[#435B48]/5 rounded-xl p-3">
+            <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Saldo Jajan</p>
+            <p className="text-base font-extrabold text-[#435B48] mt-0.5">{formatRupiah(santri.saldo_jajan)}</p>
           </div>
-          <div className="h-8 w-[1px] bg-white/20" />
-          <div>
-            <p className="text-[11px] text-white/70">Progress Tahfidz</p>
-            <p className="text-lg font-bold text-emerald-300">
-              {totalJuzMemorized} <span className="text-xs text-white/70">/ 30 Juz</span>
+          <div className="bg-[#E67E22]/5 rounded-xl p-3">
+            <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Tahfidz</p>
+            <p className="text-base font-extrabold text-[#E67E22] mt-0.5">
+              {totalJuzMemorized} <span className="text-xs text-slate-400 font-medium">/ 30 Juz</span>
             </p>
           </div>
         </div>
       </div>
 
-      {/* Tabs Header */}
-      <div className="flex border-b border-slate-200 gap-2 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('tahfidz')}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all ${
-            activeTab === 'tahfidz'
-              ? 'border-[#435B48] text-[#435B48]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <BookOpen className="h-4 w-4" />
-          <span>Tahfidz ({tahfidzList.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('keuangan')}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all ${
-            activeTab === 'keuangan'
-              ? 'border-[#435B48] text-[#435B48]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <Wallet className="h-4 w-4" />
-          <span>Keuangan ({keuanganList.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('izin')}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all ${
-            activeTab === 'izin'
-              ? 'border-[#435B48] text-[#435B48]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <FileText className="h-4 w-4" />
-          <span>Izin ({izinList.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('sehat')}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all ${
-            activeTab === 'sehat'
-              ? 'border-[#435B48] text-[#435B48]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <HeartPulse className="h-4 w-4" />
-          <span>Kesehatan ({sehatList.length})</span>
-        </button>
+      {/* Tab Chips */}
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {[
+          { key: 'tahfidz', label: 'Tahfidz', icon: BookOpen, count: tahfidzList.length },
+          { key: 'keuangan', label: 'Keuangan', icon: Wallet, count: keuanganList.length },
+          { key: 'izin', label: 'Izin', icon: FileText, count: izinList.length },
+          { key: 'sehat', label: 'Kesehatan', icon: HeartPulse, count: sehatList.length },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key as any)}
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+              activeTab === tab.key
+                ? 'bg-[#435B48] text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
+            }`}
+          >
+            <tab.icon className="h-3.5 w-3.5" />
+            {tab.label} ({tab.count})
+          </button>
+        ))}
       </div>
 
       {/* Tab 1: Tahfidz */}
       {activeTab === 'tahfidz' && (
         <div className="space-y-4">
-          <Card className="p-5 bg-emerald-50/50 border-emerald-100">
+          <div className="p-5 bg-emerald-50/50 rounded-2xl border border-emerald-100 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-[#435B48] uppercase tracking-wider">
                 Akumulasi Hafalan Al-Qur'an
@@ -269,9 +236,9 @@ export const DetailSantriPage: React.FC = () => {
                 style={{ width: `${hafalanProgressPercent}%` }}
               />
             </div>
-          </Card>
+          </div>
 
-          <Card className="p-0 overflow-hidden">
+          <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
             {tahfidzList.length === 0 ? (
               <div className="p-12 text-center text-slate-400 text-sm">
                 Belum ada rekaman setoran hafalan untuk santri ini.
@@ -319,13 +286,13 @@ export const DetailSantriPage: React.FC = () => {
                 ))}
               </div>
             )}
-          </Card>
+          </div>
         </div>
       )}
 
       {/* Tab 2: Keuangan */}
       {activeTab === 'keuangan' && (
-        <Card className="p-0 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
           {role === 'wali_kelas' ? (
             /* Khusus Wali Kelas: Hanya melihat nominal saldo jajan santri */
             <div className="p-6 text-center space-y-3">
@@ -388,12 +355,12 @@ export const DetailSantriPage: React.FC = () => {
               ))}
             </div>
           )}
-        </Card>
+        </div>
       )}
 
       {/* Tab 3: Izin */}
       {activeTab === 'izin' && (
-        <Card className="p-0 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
           {izinList.length === 0 ? (
             <div className="p-12 text-center text-slate-400 text-sm">
               Belum ada riwayat pengajuan perizinan untuk santri ini.
@@ -450,12 +417,12 @@ export const DetailSantriPage: React.FC = () => {
               ))}
             </div>
           )}
-        </Card>
+        </div>
       )}
 
       {/* Tab 4: Sehat */}
       {activeTab === 'sehat' && (
-        <Card className="p-0 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
           {sehatList.length === 0 ? (
             <div className="p-12 text-center text-slate-400 text-sm">
               Tidak ada catatan riwayat kesehatan untuk santri ini.
@@ -485,7 +452,7 @@ export const DetailSantriPage: React.FC = () => {
               ))}
             </div>
           )}
-        </Card>
+        </div>
       )}
     </div>
   );

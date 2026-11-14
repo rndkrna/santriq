@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  DoorOpen,
+  GraduationCap,
   Plus,
   Edit2,
   Trash2,
@@ -134,83 +134,80 @@ export const KelasPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Manajemen Ruang Kelas</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Kelas</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Daftar rombongan belajar dan ustadz wali kelas yang mengampu
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          icon={<Plus className="h-4 w-4" />}
+        <button
           onClick={openCreateModal}
+          className="h-10 w-10 rounded-full bg-[#E67E22] text-white flex items-center justify-center shadow-lg shadow-[#E67E22]/30 hover:bg-[#D35400] transition-colors"
         >
-          Tambah Kelas
-        </Button>
+          <Plus className="h-5 w-5" />
+        </button>
       </div>
 
-      {/* Grid Kelas Cards */}
+      {/* Grid Kelas Cards — matching CODETEA-8 */}
       {isLoading ? (
         <div className="py-20 text-center text-sm text-slate-400">Memuat data kelas...</div>
       ) : kelasList.length === 0 ? (
-        <Card className="py-16 text-center text-slate-400">
-          <DoorOpen className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
+        <div className="py-16 text-center text-slate-400">
+          <GraduationCap className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
           <p className="text-sm font-semibold">Belum ada ruang kelas yang dibuat.</p>
-        </Card>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="space-y-3">
           {kelasList.map((k) => {
             const studentCount = allSantri.filter((s) => s.kelas_id === k.id).length;
             return (
-              <Card key={k.id} className="p-5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-[#435B48]/10 text-[#435B48] flex items-center justify-center font-bold">
-                        <DoorOpen className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-base text-slate-900">{k.nama}</h3>
-                        <p className="text-xs text-slate-400">ID: {k.id.substring(0, 8)}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => openEditModal(k)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#435B48] transition-colors"
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(k)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
+              <div key={k.id} className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm hover:shadow-md transition-shadow">
+                <div className="flex items-start gap-3">
+                  {/* Icon */}
+                  <div className="h-10 w-10 rounded-xl bg-[#E67E22]/15 flex items-center justify-center shrink-0">
+                    <GraduationCap className="h-5 w-5 text-[#E67E22]" />
                   </div>
 
-                  <div className="space-y-2 py-3 border-t border-slate-100 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Wali Kelas Pengampu:</span>
-                      <span className="font-semibold text-slate-800">
-                        {k.wali_kelas?.name || 'Belum ditugaskan'}
-                      </span>
+                  {/* Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-bold text-sm text-slate-900">{k.nama}</h3>
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          Wali: {k.wali_kelas?.name || 'Belum ditugaskan'}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => openEditModal(k)}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#E67E22] transition-colors"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(k)}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Jumlah Santri:</span>
-                      <span className="font-extrabold text-[#435B48]">
+
+                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-50">
+                      <span className="text-xs text-slate-500 flex items-center gap-1">
+                        <Users className="h-3 w-3" /> Jumlah Santri
+                      </span>
+                      <span className="text-sm font-extrabold text-[#435B48]">
                         {studentCount} Santri
                       </span>
                     </div>
                   </div>
                 </div>
-              </Card>
+              </div>
             );
           })}
         </div>

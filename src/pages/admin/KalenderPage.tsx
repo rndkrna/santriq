@@ -157,45 +157,44 @@ export const KalenderPage: React.FC = () => {
   const selectedDayEvents = events.filter((e) => e.tanggal === selectedDate);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Kalender Kegiatan Pondok</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Kalender</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Agenda pengajian, libur santri, ujian tahfidz, dan acara resmi pondok
           </p>
         </div>
 
         {isSuperAdmin && (
-          <Button
-            variant="secondary"
-            icon={<Plus className="h-4 w-4" />}
+          <button
             onClick={handleOpenAdd}
+            className="h-10 w-10 rounded-full bg-[#E67E22] text-white flex items-center justify-center shadow-lg shadow-[#E67E22]/30 hover:bg-[#D35400] transition-colors"
           >
-            Tambah Kegiatan
-          </Button>
+            <Plus className="h-5 w-5" />
+          </button>
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Calendar Grid */}
-        <Card className="lg:col-span-2 p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Left 2 Cols: Calendar Grid — matching CODETEA-5 */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100/80 p-5 shadow-sm">
           {/* Month Header */}
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-bold text-slate-800">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-base font-bold text-slate-900">
               {monthNames[month]} {year}
             </h3>
             <div className="flex items-center gap-1.5">
               <button
                 onClick={handlePrevMonth}
-                className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors"
+                className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition-colors"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 onClick={handleNextMonth}
-                className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors"
+                className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition-colors"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -203,19 +202,19 @@ export const KalenderPage: React.FC = () => {
           </div>
 
           {/* Days of week */}
-          <div className="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="grid grid-cols-7 gap-1 mb-2 text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
             {daysOfWeek.map((d, i) => (
-              <div key={d} className={i === 5 ? 'text-emerald-700' : ''}>
+              <div key={d} className={i === 5 ? 'text-[#435B48]' : ''}>
                 {d}
               </div>
             ))}
           </div>
 
           {/* Days Grid */}
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-1">
             {/* Empty cells before month start */}
             {Array.from({ length: firstDayIndex }).map((_, i) => (
-              <div key={`empty-${i}`} className="h-12 sm:h-16" />
+              <div key={`empty-${i}`} className="h-11 sm:h-14" />
             ))}
 
             {/* Days of the month */}
@@ -233,12 +232,12 @@ export const KalenderPage: React.FC = () => {
                 <div
                   key={day}
                   onClick={() => setSelectedDate(dateStr)}
-                  className={`h-12 sm:h-16 p-1.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`h-11 sm:h-14 p-1 rounded-xl text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
                     isSelected
-                      ? 'bg-[#435B48] text-white border-[#435B48] shadow-sm ring-2 ring-[#435B48]/20'
+                      ? 'bg-[#E67E22] text-white shadow-md shadow-[#E67E22]/25'
                       : isToday
-                      ? 'bg-amber-50/50 border-amber-300 text-slate-900 font-bold'
-                      : 'bg-white border-slate-100 hover:border-slate-300 text-slate-800'
+                      ? 'bg-[#E67E22]/10 text-[#E67E22] font-bold'
+                      : 'text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   <span
@@ -250,12 +249,12 @@ export const KalenderPage: React.FC = () => {
                   </span>
 
                   {dayEvents.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex gap-0.5">
                       {dayEvents.slice(0, 3).map((e) => (
                         <span
                           key={e.id}
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isSelected ? 'bg-amber-300' : 'bg-[#E67E22]'
+                          className={`h-1 w-1 rounded-full ${
+                            isSelected ? 'bg-white/80' : 'bg-[#E67E22]'
                           }`}
                         />
                       ))}
@@ -265,13 +264,13 @@ export const KalenderPage: React.FC = () => {
               );
             })}
           </div>
-        </Card>
+        </div>
 
         {/* Right 1 Col: Selected Date Events List */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-[#435B48]">
-              Agenda: {formatDate(selectedDate)}
+            <h3 className="text-sm font-bold text-slate-900">
+              {formatDate(selectedDate)}
             </h3>
             {isSuperAdmin && (
               <button
@@ -285,13 +284,13 @@ export const KalenderPage: React.FC = () => {
 
           <div className="space-y-3">
             {selectedDayEvents.length === 0 ? (
-              <Card className="text-center py-12 text-slate-400">
+              <div className="bg-white rounded-2xl border border-slate-100/80 text-center py-12 text-slate-400 shadow-sm">
                 <CalendarIcon className="mx-auto h-10 w-10 text-slate-300 mb-2 stroke-1" />
                 <p className="text-xs font-semibold">Tidak ada kegiatan pada tanggal ini.</p>
-              </Card>
+              </div>
             ) : (
               selectedDayEvents.map((e) => (
-                <Card key={e.id} className="p-4 border-l-4 border-l-[#435B48]">
+                <div key={e.id} className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm border-l-4 border-l-[#E67E22]">
                   <div className="flex items-start justify-between gap-2">
                     <h4 className="font-bold text-sm text-slate-900">{e.judul}</h4>
                     {isSuperAdmin && (
@@ -320,7 +319,7 @@ export const KalenderPage: React.FC = () => {
                       </Badge>
                     </div>
                   </div>
-                </Card>
+                </div>
               ))
             )}
           </div>

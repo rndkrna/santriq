@@ -195,29 +195,48 @@ export const AdminDashboardPage: React.FC = () => {
       ];
 
   return (
-    <div className="space-y-7">
-      {/* Welcome Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#435B48] to-[#2E3E32] p-6 sm:p-8 text-white shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs uppercase tracking-widest text-emerald-200 font-semibold">
-            {isGuru ? 'Portal Guru Pengampu' : 'Panel Informasi Terpadu'}
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
-            Selamat Datang, {user?.name} 👋
-          </h2>
-          <p className="text-sm text-slate-200 mt-1 max-w-xl">
-            {isSuperAdmin
-              ? 'Kelola seluruh aktivitas pondok pesantren, manajemen santri, asrama, kelas, dan keuangan.'
-              : isGuru
-              ? 'Catat materi & capaian pembelajaran (KBM Pagi & Siang) serta lakukan absensi santri per mata pelajaran.'
-              : 'Pantau kelas ampunan Anda, evaluasi setoran tahfidz, persetujuan izin, dan kesehatan santri.'}
-          </p>
-        </div>
+    <div className="space-y-6">
+      {/* Welcome Section */}
+      <div>
+        <p className="text-sm text-slate-500">Selamat Datang,</p>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#1E293B] tracking-tight">
+          {isSuperAdmin ? 'Super Admin' : isGuru ? 'Guru Pengampu' : 'Wali Kelas'} {user?.name} 👋
+        </h2>
+      </div>
 
+      {/* Grid Statistik — 2-col mobile, 3-col tablet, 6-col desktop */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {statCards.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={idx}
+                onClick={() => navigate(item.path)}
+                className="bg-white rounded-2xl border border-slate-100/80 shadow-sm p-4 transition-all duration-200 hover:shadow-md cursor-pointer flex flex-col"
+              >
+                <div className="flex items-center gap-3 mb-2">
+                  <div
+                    className={`h-10 w-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm ${item.iconBg}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                </div>
+                <div className="text-2xl font-bold text-[#1E293B] tracking-tight">
+                  {isLoading ? '...' : item.value}
+                </div>
+                <div className="text-xs text-slate-500 mt-0.5">{item.label}</div>
+              </div>
+            );
+          })}
+      </div>
+
+      {/* Quick Actions */}
+      <div className="flex flex-wrap items-center gap-2.5">
         {isSuperAdmin && (
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <>
             <Button
               variant="secondary"
+              size="sm"
               icon={<Megaphone className="h-4 w-4" />}
               onClick={() => navigate('/admin/pengumuman')}
             >
@@ -225,19 +244,20 @@ export const AdminDashboardPage: React.FC = () => {
             </Button>
             <Button
               variant="outline"
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20"
+              size="sm"
               icon={<Plus className="h-4 w-4" />}
               onClick={() => navigate('/admin/santri')}
             >
               Tambah Santri
             </Button>
-          </div>
+          </>
         )}
 
         {isGuru && (
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <>
             <Button
               variant="secondary"
+              size="sm"
               icon={<BookOpen className="h-4 w-4" />}
               onClick={() => navigate('/admin/materi')}
             >
@@ -245,19 +265,20 @@ export const AdminDashboardPage: React.FC = () => {
             </Button>
             <Button
               variant="outline"
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20"
+              size="sm"
               icon={<ClipboardList className="h-4 w-4" />}
               onClick={() => navigate('/admin/absensi')}
             >
               Absensi Mapel
             </Button>
-          </div>
+          </>
         )}
 
         {!isSuperAdmin && !isGuru && (
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <>
             <Button
               variant="secondary"
+              size="sm"
               icon={<ShieldAlert className="h-4 w-4" />}
               onClick={() => navigate('/admin/pelanggaran')}
             >
@@ -265,50 +286,23 @@ export const AdminDashboardPage: React.FC = () => {
             </Button>
             <Button
               variant="outline"
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20"
+              size="sm"
               icon={<BookOpen className="h-4 w-4" />}
               onClick={() => navigate('/admin/akademik')}
             >
               Tahfidz & Nilai
             </Button>
-          </div>
+          </>
         )}
       </div>
 
-      {/* Grid Statistik */}
-      <div>
-        <h3 className="text-base font-bold text-[#435B48] mb-4">Ringkasan Sistem</h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-          {statCards.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={idx}
-                onClick={() => navigate(item.path)}
-                className={`p-4 rounded-2xl border transition-all duration-200 hover:shadow-md cursor-pointer ${item.color}`}
-              >
-                <div
-                  className={`h-9 w-9 rounded-xl flex items-center justify-center text-white mb-3 shadow-sm ${item.iconBg}`}
-                >
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div className="text-lg sm:text-xl font-extrabold tracking-tight">
-                  {isLoading ? '...' : item.value}
-                </div>
-                <div className="text-xs font-semibold opacity-80 mt-0.5">{item.label}</div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Quick Actions & Recent Feed */}
+      {/* Aktivitas Terbaru & Pengumuman */}
       <div className={`grid grid-cols-1 ${isSuperAdmin ? 'lg:grid-cols-3' : ''} gap-6`}>
-        {/* Left 2 Cols: Recent Transactions (Super Admin only) */}
+        {/* Transaksi Terkini (Super Admin only) */}
         {isSuperAdmin && (
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#435B48]">Transaksi Terkini</h3>
+              <h3 className="text-lg font-bold text-[#1E293B]">Aktivitas Terbaru</h3>
               <Button
                 variant="ghost"
                 size="sm"
@@ -318,64 +312,52 @@ export const AdminDashboardPage: React.FC = () => {
               </Button>
             </div>
 
-            <Card className="p-0 overflow-hidden">
+            <div className="space-y-2.5">
               {isLoading ? (
-                <div className="p-8 text-center text-sm text-slate-400">Memuat transaksi...</div>
+                <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm p-8 text-center text-sm text-slate-400">Memuat transaksi...</div>
               ) : recentTransactions.length === 0 ? (
-                <div className="p-8 text-center text-sm text-slate-400">
+                <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm p-8 text-center text-sm text-slate-400">
                   Belum ada transaksi tercatat.
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100">
-                  {recentTransactions.map((tx) => (
-                    <div
-                      key={tx.id}
-                      className="p-4 flex items-center justify-between hover:bg-slate-50/70 transition-colors"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
-                            tx.jenis === 'Pemasukan'
-                              ? 'bg-emerald-50 text-emerald-600'
-                              : 'bg-rose-50 text-rose-600'
-                          }`}
-                        >
-                          {tx.jenis === 'Pemasukan' ? (
-                            <ArrowDownLeft className="h-5 w-5" />
-                          ) : (
-                            <ArrowUpRight className="h-5 w-5" />
-                          )}
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-bold text-slate-800">
-                            {tx.santri?.nama || 'Santri'}
-                          </h4>
-                          <p className="text-xs text-slate-400">{tx.keterangan || tx.jenis}</p>
-                        </div>
+                recentTransactions.map((tx) => (
+                  <div
+                    key={tx.id}
+                    className="bg-white rounded-2xl border border-slate-100/80 shadow-sm px-4 py-3.5 flex items-center justify-between hover:shadow-md transition-all"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
+                          tx.jenis === 'Pemasukan'
+                            ? 'bg-emerald-100 text-emerald-600'
+                            : 'bg-rose-100 text-rose-600'
+                        }`}
+                      >
+                        {tx.jenis === 'Pemasukan' ? (
+                          <ArrowDownLeft className="h-5 w-5" />
+                        ) : (
+                          <ArrowUpRight className="h-5 w-5" />
+                        )}
                       </div>
-
-                      <div className="text-right">
-                        <span
-                          className={`text-sm font-extrabold ${
-                            tx.jenis === 'Pemasukan' ? 'text-emerald-600' : 'text-rose-600'
-                          }`}
-                        >
-                          {tx.jenis === 'Pemasukan' ? '+' : '-'} {formatRupiah(tx.nominal)}
-                        </span>
-                        <p className="text-[11px] text-slate-400">{formatShortDate(tx.created_at)}</p>
+                      <div>
+                        <h4 className="text-sm font-semibold text-slate-800">
+                          {tx.keterangan || 'Transaksi Keuangan'}
+                        </h4>
+                        <p className="text-xs text-slate-500">{tx.santri?.nama || 'Santri'}</p>
                       </div>
                     </div>
-                  ))}
-                </div>
+                    <span className="text-xs text-slate-400 shrink-0">{formatShortDate(tx.created_at)}</span>
+                  </div>
+                ))
               )}
-            </Card>
+            </div>
           </div>
         )}
 
-        {/* Pengumuman Terkini */}
-        <div className={`space-y-4 ${!isSuperAdmin ? 'w-full' : ''}`}>
+        {/* Pengumuman */}
+        <div className={`space-y-3 ${!isSuperAdmin ? 'w-full' : ''}`}>
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-[#435B48]">Pengumuman</h3>
+            <h3 className="text-lg font-bold text-[#1E293B]">Pengumuman</h3>
             {isSuperAdmin && (
               <Button
                 variant="ghost"
@@ -387,14 +369,14 @@ export const AdminDashboardPage: React.FC = () => {
             )}
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {announcements.length === 0 ? (
-              <Card className="text-center py-8 text-xs text-slate-400">
+              <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm text-center py-8 text-xs text-slate-400">
                 Tidak ada pengumuman aktif.
-              </Card>
+              </div>
             ) : (
               announcements.map((p) => (
-                <Card key={p.id} className="p-4 border-l-4 border-l-[#E67E22]">
+                <div key={p.id} className="bg-white rounded-2xl border border-slate-100/80 shadow-sm p-4 border-l-4 border-l-[#E67E22]">
                   <div className="flex items-center justify-between mb-1.5">
                     <Badge variant="warning" size="sm">
                       {p.kategori || 'Info'}
@@ -403,11 +385,11 @@ export const AdminDashboardPage: React.FC = () => {
                       {formatShortDate(p.created_at)}
                     </span>
                   </div>
-                  <h4 className="text-sm font-bold text-slate-800 line-clamp-1">{p.judul}</h4>
+                  <h4 className="text-sm font-semibold text-slate-800 line-clamp-1">{p.judul}</h4>
                   <p className="text-xs text-slate-600 line-clamp-2 mt-1 leading-relaxed">
                     {p.isi}
                   </p>
-                </Card>
+                </div>
               ))
             )}
           </div>

@@ -16,7 +16,6 @@ import { masterService } from '../../services/masterService';
 import { TransaksiKeuangan, Santri, Kelas, Asrama } from '../../types/database.types';
 import { formatRupiah, formatDateTime, formatDate } from '../../utils/formatters';
 import { Button } from '../../components/common/Button';
-import { Card } from '../../components/common/Card';
 import { SearchInput } from '../../components/common/SearchInput';
 import { Modal } from '../../components/common/Modal';
 
@@ -167,27 +166,20 @@ export const KeuanganPage: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Manajemen Keuangan</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            {isWaliKelas
-              ? 'Monitoring saldo uang jajan santri di kelas binaan Anda'
-              : 'Pencatatan kas dan saldo uang jajan santri pondok pesantren'}
-          </p>
-        </div>
-
+        <h2 className="text-xl font-bold text-[#1E293B]">Ringkasan Keuangan</h2>
         <div className="flex items-center gap-2.5">
           <Button
             variant="outline"
+            size="sm"
             icon={<Printer className="h-4 w-4" />}
             onClick={handlePrintReport}
           >
             Cetak Rekap A4
           </Button>
-
           {isSuperAdmin && (
             <Button
               variant="secondary"
+              size="sm"
               icon={<Plus className="h-4 w-4" />}
               onClick={openAddModal}
             >
@@ -207,75 +199,46 @@ export const KeuanganPage: React.FC = () => {
       {/* Summary Cards */}
       {isWaliKelas ? (
         /* Tampilan Wali Kelas: Hanya melihat nominal saldo santri */
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Card className="p-4 bg-emerald-50/60 border-emerald-100">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
-                Total Saldo Jajan Santri (Kelas)
-              </span>
-              <Wallet className="h-4 w-4 text-emerald-600" />
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-gradient-to-br from-[#435B48] to-[#2E3E32] p-5 text-white shadow-sm">
+            <p className="text-xs text-white/70">Total Saldo Seluruh Santri</p>
+            <p className="text-3xl font-bold mt-1">{formatRupiah(totalSaldoSantri)}</p>
+            <div className="flex items-center gap-6 mt-3 pt-3 border-t border-white/20">
+              <div>
+                <p className="text-xl font-bold">{santriList.length}</p>
+                <p className="text-xs text-white/60">Santri</p>
+              </div>
             </div>
-            <p className="text-xl font-extrabold text-emerald-700 mt-2">
-              {formatRupiah(totalSaldoSantri)}
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Akumulasi uang jajan seluruh santri yang aktif di kelas Anda
-            </p>
-          </Card>
-
-          <Card className="p-4 bg-slate-50 border-slate-200">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Jumlah Santri Binaan
-              </span>
-              <span className="text-xs font-bold text-slate-500">Kelas</span>
-            </div>
-            <p className="text-xl font-extrabold text-slate-900 mt-2">
-              {santriList.length} Santri
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Data terhubung otomatis dengan wali santri
-            </p>
-          </Card>
+          </div>
         </div>
       ) : (
-        /* Tampilan Super Admin: Arus Bersih, Pemasukan & Pengeluaran */
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Card className="p-4 bg-emerald-50/60 border-emerald-100">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
-                Total Pemasukan
-              </span>
-              <ArrowDownLeft className="h-4 w-4 text-emerald-600" />
+        /* Tampilan Super Admin: Summary Card + Pemasukan/Pengeluaran */
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-gradient-to-br from-[#435B48] to-[#2E3E32] p-5 text-white shadow-sm">
+            <p className="text-xs text-white/70">Total Saldo Seluruh Santri</p>
+            <p className="text-3xl font-bold mt-1">{formatRupiah(totalSaldoSantri)}</p>
+            <div className="flex items-center gap-6 mt-3 pt-3 border-t border-white/20">
+              <div>
+                <p className="text-xl font-bold">{santriList.length}</p>
+                <p className="text-xs text-white/60">Santri</p>
+              </div>
+              <div>
+                <p className="text-xl font-bold">{formatRupiah(Math.round(totalSaldoSantri / (santriList.length || 1)))}</p>
+                <p className="text-xs text-white/60">Rata-rata</p>
+              </div>
             </div>
-            <p className="text-xl font-extrabold text-emerald-700 mt-2">
-              +{formatRupiah(totalPemasukan)}
-            </p>
-          </Card>
+          </div>
 
-          <Card className="p-4 bg-rose-50/60 border-rose-100">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-rose-800 uppercase tracking-wider">
-                Total Pengeluaran
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-rose-600" />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm p-4">
+              <p className="text-xs text-slate-500">Pemasukan Hari Ini</p>
+              <p className="text-lg font-bold text-emerald-600 mt-1">+{formatRupiah(totalPemasukan)}</p>
             </div>
-            <p className="text-xl font-extrabold text-rose-700 mt-2">
-              -{formatRupiah(totalPengeluaran)}
-            </p>
-          </Card>
-
-          <Card className="p-4 bg-slate-50 border-slate-200">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Arus Bersih
-              </span>
-              <Wallet className="h-4 w-4 text-slate-500" />
+            <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm p-4">
+              <p className="text-xs text-slate-500">Pengeluaran Hari Ini</p>
+              <p className="text-lg font-bold text-rose-600 mt-1">-{formatRupiah(totalPengeluaran)}</p>
             </div>
-            <p className="text-xl font-extrabold text-slate-900 mt-2">
-              {formatRupiah(totalPemasukan - totalPengeluaran)}
-            </p>
-          </Card>
+          </div>
         </div>
       )}
 
@@ -346,7 +309,7 @@ export const KeuanganPage: React.FC = () => {
 
       {/* Tampilan Khusus Wali Kelas: Daftar Saldo Uang Jajan Santri */}
       {isWaliKelas ? (
-        <Card className="p-0 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
           <div className="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
             <h3 className="text-sm font-bold text-[#435B48]">
               Daftar Saldo Uang Jajan Santri ({santriList.length} Santri)
@@ -397,10 +360,10 @@ export const KeuanganPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-        </Card>
+        </div>
       ) : (
         /* Transactions Table / List untuk Super Admin */
-        <Card className="p-0 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
           {isLoading ? (
             <div className="py-20 text-center text-sm text-slate-400">Memuat transaksi...</div>
           ) : filteredList.length === 0 ? (
@@ -471,7 +434,7 @@ export const KeuanganPage: React.FC = () => {
               </table>
             </div>
           )}
-        </Card>
+        </div>
       )}
 
       {/* Modal Tambah Transaksi */}

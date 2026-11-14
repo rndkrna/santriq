@@ -187,19 +187,19 @@ export const PengumumanPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Pengumuman Resmi</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Pengumuman</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Publikasikan surat edaran, flyer kegiatan, dan informasi penting ke wali santri & staf
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          icon={<Plus className="h-4 w-4" />}
+        <button
           onClick={openCreateModal}
+          className="fixed bottom-6 right-6 z-30 h-12 w-12 rounded-full bg-[#E67E22] text-white shadow-lg shadow-[#E67E22]/30 flex items-center justify-center hover:bg-[#cf6d1a] transition-colors md:static md:h-auto md:w-auto md:rounded-xl md:px-4 md:py-2.5 md:shadow-none md:text-sm md:font-semibold md:gap-2"
         >
-          Buat Pengumuman Baru
-        </Button>
+          <Plus className="h-5 w-5 md:h-4 md:w-4" />
+          <span className="hidden md:inline">Buat Pengumuman</span>
+        </button>
       </div>
 
       {/* Filter Kategori */}
@@ -223,15 +223,15 @@ export const PengumumanPage: React.FC = () => {
       {isLoading ? (
         <div className="py-20 text-center text-sm text-slate-400">Memuat pengumuman...</div>
       ) : filteredList.length === 0 ? (
-        <Card className="py-16 text-center text-slate-400">
+        <div className="py-16 text-center text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
           <Megaphone className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
           <p className="text-sm font-semibold">Belum ada pengumuman pada kategori ini.</p>
           <p className="text-xs text-slate-400 mt-1">Klik tombol di atas untuk menerbitkan pengumuman baru.</p>
-        </Card>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="space-y-3">
           {filteredList.map((item) => (
-            <Card key={item.id} className="p-5 flex flex-col justify-between group relative border-l-4 border-l-[#E67E22]">
+            <div key={item.id} className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm flex flex-col justify-between group relative border-l-4 border-l-[#E67E22]">
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <Badge
@@ -304,7 +304,7 @@ export const PengumumanPage: React.FC = () => {
                 </span>
                 <span>{formatDate(item.created_at)}</span>
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       )}

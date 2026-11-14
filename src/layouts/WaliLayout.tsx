@@ -17,6 +17,8 @@ import {
   ClipboardList,
   Megaphone,
   ShieldAlert,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useWaliSantri } from '../contexts/WaliSantriContext';
@@ -30,9 +32,26 @@ export const WaliLayout: React.FC = () => {
   const { confirm } = useDialog();
   const navigate = useNavigate();
   const location = useLocation();
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
 
+  // Desktop sidebar collapse (disimpan di localStorage)
+  const [isCollapsed, setIsCollapsed] = useState<boolean>(
+    () => localStorage.getItem('santriq_wali_sidebar_collapsed') === '1'
+  );
+
+  const toggleCollapsed = () => {
+    setIsCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem('santriq_wali_sidebar_collapsed', next ? '1' : '0');
+      return next;
+    });
+  };
+
+  const hideWhenCollapsed = isCollapsed ? 'lg:hidden' : '';
+
+  // Bottom nav khusus mobile (layar kecil)
   const bottomNavItems = [
     { label: 'Home', path: '/wali', icon: Home, exact: true },
     { label: 'Akademik', path: '/wali/akademik', icon: BookOpen },
@@ -42,20 +61,69 @@ export const WaliLayout: React.FC = () => {
     { label: 'Lainnya', path: '/wali/lainnya', icon: Grid },
   ];
 
-  const drawerItems = [
-    { label: 'Home', path: '/wali', icon: Home },
-    { label: 'Akademik & Tahfidz', path: '/wali/akademik', icon: BookOpen },
-    { label: 'Materi KBM Santri', path: '/wali/materi', icon: BookOpen },
-    { label: 'Keuangan Santri', path: '/wali/keuangan', icon: Wallet },
-    { label: 'Perizinan', path: '/wali/izin', icon: FileText },
-    { label: 'Absensi', path: '/wali/absensi', icon: ClipboardList },
-    { label: 'Catatan Kesehatan', path: '/wali/sehat', icon: HeartPulse },
-    { label: 'Catatan Pelanggaran', path: '/wali/pelanggaran', icon: ShieldAlert },
-    { label: 'Pengumuman Pondok', path: '/wali/pengumuman', icon: Megaphone },
-    { label: 'Tagihan SPP', path: '/wali/tagihan', icon: Receipt },
-    { label: 'Kalender Pondok', path: '/wali/kalender', icon: Calendar },
-    { label: 'Profil Akun', path: '/wali/profil', icon: User },
+  interface NavItem {
+    label: string;
+    path: string;
+    icon: any;
+    exact?: boolean;
+  }
+
+  interface NavSection {
+    title: string;
+    items: NavItem[];
+  }
+
+  // Kategori menu sidebar lengkap (Web desktop & drawer mobile)
+  const navSections: NavSection[] = [
+    {
+      title: 'Menu Utama',
+      items: [
+        { label: 'Home', path: '/wali', icon: Home, exact: true },
+      ],
+    },
+    {
+      title: 'Menu Operasional',
+      items: [
+        { label: 'Akademik & Tahfidz', path: '/wali/akademik', icon: BookOpen },
+        { label: 'Materi KBM Santri', path: '/wali/materi', icon: BookOpen },
+        { label: 'Absensi Santri', path: '/wali/absensi', icon: ClipboardList },
+        { label: 'Manajemen Izin', path: '/wali/izin', icon: FileText },
+        { label: 'Catatan Kesehatan', path: '/wali/sehat', icon: HeartPulse },
+        { label: 'Catatan Pelanggaran', path: '/wali/pelanggaran', icon: ShieldAlert },
+      ],
+    },
+    {
+      title: 'Keuangan & SPP',
+      items: [
+        { label: 'Keuangan Santri', path: '/wali/keuangan', icon: Wallet },
+        { label: 'Tagihan SPP', path: '/wali/tagihan', icon: Receipt },
+      ],
+    },
+    {
+      title: 'Informasi & Agenda',
+      items: [
+        { label: 'Pengumuman Pondok', path: '/wali/pengumuman', icon: Megaphone },
+        { label: 'Kalender Pondok', path: '/wali/kalender', icon: Calendar },
+      ],
+    },
+    {
+      title: 'Pengaturan Sistem',
+      items: [
+        { label: 'Profil Akun', path: '/wali/profil', icon: User },
+      ],
+    },
   ];
+
+  const allNavItems = navSections.flatMap((s) => s.items);
+
+  const getPageTitle = () => {
+    const current = allNavItems.find((item) =>
+      item.exact ? location.pathname === item.path : location.pathname.startsWith(item.path)
+    );
+    if (current) return current.label;
+    if (location.pathname === '/wali/lainnya') return 'Menu Lainnya';
+    return 'Dashboard Wali Santri';
+  };
 
   const handleLogout = async () => {
     const confirmed = await confirm({
@@ -72,101 +140,210 @@ export const WaliLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F1F4F9] flex flex-col justify-between">
-      {/* Drawer Overlay */}
-      {isDrawerOpen && (
+    <div className="min-h-screen bg-[#FBFBFB] flex">
+      {/* Mobile Drawer Overlay */}
+      {isSidebarOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm transition-opacity"
-          onClick={() => setIsDrawerOpen(false)}
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm lg:hidden transition-opacity"
+          onClick={() => setIsSidebarOpen(false)}
         />
       )}
 
-      {/* Drawer Menu */}
-      <div
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-white shadow-2xl transition-transform duration-300 ease-in-out flex flex-col ${
-          isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+      {/* Sidebar (Desktop Persistent & Mobile Drawer) */}
+      <aside
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-white border-r border-slate-100 flex flex-col transition-all duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          isCollapsed ? 'lg:w-20' : 'lg:w-72'
+        } ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="bg-gradient-to-br from-[#435B48] to-[#2E3E32] p-6 text-white relative">
+        {/* Sidebar Header — Tinggi 72px lurus sejajar dengan header utama */}
+        <div
+          className={`h-[72px] shrink-0 bg-gradient-to-br from-[#435B48] to-[#2E3E32] px-5 text-white relative flex items-center ${
+            isCollapsed ? 'lg:px-0 lg:justify-center' : ''
+          }`}
+        >
+          {/* Tombol tutup drawer (mobile) */}
           <button
-            onClick={() => setIsDrawerOpen(false)}
-            className="absolute top-4 right-4 rounded-lg p-1.5 text-white/80 hover:bg-white/10"
+            onClick={() => setIsSidebarOpen(false)}
+            className="absolute top-1/2 -translate-y-1/2 right-3 lg:hidden rounded-lg p-1.5 text-white/80 hover:bg-white/10"
           >
             <X className="h-5 w-5" />
           </button>
-          <div className="flex items-center gap-3">
-            <div className="h-12 w-12 rounded-full bg-white/20 flex items-center justify-center font-bold text-lg">
-              {user?.name?.charAt(0) || 'W'}
+
+          {!isCollapsed ? (
+            <>
+              {/* Tombol tutup sidebar (desktop saat terbuka) */}
+              <button
+                onClick={toggleCollapsed}
+                className="hidden lg:inline-flex absolute top-1/2 -translate-y-1/2 right-3 rounded-lg p-1.5 text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+                aria-label="Tutup sidebar"
+                title="Tutup sidebar"
+              >
+                <PanelLeftClose className="h-4.5 w-4.5" />
+              </button>
+
+              <div className="flex items-center gap-3 min-w-0 lg:pr-8">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm overflow-hidden">
+                  <img
+                    src="/assets/images/logobaru.png"
+                    alt="Logo Pondok"
+                    className="h-9 w-9 object-contain"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-base font-bold tracking-tight text-white line-clamp-1">
+                    {user?.name || 'Wali Santri'}
+                  </h2>
+                  <span className="inline-block rounded-md bg-white/20 px-2 py-0.5 text-[11px] font-semibold text-white/90">
+                    Wali Santri
+                  </span>
+                </div>
+              </div>
+            </>
+          ) : (
+            /* Tampilan saat tertutup (collapsed) di desktop: Logo (bisa diklik) */
+            <div className="flex flex-col items-center justify-center gap-1">
+              <button
+                onClick={toggleCollapsed}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm overflow-hidden hover:ring-2 hover:ring-white/50 transition-all cursor-pointer group"
+                title="Klik untuk membuka sidebar"
+                aria-label="Buka sidebar"
+              >
+                <img
+                  src="/assets/images/logobaru.png"
+                  alt="Logo Pondok"
+                  className="h-8 w-8 object-contain group-hover:scale-105 transition-transform"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = 'none';
+                  }}
+                />
+              </button>
             </div>
-            <div>
-              <h3 className="font-bold text-base text-white line-clamp-1">{user?.name}</h3>
-              <p className="text-xs text-white/75">Wali Santri</p>
+          )}
+        </div>
+
+        {/* Navigation Items (Categorized Sections) */}
+        <div className={`flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-4 ${isCollapsed ? 'lg:px-3' : ''}`}>
+          {/* Tombol buka sidebar khusus saat tertutup di desktop */}
+          {isCollapsed && (
+            <button
+              onClick={toggleCollapsed}
+              className="hidden lg:flex w-full items-center justify-center py-2.5 px-0 rounded-xl bg-emerald-50 text-[#435B48] hover:bg-[#435B48] hover:text-white transition-all font-semibold mb-2 group shadow-xs"
+              title="Buka sidebar"
+              aria-label="Buka sidebar"
+            >
+              <PanelLeftOpen className="h-5 w-5 group-hover:scale-110 transition-transform" />
+            </button>
+          )}
+
+          {navSections.map((sec, secIdx) => (
+            <div key={sec.title || secIdx} className="space-y-1">
+              {/* Header Kategori Menu — uppercase, text-[11px] font-bold text-slate-400 */}
+              {isCollapsed ? (
+                secIdx > 0 && <div className="border-t border-slate-100 my-2 mx-1" />
+              ) : (
+                <div className="px-3.5 pt-2 pb-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider select-none">
+                  {sec.title}
+                </div>
+              )}
+
+              {sec.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = item.exact
+                  ? location.pathname === item.path
+                  : location.pathname.startsWith(item.path);
+
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setIsSidebarOpen(false)}
+                    title={isCollapsed ? item.label : undefined}
+                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-normal transition-all ${
+                      isCollapsed ? 'lg:justify-center lg:px-0' : ''
+                    } ${
+                      isActive
+                        ? 'bg-[#435B48] text-white shadow-sm shadow-[#435B48]/30 font-medium'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    <Icon
+                      className={`h-4.5 w-4.5 shrink-0 ${
+                        isActive ? 'text-white' : 'text-slate-400'
+                      }`}
+                    />
+                    <span className={`truncate ${hideWhenCollapsed}`}>{item.label}</span>
+                  </NavLink>
+                );
+              })}
             </div>
+          ))}
+
+          {/* Di Bawah Menu: Alamat & Media Sosial Pondok */}
+          <div className={hideWhenCollapsed}>
+            <PondokSidebarSocials />
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
-          {drawerItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname === item.path;
-            return (
-              <button
-                key={item.path}
-                onClick={() => {
-                  navigate(item.path);
-                  setIsDrawerOpen(false);
-                }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-[#435B48] text-white font-semibold'
-                    : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                <Icon className={`h-4.5 w-4.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-
-          {/* Di Bawah Menu Profil Akun: Alamat & 4 Logo Media Sosial */}
-          <PondokSidebarSocials />
-        </div>
-
-        <div className="p-4 border-t border-slate-100">
+        {/* Logout Button */}
+        <div className={`p-4 border-t border-slate-100 ${isCollapsed ? 'lg:px-3' : ''}`}>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50"
+            title={isCollapsed ? 'Keluar (Logout)' : undefined}
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-normal text-rose-600 hover:bg-rose-50 transition-colors ${
+              isCollapsed ? 'lg:justify-center lg:px-0' : ''
+            }`}
           >
-            <LogOut className="h-4.5 w-4.5" />
-            <span>Keluar (Logout)</span>
+            <LogOut className="h-4.5 w-4.5 shrink-0" />
+            <span className={hideWhenCollapsed}>Keluar (Logout)</span>
           </button>
         </div>
-      </div>
+      </aside>
 
-      {/* Main Container */}
-      <div className="w-full max-w-lg mx-auto min-h-screen bg-[#FBFBFB] shadow-sm flex flex-col relative pb-20">
-        {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+      {/* Main Content Area (Full width on Web) */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Header — Tinggi 72px sejajar lurus dengan sidebar */}
+        <header className="sticky top-0 z-30 h-[72px] shrink-0 bg-white/80 backdrop-blur-md border-b border-slate-100/80 px-4 sm:px-6 lg:px-8 grid grid-cols-[auto_1fr_auto] items-center gap-4">
+          <div className="flex items-center justify-start gap-2">
+            {/* Mobile: Buka Drawer */}
             <button
-              onClick={() => setIsDrawerOpen(true)}
-              className="rounded-full bg-[#F1F4F9] p-2 text-[#435B48] hover:bg-slate-200 transition-colors"
+              onClick={() => setIsSidebarOpen(true)}
+              className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
+            {/* Desktop: Buka / Tutup Sidebar */}
+            <button
+              onClick={toggleCollapsed}
+              className="hidden lg:inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+              aria-label={isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+              title={isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
 
+          {/* Judul Halaman di Tengah */}
+          <h1 className="text-center text-base sm:text-xl font-bold text-[#435B48] tracking-tight truncate">
+            {getPageTitle()}
+          </h1>
+
+          {/* Area Kanan: Switcher Santri, Notifikasi, Profil Wali */}
+          <div className="flex items-center justify-end gap-3">
             {/* Santri Switcher Dropdown */}
             {santriList.length > 1 ? (
               <div className="relative">
                 <button
                   onClick={() => setIsSwitcherOpen(!isSwitcherOpen)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F1F4F9] text-xs font-bold text-[#435B48] hover:bg-slate-200 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200/70 text-xs font-bold text-[#435B48] hover:bg-emerald-100 transition-colors"
                 >
-                  <span className="line-clamp-1 max-w-[130px]">
-                    {selectedSantri?.nama || 'Pilih Santri'}
+                  <span className="line-clamp-1 max-w-[120px] sm:max-w-[180px]">
+                    Santri: {selectedSantri?.nama || 'Pilih Santri'}
                   </span>
-                  <ChevronDown className="h-3.5 w-3.5 text-slate-500" />
+                  <ChevronDown className="h-3.5 w-3.5 text-[#435B48]" />
                 </button>
 
                 {isSwitcherOpen && (
@@ -175,7 +352,10 @@ export const WaliLayout: React.FC = () => {
                       className="fixed inset-0 z-40"
                       onClick={() => setIsSwitcherOpen(false)}
                     />
-                    <div className="absolute top-full left-0 mt-1 w-48 rounded-xl bg-white p-1.5 shadow-lg border border-slate-100 z-50">
+                    <div className="absolute top-full right-0 mt-1.5 w-56 rounded-2xl bg-white p-2 shadow-xl border border-slate-100 z-50 space-y-1">
+                      <div className="px-2 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        Pilih Santri Bimbingan
+                      </div>
                       {santriList.map((s) => (
                         <button
                           key={s.id}
@@ -183,9 +363,9 @@ export const WaliLayout: React.FC = () => {
                             setSelectedSantri(s);
                             setIsSwitcherOpen(false);
                           }}
-                          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold ${
+                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
                             selectedSantri?.id === s.id
-                              ? 'bg-[#435B48] text-white'
+                              ? 'bg-[#435B48] text-white shadow-sm'
                               : 'text-slate-700 hover:bg-slate-50'
                           }`}
                         >
@@ -196,33 +376,35 @@ export const WaliLayout: React.FC = () => {
                   </>
                 )}
               </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <img
-                  src="/assets/images/logobaru.png"
-                  alt="Logo"
-                  className="h-7 w-7 object-contain"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
-                />
-                <span className="text-base font-bold text-[#435B48] tracking-tight">SantriQ</span>
+            ) : selectedSantri ? (
+              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-100 text-xs font-semibold text-[#435B48]">
+                <span>Santri:</span>
+                <span className="font-bold">{selectedSantri.nama}</span>
               </div>
-            )}
-          </div>
+            ) : null}
 
-          <div className="flex items-center gap-2">
             <NotificationBell />
+
+            {/* Profile Avatar Chip (Desktop) */}
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-200">
+              <div className="h-8 w-8 rounded-full bg-[#435B48]/10 text-[#435B48] flex items-center justify-center font-bold text-xs">
+                {user?.name?.charAt(0) || 'W'}
+              </div>
+              <div className="text-left text-xs">
+                <p className="font-bold text-slate-800 line-clamp-1">{user?.name}</p>
+                <p className="text-slate-400">Wali Santri</p>
+              </div>
+            </div>
           </div>
         </header>
 
-        {/* Page Content */}
-        <main className="flex-1 p-4 overflow-y-auto">
+        {/* Page Body — Full width di Web desktop, pb-24 di mobile agar tidak terhalang bottom nav */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full pb-24 lg:pb-8">
           <Outlet />
         </main>
 
-        {/* Fixed Bottom Navigation Bar (6 Tabs) */}
-        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-100 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+        {/* Bottom Navigation Bar (Khusus Layar HP / Mobile saja, disembunyikan di Desktop) */}
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-100 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
           <div className="max-w-lg mx-auto flex items-center justify-around py-1.5 px-2">
             {bottomNavItems.map((item) => {
               const Icon = item.icon;
@@ -246,8 +428,8 @@ export const WaliLayout: React.FC = () => {
                     <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
                   </div>
                   <span
-                    className={`text-[10px] mt-0.5 tracking-tight ${
-                      isActive ? 'font-bold text-[#435B48]' : 'font-medium'
+                    className={`text-[10px] mt-0.5 font-medium ${
+                      isActive ? 'text-[#435B48] font-bold' : ''
                     }`}
                   >
                     {item.label}
@@ -261,4 +443,3 @@ export const WaliLayout: React.FC = () => {
     </div>
   );
 };
-

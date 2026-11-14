@@ -303,66 +303,59 @@ export const PelanggaranPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">
-              Laporan Pelanggaran Santri
-            </h2>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200">
-              Kedisiplinan
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Pelanggaran</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Catat dan pantau pembinaan pelanggaran santri oleh Wali Kelas & Pengurus Pondok
           </p>
         </div>
 
-        <Button
+        <button
           onClick={() => {
             resetForm();
             setIsModalOpen(true);
           }}
-          className="bg-[#435B48] hover:bg-[#344838] text-white shrink-0"
-          icon={<Plus className="h-4 w-4" />}
+          className="fixed bottom-6 right-6 z-30 h-12 w-12 rounded-full bg-[#E67E22] text-white shadow-lg shadow-[#E67E22]/30 flex items-center justify-center hover:bg-[#cf6d1a] transition-colors md:static md:h-auto md:w-auto md:rounded-xl md:px-4 md:py-2.5 md:shadow-none md:text-sm md:font-semibold md:gap-2"
         >
-          Catat Pelanggaran
-        </Button>
+          <Plus className="h-5 w-5 md:h-4 md:w-4" />
+          <span className="hidden md:inline">Catat Pelanggaran</span>
+        </button>
       </div>
 
       {/* Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <Card className="p-3.5 bg-white border border-slate-200">
+        <div className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
           <p className="text-xs font-semibold text-slate-500">Total Kasus</p>
           <p className="text-2xl font-bold text-slate-800 mt-1">{totalPelanggaran}</p>
           <span className="text-[11px] text-slate-400">Seluruh catatan</span>
-        </Card>
+        </div>
 
-        <Card className="p-3.5 bg-amber-50/50 border border-amber-100">
-          <p className="text-xs font-semibold text-amber-800">Pelanggaran Ringan</p>
-          <p className="text-2xl font-bold text-amber-700 mt-1">{countRingan}</p>
-          <span className="text-[11px] text-amber-600/80">5-10 Poin</span>
-        </Card>
+        <div className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
+          <p className="text-xs font-semibold text-amber-700">Pelanggaran Ringan</p>
+          <p className="text-2xl font-bold text-amber-600 mt-1">{countRingan}</p>
+          <span className="text-[11px] text-slate-400">5-10 Poin</span>
+        </div>
 
-        <Card className="p-3.5 bg-orange-50/50 border border-orange-100">
-          <p className="text-xs font-semibold text-orange-800">Pelanggaran Sedang</p>
-          <p className="text-2xl font-bold text-orange-700 mt-1">{countSedang}</p>
-          <span className="text-[11px] text-orange-600/80">15-30 Poin</span>
-        </Card>
+        <div className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
+          <p className="text-xs font-semibold text-orange-700">Pelanggaran Sedang</p>
+          <p className="text-2xl font-bold text-orange-600 mt-1">{countSedang}</p>
+          <span className="text-[11px] text-slate-400">15-30 Poin</span>
+        </div>
 
-        <Card className="p-3.5 bg-rose-50/50 border border-rose-100">
-          <p className="text-xs font-semibold text-rose-800">Pelanggaran Berat</p>
-          <p className="text-2xl font-bold text-rose-700 mt-1">{countBerat}</p>
-          <span className="text-[11px] text-rose-600/80">50+ Poin</span>
-        </Card>
+        <div className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
+          <p className="text-xs font-semibold text-rose-700">Pelanggaran Berat</p>
+          <p className="text-2xl font-bold text-rose-600 mt-1">{countBerat}</p>
+          <span className="text-[11px] text-slate-400">50+ Poin</span>
+        </div>
 
-        <Card className="p-3.5 bg-emerald-50/50 border border-emerald-100 col-span-2 sm:col-span-1">
-          <p className="text-xs font-semibold text-emerald-800">Dalam Pembinaan</p>
-          <p className="text-2xl font-bold text-emerald-700 mt-1">{countDalamPembinaan}</p>
-          <span className="text-[11px] text-emerald-600/80">Perlu dipantau</span>
-        </Card>
+        <div className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm col-span-2 sm:col-span-1">
+          <p className="text-xs font-semibold text-emerald-700">Dalam Pembinaan</p>
+          <p className="text-2xl font-bold text-emerald-600 mt-1">{countDalamPembinaan}</p>
+          <span className="text-[11px] text-slate-400">Perlu dipantau</span>
+        </div>
       </div>
 
       {/* Filter Bar */}
-      <Card className="p-4 space-y-3">
+      <div className="p-4 space-y-3 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -415,10 +408,10 @@ export const PelanggaranPage: React.FC = () => {
             </select>
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* List / Table of Pelanggaran */}
-      <Card className="p-0 overflow-hidden">
+      <div className="space-y-3">
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
             <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
@@ -434,11 +427,11 @@ export const PelanggaranPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="space-y-3">
             {filteredList.map((item) => (
               <div
                 key={item.id}
-                className="p-4 hover:bg-slate-50/70 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm hover:border-[#435B48]/30 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 {/* Santri & Info Pelanggaran */}
                 <div className="space-y-1.5 flex-1 min-w-0">
@@ -530,7 +523,7 @@ export const PelanggaranPage: React.FC = () => {
             ))}
           </div>
         )}
-      </Card>
+      </div>
 
       {/* Modal Input Pelanggaran */}
       <Modal

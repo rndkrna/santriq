@@ -138,64 +138,36 @@ export const TagihanSPPPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Manajemen Tagihan SPP</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Tagihan SPP</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Daftar tagihan syahriah / SPP bulanan santri dan verifikasi bukti transfer
           </p>
         </div>
 
         {isSuperAdmin && (
-          <Button
-            variant="secondary"
-            icon={<Sparkles className="h-4 w-4" />}
+          <button
             onClick={() => setIsBulkModalOpen(true)}
+            className="h-10 w-10 rounded-full bg-[#E67E22] text-white flex items-center justify-center shadow-lg shadow-[#E67E22]/30 hover:bg-[#D35400] transition-colors"
           >
-            Generate Tagihan Bulk
-          </Button>
+            <Sparkles className="h-5 w-5" />
+          </button>
         )}
       </div>
 
-      {/* Filter Tabs, Search & Filters */}
+      {/* Search & Filters */}
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex border-b border-slate-200 gap-2 w-full sm:w-auto overflow-x-auto">
-            {[
-              { key: 'Semua', label: 'Semua' },
-              { key: 'menunggu_konfirmasi', label: 'Menunggu Konfirmasi' },
-              { key: 'belum_bayar', label: 'Belum Bayar' },
-              { key: 'lunas', label: 'Lunas' },
-            ].map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key as any)}
-                className={`px-4 py-2 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition-all ${
-                  activeTab === tab.key
-                    ? 'border-[#435B48] text-[#435B48]'
-                    : 'border-transparent text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                {tab.label} (
-                {tab.key === 'Semua'
-                  ? tagihanList.length
-                  : tagihanList.filter((t) => t.status === tab.key).length}
-                )
-              </button>
-            ))}
-          </div>
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Cari santri atau bulan..."
+          className="w-full"
+        />
 
-          <SearchInput
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Cari santri atau bulan..."
-            className="w-full sm:w-72"
-          />
-        </div>
-
-        {/* Filter Per Kelas & Per Asrama */}
+        {/* Filter Pills */}
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs font-semibold text-slate-500">Filter:</span>
           <select
@@ -224,64 +196,104 @@ export const TagihanSPPPage: React.FC = () => {
             ))}
           </select>
         </div>
+
+        {/* Tab Chips */}
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {[
+            { key: 'Semua', label: 'Semua' },
+            { key: 'menunggu_konfirmasi', label: 'Menunggu' },
+            { key: 'belum_bayar', label: 'Belum Bayar' },
+            { key: 'lunas', label: 'Lunas' },
+          ].map((tab) => {
+            const count = tab.key === 'Semua' ? tagihanList.length : tagihanList.filter((t) => t.status === tab.key).length;
+            return (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key as any)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                  activeTab === tab.key
+                    ? 'bg-[#435B48] text-white shadow-sm'
+                    : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                {tab.label} ({count})
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Table / List */}
-      <Card className="p-0 overflow-hidden">
-        {isLoading ? (
-          <div className="py-20 text-center text-sm text-slate-400">Memuat data tagihan SPP...</div>
-        ) : filteredList.length === 0 ? (
-          <div className="py-16 text-center text-slate-400">
-            <Receipt className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
-            <p className="text-sm font-semibold">Tidak ada tagihan SPP pada kategori ini.</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-700">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100">
-                <tr>
-                  <th className="py-3.5 px-4 font-semibold">Santri</th>
-                  <th className="py-3.5 px-4 font-semibold">Bulan</th>
-                  <th className="py-3.5 px-4 font-semibold">Nominal</th>
-                  <th className="py-3.5 px-4 font-semibold">Status</th>
-                  <th className="py-3.5 px-4 font-semibold">Bukti Bayar</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredList.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-slate-900">
-                      <div>{item.santri?.nama || 'Santri'}</div>
-                      <div className="flex items-center gap-2 text-xs text-slate-400 font-normal mt-0.5">
-                        {item.santri?.kelas?.nama && <span>🏫 {item.santri.kelas.nama}</span>}
-                        {item.santri?.asrama && <span>🏠 {item.santri.asrama}</span>}
+      {/* Billing Cards — matching CODETEA-6 card list */}
+      {isLoading ? (
+        <div className="py-20 text-center text-sm text-slate-400">Memuat data tagihan SPP...</div>
+      ) : filteredList.length === 0 ? (
+        <div className="py-16 text-center text-slate-400">
+          <Receipt className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
+          <p className="text-sm font-semibold">Tidak ada tagihan SPP pada kategori ini.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filteredList.map((item) => (
+            <div
+              key={item.id}
+              className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm hover:shadow-md transition-shadow"
+            >
+              <div className="flex items-start gap-3">
+                {/* Avatar */}
+                <div className="h-10 w-10 rounded-full bg-[#E67E22]/15 flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="text-sm font-bold text-[#E67E22]">
+                    {(item.santri?.nama || 'S').charAt(0)}
+                  </span>
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900">
+                        {item.santri?.nama || 'Santri'}
+                      </h3>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        {item.santri?.kelas?.nama && (
+                          <span className="text-[10px] text-slate-400">
+                            {item.santri.kelas.nama}
+                          </span>
+                        )}
+                        {item.santri?.asrama && (
+                          <span className="text-[10px] text-slate-400">
+                            • {item.santri.asrama}
+                          </span>
+                        )}
                       </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-xs font-semibold text-slate-700">
-                      {item.bulan}
-                    </td>
-                    <td className="py-3.5 px-4 font-extrabold text-[#435B48]">
-                      {formatRupiah(item.nominal)}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <Badge
-                        variant={
-                          item.status === 'lunas'
-                            ? 'success'
-                            : item.status === 'menunggu_konfirmasi'
-                            ? 'warning'
-                            : 'danger'
-                        }
-                      >
-                        {item.status === 'lunas'
-                          ? 'Lunas'
+                    </div>
+                    <Badge
+                      variant={
+                        item.status === 'lunas'
+                          ? 'success'
                           : item.status === 'menunggu_konfirmasi'
-                          ? 'Perlu Verifikasi'
-                          : 'Belum Bayar'}
-                      </Badge>
-                    </td>
-                    <td className="py-3.5 px-4 text-xs">
+                          ? 'warning'
+                          : 'danger'
+                      }
+                    >
+                      {item.status === 'lunas'
+                        ? 'Lunas'
+                        : item.status === 'menunggu_konfirmasi'
+                        ? 'Perlu Verifikasi'
+                        : 'Belum Bayar'}
+                    </Badge>
+                  </div>
+
+                  <div className="flex items-center justify-between mt-2.5">
+                    <div className="text-xs text-slate-500">
+                      <span className="font-medium">{item.bulan}</span>
+                    </div>
+                    <p className="text-base font-extrabold text-[#435B48]">
+                      {formatRupiah(item.nominal)}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-50">
+                    <div className="text-[11px] text-slate-400">
                       {item.bukti_bayar_url ? (
                         <a
                           href={item.bukti_bayar_url}
@@ -289,30 +301,28 @@ export const TagihanSPPPage: React.FC = () => {
                           rel="noreferrer"
                           className="inline-flex items-center text-[#435B48] font-bold hover:underline"
                         >
-                          <ExternalLink className="h-3.5 w-3.5 mr-1" /> Lihat Bukti
+                          <ExternalLink className="h-3 w-3 mr-1" /> Lihat Bukti
                         </a>
                       ) : (
-                        <span className="text-slate-300">Belum ada</span>
+                        <span>Bukti belum ada</span>
                       )}
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      {isSuperAdmin && (
-                        <Button
-                          size="sm"
-                          variant={item.status === 'menunggu_konfirmasi' ? 'secondary' : 'outline'}
-                          onClick={() => openVerifyModal(item)}
-                        >
-                          {item.status === 'menunggu_konfirmasi' ? 'Verifikasi' : 'Ubah Status'}
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+                    </div>
+                    {isSuperAdmin && (
+                      <Button
+                        size="sm"
+                        variant={item.status === 'menunggu_konfirmasi' ? 'secondary' : 'outline'}
+                        onClick={() => openVerifyModal(item)}
+                      >
+                        {item.status === 'menunggu_konfirmasi' ? 'Verifikasi' : 'Ubah Status'}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Modal Generate Bulk */}
       <Modal

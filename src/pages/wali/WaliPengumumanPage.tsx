@@ -9,7 +9,6 @@ import {
 import { pengumumanService } from '../../services/pengumumanService';
 import { Pengumuman } from '../../types/database.types';
 import { formatDate } from '../../utils/formatters';
-import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 
 export const WaliPengumumanPage: React.FC = () => {
@@ -57,7 +56,7 @@ export const WaliPengumumanPage: React.FC = () => {
     <div className="space-y-5">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-extrabold text-[#435B48] tracking-tight">
+        <h2 className="text-xl font-bold text-slate-900 tracking-tight">
           Pengumuman Pondok
         </h2>
         <p className="text-xs text-slate-500 mt-0.5">
@@ -101,20 +100,17 @@ export const WaliPengumumanPage: React.FC = () => {
           Memuat pengumuman...
         </div>
       ) : filteredList.length === 0 ? (
-        <Card className="py-16 text-center text-slate-400">
+        <div className="py-16 text-center text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
           <Megaphone className="mx-auto h-10 w-10 text-slate-300 stroke-1 mb-2" />
           <p className="text-sm font-semibold">Belum ada pengumuman.</p>
           <p className="text-xs text-slate-400 mt-1">
             {searchQuery ? 'Coba kata kunci lain.' : 'Pengumuman baru akan muncul di sini.'}
           </p>
-        </Card>
+        </div>
       ) : (
         <div className="space-y-3">
           {filteredList.map((item) => (
-            <Card
-              key={item.id}
-              className="p-4 border-l-4 border-l-[#E67E22] hover:shadow-md transition-shadow"
-            >
+            <div key={item.id} className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm border-l-4 border-l-[#E67E22] hover:shadow-md transition-shadow">
               {/* Badge & Tanggal */}
               <div className="flex items-center justify-between mb-2">
                 <Badge variant={getBadgeVariant(item.kategori)} size="sm">
@@ -173,7 +169,7 @@ export const WaliPengumumanPage: React.FC = () => {
                   )}
                 </div>
               )}
-            </Card>
+            </div>
           ))}
         </div>
       )}

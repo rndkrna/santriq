@@ -90,7 +90,7 @@ export const WaliIzinPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-[#435B48]">Perizinan Santri</h2>
+          <h2 className="text-xl font-bold text-slate-900">Perizinan Santri</h2>
           <p className="text-xs text-slate-500 mt-0.5">
             Pengajuan izin pulang dan rekam jejak keluar pesantren
           </p>
@@ -111,13 +111,13 @@ export const WaliIzinPage: React.FC = () => {
         {isLoading ? (
           <div className="py-12 text-center text-xs text-slate-400">Memuat perizinan...</div>
         ) : izinList.length === 0 ? (
-          <Card className="py-12 text-center text-slate-400">
+          <div className="py-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
             <FileText className="mx-auto h-10 w-10 text-slate-300 mb-2 stroke-1" />
             <p className="text-xs font-semibold">Belum ada riwayat permohonan izin.</p>
-          </Card>
+          </div>
         ) : (
           izinList.map((item) => (
-            <Card key={item.id} className="p-4 space-y-2">
+            <div key={item.id} className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
@@ -155,7 +155,7 @@ export const WaliIzinPage: React.FC = () => {
                   </span>
                 </div>
               )}
-            </Card>
+            </div>
           ))
         )}
       </div>

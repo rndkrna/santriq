@@ -187,26 +187,47 @@ export const UsersPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Akun Wali & Pengguna</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Daftar Akun</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Manajemen hak akses akun Super Admin, Wali Kelas, dan Wali Santri
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          icon={<Plus className="h-4 w-4" />}
+        <button
           onClick={openCreateModal}
+          className="h-10 w-10 rounded-full bg-[#E67E22] text-white flex items-center justify-center shadow-lg shadow-[#E67E22]/30 hover:bg-[#D35400] transition-colors"
         >
-          Tambah Pengguna
-        </Button>
+          <Plus className="h-5 w-5" />
+        </button>
       </div>
 
-      {/* Filter and Search */}
+      {/* Stats Summary */}
+      <div className="grid grid-cols-4 gap-3">
+        {[
+          { label: 'Total', count: users.length, icon: User, color: 'bg-slate-100 text-slate-600' },
+          { label: 'Admin', count: users.filter(u => u.role === 'super_admin').length, icon: Shield, color: 'bg-amber-100 text-amber-600' },
+          { label: 'Wali Kelas', count: users.filter(u => u.role === 'wali_kelas').length, icon: School, color: 'bg-[#435B48]/10 text-[#435B48]' },
+          { label: 'Wali Santri', count: users.filter(u => u.role === 'wali_santri').length, icon: UserCheck, color: 'bg-blue-100 text-blue-600' },
+        ].map((stat) => (
+          <div key={stat.label} className="bg-white rounded-2xl border border-slate-100/80 p-3 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <div className={`h-9 w-9 rounded-xl ${stat.color} flex items-center justify-center`}>
+                <stat.icon className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-lg font-extrabold text-slate-900">{stat.count}</p>
+                <p className="text-[10px] text-slate-500 font-medium">{stat.label}</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Search & Filter */}
       <div className="flex flex-col sm:flex-row items-center gap-3">
         <SearchInput
           value={searchQuery}
@@ -230,95 +251,85 @@ export const UsersPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Users Table */}
-      <Card className="p-0 overflow-hidden">
-        {isLoading ? (
-          <div className="py-20 text-center text-sm text-slate-400">Memuat daftar pengguna...</div>
-        ) : filteredUsers.length === 0 ? (
-          <div className="py-16 text-center text-slate-400">
-            <UserCheck className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
-            <p className="text-sm font-semibold">Tidak ditemukan data pengguna.</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-700">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100">
-                <tr>
-                  <th className="py-3.5 px-4 font-semibold">Nama Pengguna</th>
-                  <th className="py-3.5 px-4 font-semibold">Email Login</th>
-                  <th className="py-3.5 px-4 font-semibold">Hak Akses (Role)</th>
-                  <th className="py-3.5 px-4 font-semibold">Sandi Aktif</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredUsers.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-slate-900">
-                      <div className="flex items-center gap-2.5">
-                        <div className="h-8 w-8 rounded-full bg-[#435B48]/10 text-[#435B48] flex items-center justify-center font-bold text-xs">
-                          {u.name.charAt(0)}
-                        </div>
-                        <span>{u.name}</span>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-600 font-mono text-xs">{u.email}</td>
-                    <td className="py-3.5 px-4">
-                      <Badge
-                        variant={
-                          u.role === 'super_admin'
-                            ? 'warning'
-                            : u.role === 'wali_kelas'
-                            ? 'primary'
-                            : u.role === 'guru'
-                            ? 'info'
-                            : 'neutral'
-                        }
-                      >
-                        {u.role === 'super_admin'
-                          ? '👑 Super Admin'
+      {/* User Cards List — matching CODETEA-7 */}
+      {isLoading ? (
+        <div className="py-20 text-center text-sm text-slate-400">Memuat daftar pengguna...</div>
+      ) : filteredUsers.length === 0 ? (
+        <div className="py-16 text-center text-slate-400">
+          <UserCheck className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
+          <p className="text-sm font-semibold">Tidak ditemukan data pengguna.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filteredUsers.map((u) => (
+            <div
+              key={u.id}
+              className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm hover:shadow-md transition-shadow"
+            >
+              <div className="flex items-center gap-3">
+                {/* Avatar */}
+                <div className="h-10 w-10 rounded-full bg-[#435B48]/10 text-[#435B48] flex items-center justify-center font-bold text-sm shrink-0">
+                  {u.name.charAt(0)}
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900">{u.name}</h3>
+                      <p className="text-[11px] text-slate-400 font-mono">{u.email}</p>
+                    </div>
+                    <Badge
+                      variant={
+                        u.role === 'super_admin'
+                          ? 'warning'
                           : u.role === 'wali_kelas'
-                          ? '👨‍🏫 Wali Kelas'
+                          ? 'primary'
                           : u.role === 'guru'
-                          ? '📚 Guru Pengampu'
-                          : '👨‍👩‍👦 Wali Santri'}
-                      </Badge>
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-xs text-slate-500">
-                      {u.phone || '••••••'}
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => openResetModal(u)}
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-amber-600 transition-colors"
-                          title="Reset Password"
-                        >
-                          <KeyRound className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => openEditModal(u)}
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#435B48] transition-colors"
-                          title="Edit Akun"
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(u)}
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                          title="Hapus Akun"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+                          ? 'info'
+                          : 'neutral'
+                      }
+                    >
+                      {u.role === 'super_admin'
+                        ? '👑 Super Admin'
+                        : u.role === 'wali_kelas'
+                        ? '👨‍🏫 Wali Kelas'
+                        : u.role === 'guru'
+                        ? '📚 Guru'
+                        : '👨‍👩‍👦 Wali Santri'}
+                    </Badge>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center justify-end gap-1.5 mt-2 pt-2 border-t border-slate-50">
+                    <button
+                      onClick={() => openResetModal(u)}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-amber-600 transition-colors"
+                      title="Reset Password"
+                    >
+                      <KeyRound className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => openEditModal(u)}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#E67E22] transition-colors"
+                      title="Edit Akun"
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(u)}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                      title="Hapus Akun"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Modal Tambah / Edit User */}
       <Modal

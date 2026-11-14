@@ -223,64 +223,57 @@ export const MateriKBMPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">
-              Jurnal Materi Pembelajaran (KBM)
-            </h2>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200">
-              Agenda Guru
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Jurnal Materi KBM</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Catat topik bahasan, materi yang diajarkan, dan tugas santri pada setiap pertemuan kelas
           </p>
         </div>
 
-        <Button
+        <button
           onClick={() => {
             resetForm();
             setIsModalOpen(true);
           }}
-          className="bg-[#435B48] hover:bg-[#344838] text-white shrink-0"
-          icon={<Plus className="h-4 w-4" />}
+          className="fixed bottom-6 right-6 z-30 h-12 w-12 rounded-full bg-[#E67E22] text-white shadow-lg shadow-[#E67E22]/30 flex items-center justify-center hover:bg-[#cf6d1a] transition-colors md:static md:h-auto md:w-auto md:rounded-xl md:px-4 md:py-2.5 md:shadow-none md:text-sm md:font-semibold md:gap-2"
         >
-          Input Jurnal Materi
-        </Button>
+          <Plus className="h-5 w-5 md:h-4 md:w-4" />
+          <span className="hidden md:inline">Input Jurnal Materi</span>
+        </button>
       </div>
 
       {/* Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Card className="p-3.5 bg-white border border-slate-200">
+        <div className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
           <p className="text-xs font-semibold text-slate-500">Total Pertemuan</p>
           <p className="text-2xl font-bold text-slate-800 mt-1">{materiList.length}</p>
           <span className="text-[11px] text-slate-400">Jurnal KBM terdata</span>
-        </Card>
+        </div>
 
-        <Card className="p-3.5 bg-sky-50/50 border border-sky-100">
-          <p className="text-xs font-semibold text-sky-800 flex items-center gap-1">
+        <div className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
+          <p className="text-xs font-semibold text-sky-700 flex items-center gap-1">
             <Sun className="h-3.5 w-3.5 text-sky-600" /> KBM Pagi (Sekolah)
           </p>
-          <p className="text-2xl font-bold text-sky-700 mt-1">{countPagi}</p>
-          <span className="text-[11px] text-sky-600/80">Materi umum</span>
-        </Card>
+          <p className="text-2xl font-bold text-sky-600 mt-1">{countPagi}</p>
+          <span className="text-[11px] text-slate-400">Materi umum</span>
+        </div>
 
-        <Card className="p-3.5 bg-emerald-50/50 border border-emerald-100">
-          <p className="text-xs font-semibold text-emerald-800 flex items-center gap-1">
+        <div className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
+          <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
             <Moon className="h-3.5 w-3.5 text-emerald-600" /> KBM Siang (Pondok)
           </p>
-          <p className="text-2xl font-bold text-emerald-700 mt-1">{countSiang}</p>
-          <span className="text-[11px] text-emerald-600/80">Kitab & diniyah</span>
-        </Card>
+          <p className="text-2xl font-bold text-emerald-600 mt-1">{countSiang}</p>
+          <span className="text-[11px] text-slate-400">Kitab & diniyah</span>
+        </div>
 
-        <Card className="p-3.5 bg-teal-50/50 border border-teal-100">
-          <p className="text-xs font-semibold text-teal-800">Materi Tuntas</p>
-          <p className="text-2xl font-bold text-teal-700 mt-1">{countTuntas}</p>
-          <span className="text-[11px] text-teal-600/80">Tersampaikan tuntas</span>
-        </Card>
+        <div className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
+          <p className="text-xs font-semibold text-teal-700">Materi Tuntas</p>
+          <p className="text-2xl font-bold text-teal-600 mt-1">{countTuntas}</p>
+          <span className="text-[11px] text-slate-400">Tersampaikan tuntas</span>
+        </div>
       </div>
 
       {/* Filter Toolbar */}
-      <Card className="p-4 space-y-3">
+      <div className="p-4 space-y-3 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -329,7 +322,7 @@ export const MateriKBMPage: React.FC = () => {
             />
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* List Card Jurnal Materi */}
       {isLoading ? (
@@ -337,19 +330,19 @@ export const MateriKBMPage: React.FC = () => {
           <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
         </div>
       ) : filteredList.length === 0 ? (
-        <Card className="text-center py-16 text-slate-400">
+        <div className="text-center py-16 text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
           <BookOpen className="h-10 w-10 mx-auto mb-3 opacity-30 text-[#435B48]" />
           <p className="font-semibold text-sm">Belum ada jurnal materi KBM</p>
           <p className="text-xs mt-1">
             Klik tombol "Input Jurnal Materi" di atas untuk mencatat pokok bahasan yang diajarkan
           </p>
-        </Card>
+        </div>
       ) : (
         <div className="space-y-4">
           {filteredList.map((item) => (
-            <Card
+            <div
               key={item.id}
-              className="p-5 bg-white border border-slate-200/90 shadow-xs hover:border-[#435B48]/40 transition-all space-y-3"
+              className="p-5 bg-white rounded-2xl border border-slate-100/80 shadow-sm hover:border-[#435B48]/30 transition-all space-y-3"
             >
               {/* Header Materi */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100">
@@ -440,7 +433,7 @@ export const MateriKBMPage: React.FC = () => {
                   )}
                 </div>
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       )}

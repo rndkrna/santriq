@@ -5,7 +5,6 @@ import { useDialog } from '../../contexts/DialogContext';
 import { sppService } from '../../services/sppService';
 import { TagihanSPP } from '../../types/database.types';
 import { formatRupiah } from '../../utils/formatters';
-import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
@@ -82,7 +81,7 @@ export const WaliTagihanPage: React.FC = () => {
     <div className="space-y-5">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-[#435B48]">Tagihan SPP / Syahriah</h2>
+        <h2 className="text-xl font-bold text-slate-900">Tagihan SPP / Syahriah</h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Iuran bulanan pendidikan pondok pesantren untuk santri
         </p>
@@ -107,13 +106,13 @@ export const WaliTagihanPage: React.FC = () => {
         {isLoading ? (
           <div className="py-12 text-center text-xs text-slate-400">Memuat tagihan...</div>
         ) : tagihanList.length === 0 ? (
-          <Card className="py-12 text-center text-slate-400">
+          <div className="py-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
             <Receipt className="mx-auto h-10 w-10 text-slate-300 mb-2 stroke-1" />
             <p className="text-xs font-semibold">Tidak ada tagihan SPP terdaftar.</p>
-          </Card>
+          </div>
         ) : (
           tagihanList.map((item) => (
-            <Card key={item.id} className="p-4 space-y-3">
+            <div key={item.id} className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm space-y-3">
               <div className="flex items-start justify-between">
                 <div>
                   <h4 className="text-sm font-bold text-slate-900">SPP Bulan {item.bulan}</h4>
@@ -155,7 +154,7 @@ export const WaliTagihanPage: React.FC = () => {
                   Bayar Sekarang / Kirim Bukti
                 </Button>
               )}
-            </Card>
+            </div>
           ))
         )}
       </div>

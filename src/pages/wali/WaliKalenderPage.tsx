@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { kalenderService, KalenderEventParsed } from '../../services/kalenderService';
 import { formatDate } from '../../utils/formatters';
-import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 
 export const WaliKalenderPage: React.FC = () => {
@@ -53,14 +52,14 @@ export const WaliKalenderPage: React.FC = () => {
     <div className="space-y-5">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-[#435B48]">Kalender Pondok</h2>
+        <h2 className="text-xl font-bold text-slate-900">Kalender Pondok</h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Jadwal libur santri, agenda pengajian, dan kalender akademik pesantren
         </p>
       </div>
 
       {/* Calendar Card */}
-      <Card className="p-4">
+      <div className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-slate-800">
             {monthNames[month]} {year}
@@ -116,7 +115,7 @@ export const WaliKalenderPage: React.FC = () => {
                 onClick={() => setSelectedDate(dateStr)}
                 className={`h-10 rounded-xl border text-center transition-all flex flex-col items-center justify-center relative ${
                   isSelected
-                    ? 'bg-[#435B48] text-white border-[#435B48] shadow-sm'
+                    ? 'bg-[#E67E22] text-white border-[#E67E22] shadow-sm'
                     : isToday
                     ? 'bg-amber-50 border-amber-300 text-slate-900 font-bold'
                     : 'bg-white border-slate-100 text-slate-800'
@@ -134,7 +133,7 @@ export const WaliKalenderPage: React.FC = () => {
             );
           })}
         </div>
-      </Card>
+      </div>
 
       {/* Selected Date Events */}
       <div>
@@ -144,12 +143,12 @@ export const WaliKalenderPage: React.FC = () => {
 
         <div className="space-y-2.5">
           {selectedDayEvents.length === 0 ? (
-            <Card className="text-center py-8 text-slate-400 text-xs">
+            <div className="text-center py-8 text-slate-400 text-xs bg-white rounded-2xl border border-slate-100/80 shadow-sm">
               Tidak ada agenda kegiatan pondok pada tanggal ini.
-            </Card>
+            </div>
           ) : (
             selectedDayEvents.map((e) => (
-              <Card key={e.id} className="p-4 border-l-4 border-l-[#435B48] space-y-1.5">
+              <div key={e.id} className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm border-l-4 border-l-[#E67E22] space-y-1.5">
                 <h4 className="font-bold text-sm text-slate-900">{e.judul}</h4>
                 <div className="space-y-1 text-xs text-slate-600">
                   <div className="flex items-center gap-1.5">
@@ -167,7 +166,7 @@ export const WaliKalenderPage: React.FC = () => {
                     </Badge>
                   </div>
                 </div>
-              </Card>
+              </div>
             ))
           )}
         </div>

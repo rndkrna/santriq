@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Building,
+  Home,
   Plus,
   Edit2,
   Trash2,
@@ -127,75 +127,78 @@ export const AsramaPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Manajemen Asrama & Kamar</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Asrama</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Daftar gedung asrama santri pondok dan kapasitas hunian
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          icon={<Plus className="h-4 w-4" />}
+        <button
           onClick={openCreateModal}
+          className="h-10 w-10 rounded-full bg-[#E67E22] text-white flex items-center justify-center shadow-lg shadow-[#E67E22]/30 hover:bg-[#D35400] transition-colors"
         >
-          Tambah Asrama
-        </Button>
+          <Plus className="h-5 w-5" />
+        </button>
       </div>
 
-      {/* Grid Asrama Cards */}
+      {/* Asrama Cards — matching CODETEA-9 with purple icon */}
       {isLoading ? (
         <div className="py-20 text-center text-sm text-slate-400">Memuat data asrama...</div>
       ) : asramaList.length === 0 ? (
-        <Card className="py-16 text-center text-slate-400">
-          <Building className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
+        <div className="py-16 text-center text-slate-400">
+          <Home className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
           <p className="text-sm font-semibold">Belum ada data asrama terdaftar.</p>
-        </Card>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="space-y-3">
           {asramaList.map((a) => {
             const studentCount = allSantri.filter((s) => s.asrama === a.nama).length;
             return (
-              <Card key={a.id} className="p-5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-amber-50 text-[#E67E22] flex items-center justify-center font-bold">
-                        <Building className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-base text-slate-900">{a.nama}</h3>
-                        <p className="text-xs text-slate-400">Kamar Santri</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => openEditModal(a)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#435B48] transition-colors"
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(a)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
+              <div key={a.id} className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm hover:shadow-md transition-shadow">
+                <div className="flex items-start gap-3">
+                  {/* Icon — purple matching CODETEA-9 */}
+                  <div className="h-10 w-10 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
+                    <Home className="h-5 w-5 text-purple-600" />
                   </div>
 
-                  <div className="py-3 border-t border-slate-100 text-xs flex items-center justify-between">
-                    <span className="text-slate-500">Santri Penghuni:</span>
-                    <span className="font-extrabold text-[#435B48]">
-                      {studentCount} Santri
-                    </span>
+                  {/* Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-bold text-sm text-slate-900">{a.nama}</h3>
+                        <p className="text-[11px] text-slate-400 mt-0.5">Kamar Santri</p>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => openEditModal(a)}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#E67E22] transition-colors"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(a)}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-50">
+                      <span className="text-xs text-slate-500 flex items-center gap-1">
+                        <Users className="h-3 w-3" /> Penghuni
+                      </span>
+                      <span className="text-sm font-extrabold text-[#435B48]">
+                        {studentCount} Santri
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </Card>
+              </div>
             );
           })}
         </div>

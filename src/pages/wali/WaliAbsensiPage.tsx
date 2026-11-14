@@ -3,7 +3,6 @@ import { ClipboardList, Calendar, BookOpen } from 'lucide-react';
 import { useWaliSantri } from '../../contexts/WaliSantriContext';
 import { absensiService } from '../../services/absensiService';
 import { Absensi } from '../../types/database.types';
-import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 
 type StatusAbsensi = 'Hadir' | 'Sakit' | 'Izin' | 'Alpha';
@@ -144,18 +143,13 @@ export const WaliAbsensiPage: React.FC = () => {
   return (
     <div className="space-y-5 pb-4">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-2xl bg-[#435B48]/10 flex items-center justify-center">
-          <ClipboardList className="h-5 w-5 text-[#435B48]" />
-        </div>
-        <div>
-          <h1 className="text-base font-bold text-slate-800">Absensi Santri</h1>
-          <p className="text-xs text-slate-500">{selectedSantri.nama}</p>
-        </div>
+      <div>
+        <h1 className="text-xl font-bold text-slate-900">Absensi Santri</h1>
+        <p className="text-xs text-slate-500 mt-0.5">{selectedSantri.nama}</p>
       </div>
 
       {/* Filter Bulan */}
-      <Card className="p-4">
+      <div className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
         <label className="block text-xs font-semibold text-slate-500 mb-1.5">Pilih Bulan</label>
         <input
           type="month"
@@ -163,7 +157,7 @@ export const WaliAbsensiPage: React.FC = () => {
           onChange={(e) => setBulan(e.target.value)}
           className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
         />
-      </Card>
+      </div>
 
       {isLoading ? (
         <div className="flex items-center justify-center py-16">
@@ -187,7 +181,7 @@ export const WaliAbsensiPage: React.FC = () => {
           </div>
 
           {/* Persentase Kehadiran */}
-          <Card className="p-4">
+          <div className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-bold text-slate-700">Persentase Kehadiran</span>
               <span
@@ -215,10 +209,10 @@ export const WaliAbsensiPage: React.FC = () => {
               />
             </div>
             <p className="text-xs text-slate-400 mt-1.5">Total {total} hari tercatat dari {daysInMonth} hari bulan ini</p>
-          </Card>
+          </div>
 
           {/* Kalender Visual */}
-          <Card className="p-4">
+          <div className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
             <h3 className="text-sm font-bold text-slate-700 mb-3">
               Kalender — {formatMonthIndo(bulan)}
             </h3>
@@ -264,7 +258,7 @@ export const WaliAbsensiPage: React.FC = () => {
                 );
               })}
             </div>
-          </Card>
+          </div>
 
           {/* Daftar Riwayat Harian Per Mata Pelajaran */}
           <div className="space-y-3">
@@ -274,11 +268,11 @@ export const WaliAbsensiPage: React.FC = () => {
             </div>
 
             {absensiList.length === 0 ? (
-              <Card className="text-center py-10 text-slate-400">
+              <div className="text-center py-10 text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
                 <ClipboardList className="h-8 w-8 mx-auto mb-2 opacity-30" />
                 <p className="text-sm font-semibold">Belum ada catatan absensi</p>
                 <p className="text-xs mt-1">Data akan muncul setelah ustadz/guru mencatat kehadiran</p>
-              </Card>
+              </div>
             ) : (
               (() => {
                 // Kelompokkan per tanggal

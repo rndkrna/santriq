@@ -65,32 +65,32 @@ export const AdminProfilPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-5">
       {/* Header */}
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Profil Akun Admin</h2>
-        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+        <h2 className="text-xl font-bold text-slate-900">Profil</h2>
+        <p className="text-xs text-slate-500 mt-0.5">
           Kelola informasi nama dan kata sandi akun administrator Anda
         </p>
       </div>
 
       {successMessage && (
-        <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-xs font-semibold text-emerald-800">
+        <div className="flex items-center gap-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs font-semibold text-emerald-800">
           <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
           <span>{successMessage}</span>
         </div>
       )}
 
-      <Card className="p-6">
+      <div className="bg-white rounded-2xl border border-slate-100/80 p-5 shadow-sm">
         <form onSubmit={handleUpdate} className="space-y-5">
-          <div className="flex items-center gap-4 pb-6 border-b border-slate-100">
-            <div className="h-16 w-16 rounded-2xl bg-[#435B48]/10 text-[#435B48] flex items-center justify-center font-extrabold text-2xl">
+          <div className="flex items-center gap-4 pb-5 border-b border-slate-100">
+            <div className="h-14 w-14 rounded-full bg-[#E67E22]/15 text-[#E67E22] flex items-center justify-center font-extrabold text-xl">
               {user?.name?.charAt(0) || 'A'}
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-900">{user?.name}</h3>
-              <p className="text-xs text-slate-500">{user?.email}</p>
-              <span className="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-semibold">
+              <h3 className="text-base font-bold text-slate-900">{user?.name}</h3>
+              <p className="text-xs text-slate-400">{user?.email}</p>
+              <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-semibold">
                 {role === 'super_admin' ? 'Super Admin' : role === 'guru' ? 'Guru Pengampu' : 'Wali Kelas'}
               </span>
             </div>
@@ -164,7 +164,7 @@ export const AdminProfilPage: React.FC = () => {
             </Button>
           </div>
         </form>
-      </Card>
+      </div>
 
       {/* Informasi Alamat & Media Sosial Pondok */}
       <PondokInfoCard />

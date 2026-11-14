@@ -14,7 +14,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useWaliSantri } from '../../contexts/WaliSantriContext';
 import { useDialog } from '../../contexts/DialogContext';
 import { masterService } from '../../services/masterService';
-import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { PondokInfoCard } from '../../components/common/PondokInfoCard';
 
@@ -71,7 +70,7 @@ export const WaliProfilPage: React.FC = () => {
     <div className="space-y-5">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-[#435B48]">Profil Akun Wali</h2>
+        <h2 className="text-xl font-bold text-slate-900">Profil Akun Wali</h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Informasi wali dan data santri bimbingan
         </p>
@@ -98,7 +97,7 @@ export const WaliProfilPage: React.FC = () => {
       )}
 
       {/* Edit Form */}
-      <Card className="p-5">
+      <div className="p-5 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
         <form onSubmit={handleUpdate} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
@@ -168,7 +167,7 @@ export const WaliProfilPage: React.FC = () => {
             </Button>
           </div>
         </form>
-      </Card>
+      </div>
 
       {/* Informasi Alamat & Media Sosial Pondok */}
       <PondokInfoCard />

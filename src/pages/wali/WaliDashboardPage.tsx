@@ -160,7 +160,7 @@ export const WaliDashboardPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <span className="text-xs text-slate-400 font-medium">Assalamu'alaikum,</span>
-          <h2 className="text-xl font-extrabold text-[#435B48] tracking-tight">
+          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
             {user?.name}
           </h2>
         </div>
@@ -230,10 +230,9 @@ export const WaliDashboardPage: React.FC = () => {
       </div>
 
       {/* Progress Hafalan Card */}
-      <Card
-        hoverEffect
+      <div
         onClick={() => navigate('/wali/akademik')}
-        className="p-4 bg-emerald-50/50 border-emerald-100/80"
+        className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm cursor-pointer hover:border-[#435B48]/30 transition-all"
       >
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2 text-xs font-bold text-[#435B48]">
@@ -258,7 +257,7 @@ export const WaliDashboardPage: React.FC = () => {
             Rincian <ArrowRight className="h-3 w-3" />
           </span>
         </div>
-      </Card>
+      </div>
 
       {/* Quick Menu Grid (4 Utama) */}
       <div>
@@ -343,12 +342,12 @@ export const WaliDashboardPage: React.FC = () => {
 
         <div className="space-y-2.5">
           {announcements.length === 0 ? (
-            <Card className="py-6 text-center text-xs text-slate-400">
+            <div className="py-6 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
               Belum ada pengumuman baru.
-            </Card>
+            </div>
           ) : (
             announcements.map((p) => (
-              <Card key={p.id} className="p-3.5 border-l-4 border-l-[#E67E22]">
+              <div key={p.id} className="p-3.5 bg-white rounded-2xl border border-slate-100/80 shadow-sm border-l-4 border-l-[#E67E22]">
                 <div className="flex items-center justify-between mb-1">
                   <Badge variant="warning" size="sm">
                     {p.kategori || 'Info'}
@@ -383,7 +382,7 @@ export const WaliDashboardPage: React.FC = () => {
                     </a>
                   </div>
                 )}
-              </Card>
+              </div>
             ))
           )}
         </div>

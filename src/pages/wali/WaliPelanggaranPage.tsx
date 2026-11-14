@@ -105,7 +105,7 @@ export const WaliPelanggaranPage: React.FC = () => {
       {/* Header */}
       <div>
         <div className="flex items-center gap-2">
-          <h2 className="text-xl font-bold text-[#435B48]">Catatan Kedisiplinan & Pelanggaran</h2>
+          <h2 className="text-xl font-bold text-slate-900">Catatan Kedisiplinan & Pelanggaran</h2>
         </div>
         <p className="text-xs text-slate-500 mt-0.5">
           Pantau pembinaan adab, tata tertib, dan kedisiplinan ananda <b>{selectedSantri.nama}</b>
@@ -161,17 +161,17 @@ export const WaliPelanggaranPage: React.FC = () => {
             <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
           </div>
         ) : pelanggaranList.length === 0 ? (
-          <Card className="text-center py-12 text-slate-400">
+          <div className="text-center py-12 text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
             <ShieldCheck className="h-12 w-12 mx-auto mb-2 text-emerald-500 opacity-90" />
             <p className="font-bold text-slate-700 text-sm">Tidak Ada Catatan Pelanggaran</p>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
               Ananda senantiasa menjaga tata tertib, adab, dan kedisiplinan di lingkungan pondok pesantren dengan sangat baik.
             </p>
-          </Card>
+          </div>
         ) : (
           <div className="space-y-3">
             {pelanggaranList.map((item) => (
-              <Card key={item.id} className="p-4 space-y-3 bg-white border border-slate-200/80 shadow-xs">
+              <div key={item.id} className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm space-y-3">
                 {/* Header Item */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
@@ -236,14 +236,14 @@ export const WaliPelanggaranPage: React.FC = () => {
                     </span>
                   )}
                 </div>
-              </Card>
+              </div>
             ))}
           </div>
         )}
       </div>
 
       {/* Info Card Konsultasi Wali Santri */}
-      <Card className="p-4 bg-gradient-to-br from-slate-50 to-emerald-50/30 border border-emerald-100/60 space-y-2">
+      <div className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm space-y-2">
         <div className="flex items-center gap-2 text-xs font-bold text-[#435B48]">
           <Info className="h-4 w-4" />
           <span>Konsultasi & Komunikasi Wali Santri</span>
@@ -262,7 +262,7 @@ export const WaliPelanggaranPage: React.FC = () => {
             <span>Hubungi Sekretariat Pondok</span>
           </a>
         </div>
-      </Card>
+      </div>
     </div>
   );
 };

@@ -15,7 +15,6 @@ import { useWaliSantri } from '../../contexts/WaliSantriContext';
 import { materiService } from '../../services/materiService';
 import { MateriKBM } from '../../types/database.types';
 import { formatDate } from '../../utils/formatters';
-import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 
 export const WaliMateriPage: React.FC = () => {
@@ -59,7 +58,7 @@ export const WaliMateriPage: React.FC = () => {
     <div className="space-y-5 pb-6">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-[#435B48]">Agenda Materi Pembelajaran (KBM)</h2>
+        <h2 className="text-xl font-bold text-slate-900">Agenda Materi Pembelajaran (KBM)</h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Pantau topik materi yang dipelajari ananda <b>{selectedSantri.nama}</b> di kelas {selectedSantri.kelas?.nama || ''}
         </p>
@@ -105,20 +104,17 @@ export const WaliMateriPage: React.FC = () => {
           <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
         </div>
       ) : materiList.length === 0 ? (
-        <Card className="text-center py-12 text-slate-400">
+        <div className="text-center py-12 text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
           <BookOpen className="h-10 w-10 mx-auto mb-2 opacity-30 text-[#435B48]" />
           <p className="font-bold text-slate-700 text-sm">Belum Ada Agenda Materi</p>
           <p className="text-xs text-slate-500 mt-1">
             Guru pengampu belum mencatat materi pembelajaran untuk kelas ini pada kategori yang dipilih.
           </p>
-        </Card>
+        </div>
       ) : (
         <div className="space-y-3">
           {materiList.map((item) => (
-            <Card
-              key={item.id}
-              className="p-4 bg-white border border-slate-200/90 shadow-xs space-y-2.5"
-            >
+            <div key={item.id} className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm space-y-2.5">
               {/* Header Card */}
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 flex-wrap">
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -191,7 +187,7 @@ export const WaliMateriPage: React.FC = () => {
                   )}
                 </div>
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       )}

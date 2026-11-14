@@ -29,7 +29,6 @@ import { masterService } from '../../services/masterService';
 import { santriService } from '../../services/santriService';
 import { Absensi, Kelas, Asrama, Santri } from '../../types/database.types';
 import { getMapelByKelas } from '../../constants/kurikulumData';
-import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 
@@ -223,7 +222,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
   return (
     <div className="space-y-5">
       {/* Filter Bar */}
-      <Card className="p-4 space-y-4">
+      <div className="p-4 space-y-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
         {/* Toggle Mode: Per Kelas / Per Asrama */}
         <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
           <span className="text-xs font-semibold text-slate-500">Mode Absensi:</span>
@@ -350,7 +349,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
             </div>
           </div>
         )}
-      </Card>
+      </div>
 
       {/* Bulk Actions */}
       {!isLoading && santriList.length > 0 && (
@@ -369,7 +368,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
       )}
 
       {/* Santri List */}
-      <Card className="p-0 overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
             <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
@@ -458,7 +457,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
             </Button>
           </div>
         )}
-      </Card>
+      </div>
     </div>
   );
 };
@@ -584,7 +583,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
   return (
     <div className="space-y-5">
       {/* Filter Card */}
-      <Card className="p-4">
+      <div className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5">Bulan</label>
@@ -687,7 +686,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
             </div>
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* Action Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -744,13 +743,13 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
           <div className="animate-spin h-8 w-8 border-b-2 border-[#435B48] rounded-full" />
         </div>
       ) : filteredDetailList.length === 0 ? (
-        <Card className="text-center py-16 text-slate-400">
+        <div className="text-center py-16 text-slate-400 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
           <FileText className="h-10 w-10 mx-auto mb-3 opacity-30" />
           <p className="font-semibold text-sm">Belum ada data rekap presensi</p>
           <p className="text-xs mt-1">
             Belum ada absensi yang diinput pada periode atau kata kunci santri ini
           </p>
-        </Card>
+        </div>
       ) : viewMode === 'detail' ? (
         /* ================= TAMPILAN 1: RINCIAN PER SANTRI & PER MAPEL (PERSIS CONTOH USER) ================= */
         <div className="space-y-4">
@@ -874,7 +873,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
         </div>
       ) : (
         /* ================= TAMPILAN 2: TABEL RINGKASAN PERSENTASE ================= */
-        <Card className="p-0 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -944,7 +943,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
               </tbody>
             </table>
           </div>
-        </Card>
+        </div>
       )}
     </div>
   );
@@ -1013,7 +1012,7 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri, kelasList, asramaLis
   return (
     <div className="space-y-5">
       {/* Filter */}
-      <Card className="p-4 space-y-4">
+      <div className="p-4 space-y-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5">Filter Kelas</label>
@@ -1106,7 +1105,7 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri, kelasList, asramaLis
             </span>
           </div>
         )}
-      </Card>
+      </div>
 
       {!selectedSantriId ? (
         <div className="text-center py-16 text-slate-400">
@@ -1121,7 +1120,7 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri, kelasList, asramaLis
       ) : (
         <>
           {/* Mini Calendar */}
-          <Card className="p-4">
+          <div className="p-4 bg-white rounded-2xl border border-slate-100/80 shadow-sm">
             <h3 className="text-sm font-bold text-slate-700 mb-3">Kalender Kehadiran Santri</h3>
             <div className="grid grid-cols-7 gap-1">
               {dayNames.map((d) => (
@@ -1155,10 +1154,10 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri, kelasList, asramaLis
                 </div>
               ))}
             </div>
-          </Card>
+          </div>
 
           {/* Daftar Riwayat */}
-          <Card className="p-0 overflow-hidden">
+          <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-100">
               <p className="text-sm font-bold text-slate-700">Detail Riwayat Absensi</p>
             </div>
@@ -1185,7 +1184,7 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri, kelasList, asramaLis
                 })}
               </div>
             )}
-          </Card>
+          </div>
         </>
       )}
     </div>
@@ -1239,30 +1238,25 @@ export const AbsensiPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-4">
-        <div className="h-12 w-12 rounded-2xl bg-[#435B48]/10 flex items-center justify-center">
-          <ClipboardList className="h-6 w-6 text-[#435B48]" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold text-slate-800">Absensi Santri</h1>
-          <p className="text-sm text-slate-500">Kelola kehadiran santri harian & rekap (Per Kelas & Per Asrama)</p>
-        </div>
+      <div>
+        <h1 className="text-xl font-bold text-slate-900">Absensi Santri</h1>
+        <p className="text-xs text-slate-500 mt-0.5">Kelola kehadiran santri harian & rekap (Per Kelas & Per Asrama)</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-slate-100 p-1 rounded-2xl">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
               activeTab === tab.id
-                ? 'bg-white text-[#435B48] shadow-sm'
-                : 'text-slate-500 hover:text-slate-700'
+                ? 'bg-[#435B48] text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
             }`}
           >
             {tab.icon}
-            <span className="hidden sm:inline">{tab.label}</span>
+            <span>{tab.label}</span>
           </button>
         ))}
       </div>

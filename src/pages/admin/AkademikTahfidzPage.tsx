@@ -269,38 +269,38 @@ export const AkademikTahfidzPage: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">
-          Input Pencapaian Pelajaran & Halaqoh
+        <h2 className="text-xl font-bold text-slate-900">
+          Akademik & Tahfidz
         </h2>
-        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+        <p className="text-xs text-slate-500 mt-0.5">
           Pencatatan nilai kurikulum Sekolah & Pondok serta monitoring setoran Al-Qur'an santri
         </p>
       </div>
 
       {/* Tab Navigation: Pelajaran vs Halaqoh */}
-      <div className="flex border-b border-slate-200 gap-2 sm:gap-4 overflow-x-auto">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         <button
           onClick={() => setActiveTab('pelajaran')}
-          className={`flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             activeTab === 'pelajaran'
-              ? 'border-[#435B48] text-[#435B48]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#435B48] text-white shadow-sm'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          <GraduationCap className="h-4 w-4" />
-          <span>Pencapaian Pelajaran (Sekolah & Pondok)</span>
+          <GraduationCap className="h-3.5 w-3.5" />
+          <span>Pencapaian Pelajaran</span>
         </button>
 
         <button
           onClick={() => setActiveTab('halaqoh')}
-          className={`flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             activeTab === 'halaqoh'
-              ? 'border-[#435B48] text-[#435B48]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#435B48] text-white shadow-sm'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          <BookOpen className="h-4 w-4" />
-          <span>Halaqoh (Hafalan Al-Qur'an)</span>
+          <BookOpen className="h-3.5 w-3.5" />
+          <span>Halaqoh Al-Qur'an</span>
         </button>
       </div>
 
@@ -308,7 +308,7 @@ export const AkademikTahfidzPage: React.FC = () => {
       {activeTab === 'pelajaran' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Form Input Satu Tempat */}
-          <Card className="lg:col-span-1 p-6 space-y-4 h-fit">
+          <div className="lg:col-span-1 p-6 space-y-4 h-fit bg-white rounded-2xl border border-slate-100/80 shadow-sm">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[#435B48] flex items-center gap-2">
                 <Plus className="h-4 w-4" />
@@ -473,7 +473,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                 Simpan Pencapaian Pelajaran
               </Button>
             </form>
-          </Card>
+          </div>
 
           {/* Right: History Feed Pelajaran */}
           <div className="lg:col-span-2 space-y-4">
@@ -522,7 +522,7 @@ export const AkademikTahfidzPage: React.FC = () => {
               </div>
             </div>
 
-            <Card className="p-0 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
               {isLoading ? (
                 <div className="p-12 text-center text-sm text-slate-400">Memuat data nilai...</div>
               ) : filteredPelajaranList.length === 0 ? (
@@ -596,7 +596,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                   ))}
                 </div>
               )}
-            </Card>
+            </div>
           </div>
         </div>
       )}
@@ -605,7 +605,7 @@ export const AkademikTahfidzPage: React.FC = () => {
       {activeTab === 'halaqoh' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Form: Input Setoran Halaqoh */}
-          <Card className="lg:col-span-1 p-6 space-y-4 h-fit">
+          <div className="lg:col-span-1 p-6 space-y-4 h-fit bg-white rounded-2xl border border-slate-100/80 shadow-sm">
             <h3 className="text-base font-bold text-[#435B48] flex items-center gap-2">
               <Plus className="h-4 w-4" />
               <span>Input Setoran Halaqoh</span>
@@ -769,7 +769,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                 Simpan Setoran
               </Button>
             </form>
-          </Card>
+          </div>
 
           {/* Right: History Feed Halaqoh */}
           <div className="lg:col-span-2 space-y-4">
@@ -805,7 +805,7 @@ export const AkademikTahfidzPage: React.FC = () => {
               </div>
             </div>
 
-            <Card className="p-0 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-slate-100/80 shadow-sm overflow-hidden">
               {isLoading ? (
                 <div className="p-12 text-center text-sm text-slate-400">Memuat setoran...</div>
               ) : filteredTahfidzList.length === 0 ? (
@@ -866,7 +866,7 @@ export const AkademikTahfidzPage: React.FC = () => {
                   ))}
                 </div>
               )}
-            </Card>
+            </div>
           </div>
         </div>
       )}

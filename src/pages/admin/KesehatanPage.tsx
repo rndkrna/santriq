@@ -151,75 +151,78 @@ export const KesehatanPage: React.FC = () => {
 
   const sickCount = kesehatanList.filter((k) => k.status === 'Dipantau').length;
 
+  const sembuhCount = kesehatanList.filter((k) => k.status === 'Sembuh').length;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#435B48]">Catatan Kesehatan Santri</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Kesehatan</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Monitoring keluhan sakit, rawat inap, dan pengobatan di poskestren
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          icon={<Plus className="h-4 w-4" />}
+        <button
           onClick={handleOpenModal}
+          className="h-10 w-10 rounded-full bg-[#E67E22] text-white flex items-center justify-center shadow-lg shadow-[#E67E22]/30 hover:bg-[#D35400] transition-colors"
         >
-          Catat Keluhan Medis
-        </Button>
+          <Plus className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* Health Stats Summary — matching CODETEA-4 */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-rose-100 flex items-center justify-center">
+              <AlertTriangle className="h-5 w-5 text-rose-600" />
+            </div>
+            <div>
+              <p className="text-2xl font-extrabold text-slate-900">{sickCount}</p>
+              <p className="text-[11px] text-slate-500 font-medium">Dipantau</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+            </div>
+            <div>
+              <p className="text-2xl font-extrabold text-slate-900">{sembuhCount}</p>
+              <p className="text-[11px] text-slate-500 font-medium">Sembuh</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Sick Banner Alert */}
       {sickCount > 0 && (
-        <div className="rounded-2xl bg-rose-50 border border-rose-200/80 p-4 flex items-center justify-between gap-3 text-rose-800">
-          <div className="flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" />
-            <div>
-              <p className="text-sm font-bold">
-                Terdapat {sickCount} santri yang sedang dalam pemantauan medis / istirahat.
-              </p>
-              <p className="text-xs text-rose-600 mt-0.5">
-                Pastikan santri mendapatkan obat dan asupan makanan secara teratur.
-              </p>
-            </div>
+        <div className="rounded-2xl bg-rose-50 border border-rose-200/80 p-3.5 flex items-center gap-3 text-rose-800">
+          <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" />
+          <div>
+            <p className="text-xs font-bold">
+              {sickCount} santri dalam pemantauan medis / istirahat.
+            </p>
+            <p className="text-[11px] text-rose-600 mt-0.5">
+              Pastikan santri mendapatkan obat dan asupan makanan secara teratur.
+            </p>
           </div>
         </div>
       )}
 
-      {/* Filter Tabs & Search */}
+      {/* Search & Filters */}
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex border-b border-slate-200 gap-2 w-full sm:w-auto">
-            {(['Dipantau', 'Sembuh', 'Semua'] as const).map((st) => (
-              <button
-                key={st}
-                onClick={() => setStatusFilter(st)}
-                className={`px-4 py-2 text-xs sm:text-sm font-bold border-b-2 transition-all ${
-                  statusFilter === st
-                    ? 'border-[#435B48] text-[#435B48]'
-                    : 'border-transparent text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                {st} (
-                {st === 'Semua'
-                  ? kesehatanList.length
-                  : kesehatanList.filter((k) => k.status === st).length}
-                )
-              </button>
-            ))}
-          </div>
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Cari santri, keluhan, obat..."
+          className="w-full"
+        />
 
-          <SearchInput
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Cari santri, keluhan, obat..."
-            className="w-full sm:w-72"
-          />
-        </div>
-
-        {/* Filter Per Kelas & Per Asrama */}
+        {/* Filter Pills */}
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs font-semibold text-slate-500">Filter:</span>
           <select
@@ -248,81 +251,103 @@ export const KesehatanPage: React.FC = () => {
             ))}
           </select>
         </div>
+
+        {/* Tab Chips */}
+        <div className="flex gap-2">
+          {(['Dipantau', 'Sembuh', 'Semua'] as const).map((st) => {
+            const count = st === 'Semua' ? kesehatanList.length : kesehatanList.filter((k) => k.status === st).length;
+            return (
+              <button
+                key={st}
+                onClick={() => setStatusFilter(st)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  statusFilter === st
+                    ? 'bg-[#435B48] text-white shadow-sm'
+                    : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                {st} ({count})
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Cards List */}
-      <Card className="p-0 overflow-hidden">
-        {isLoading ? (
-          <div className="py-20 text-center text-sm text-slate-400">Memuat catatan kesehatan...</div>
-        ) : filteredList.length === 0 ? (
-          <div className="py-16 text-center text-slate-400">
-            <HeartPulse className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
-            <p className="text-sm font-semibold">Tidak ada catatan kesehatan pada kategori ini.</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-100">
-            {filteredList.map((item) => (
-              <div
-                key={item.id}
-                className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <h3 className="font-bold text-base text-slate-900">
-                      {item.santri?.nama || 'Santri'}
-                    </h3>
-                    {item.santri?.kelas?.nama && (
-                      <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-medium border border-emerald-100">
-                        🏫 {item.santri.kelas.nama}
-                      </span>
-                    )}
-                    {item.santri?.asrama && (
-                      <span className="text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-medium border border-blue-100">
-                        🏠 {item.santri.asrama}
-                      </span>
-                    )}
+      {/* Health Record Cards — matching CODETEA-4 */}
+      {isLoading ? (
+        <div className="py-20 text-center text-sm text-slate-400">Memuat catatan kesehatan...</div>
+      ) : filteredList.length === 0 ? (
+        <div className="py-16 text-center text-slate-400">
+          <HeartPulse className="mx-auto h-12 w-12 text-slate-300 stroke-1 mb-2" />
+          <p className="text-sm font-semibold">Tidak ada catatan kesehatan pada kategori ini.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filteredList.map((item) => (
+            <div
+              key={item.id}
+              className="bg-white rounded-2xl border border-slate-100/80 p-4 shadow-sm hover:shadow-md transition-shadow"
+            >
+              <div className="flex items-start gap-3">
+                {/* Avatar */}
+                <div className="h-10 w-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0 mt-0.5">
+                  <HeartPulse className="h-5 w-5 text-rose-500" />
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900">
+                        {item.santri?.nama || 'Santri'}
+                      </h3>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        {item.santri?.kelas?.nama && (
+                          <span className="text-[10px] text-slate-400">
+                            {item.santri.kelas.nama}
+                          </span>
+                        )}
+                        {item.santri?.asrama && (
+                          <span className="text-[10px] text-slate-400">
+                            • {item.santri.asrama}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                     <Badge variant={item.status === 'Dipantau' ? 'danger' : 'success'}>
                       {item.status}
                     </Badge>
                   </div>
 
-                  <p className="text-sm text-slate-800 font-semibold">
-                    Keluhan: <span className="font-normal text-slate-600">{item.keluhan}</span>
+                  <p className="text-xs text-slate-700">
+                    <span className="font-semibold">Keluhan:</span>{' '}
+                    <span className="text-slate-600">{item.keluhan}</span>
                   </p>
 
                   {item.tindakan && (
-                    <p className="text-xs text-slate-500">
-                      Tindakan & Obat: {item.tindakan}
+                    <p className="text-[11px] text-slate-500">
+                      Tindakan: {item.tindakan}
                     </p>
                   )}
 
-                  <div className="flex items-center gap-3 text-xs text-slate-400 mt-1">
-                    <span className="flex items-center gap-1">
+                  <div className="flex items-center justify-between pt-1.5">
+                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
                       <Calendar className="h-3 w-3" /> {formatDate(item.tanggal)}
                     </span>
-                    {item.santri?.asrama && (
-                      <span className="flex items-center gap-1">
-                        <Home className="h-3 w-3" /> Asrama: {item.santri.asrama}
-                      </span>
-                    )}
+                    <Button
+                      size="sm"
+                      variant={item.status === 'Dipantau' ? 'primary' : 'outline'}
+                      onClick={() => handleToggleStatus(item)}
+                    >
+                      {item.status === 'Dipantau' ? 'Tandai Sembuh' : 'Dipantau'}
+                    </Button>
                   </div>
                 </div>
-
-                <div className="shrink-0">
-                  <Button
-                    size="sm"
-                    variant={item.status === 'Dipantau' ? 'primary' : 'outline'}
-                    icon={<CheckCircle2 className="h-4 w-4" />}
-                    onClick={() => handleToggleStatus(item)}
-                  >
-                    {item.status === 'Dipantau' ? 'Tandai Sembuh' : 'Ubah ke Dipantau'}
-                  </Button>
-                </div>
               </div>
-            ))}
-          </div>
-        )}
-      </Card>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Modal Catat Keluhan Medis */}
       <Modal
