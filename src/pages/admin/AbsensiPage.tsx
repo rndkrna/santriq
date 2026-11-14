@@ -407,33 +407,42 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
                         )}
                       </div>
 
-                      {/* Status Buttons */}
-                      <div className="flex flex-wrap gap-1.5 mt-2">
-                        {(Object.keys(STATUS_CONFIG) as StatusAbsensi[]).map((s) => {
-                          const isActive = current?.status === s;
-                          return (
-                            <button
-                              key={s}
-                              type="button"
-                              onClick={() => handleSetStatus(santri.id, s)}
-                              className={`text-xs px-3 py-1.5 rounded-xl font-semibold border transition-all ${
-                                isActive ? STATUS_CONFIG[s].activeBg : STATUS_CONFIG[s].bg
-                              }`}
-                            >
-                              {STATUS_CONFIG[s].label}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      {/* Status Dropdown & Keterangan Input */}
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-2.5">
+                        {/* Status Dropdown Selector */}
+                        <div className="sm:w-36 shrink-0">
+                          <select
+                            value={current?.status || 'Hadir'}
+                            onChange={(e) => handleSetStatus(santri.id, e.target.value as StatusAbsensi)}
+                            className={`w-full text-xs font-bold rounded-xl px-3 py-2 border transition-all focus:outline-none focus:ring-2 focus:ring-[#435B48]/20 cursor-pointer ${
+                              current?.status === 'Hadir'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : current?.status === 'Sakit'
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : current?.status === 'Izin'
+                                ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                            }`}
+                          >
+                            {(Object.keys(STATUS_CONFIG) as StatusAbsensi[]).map((s) => (
+                              <option key={s} value={s}>
+                                {STATUS_CONFIG[s].label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
-                      {/* Keterangan Input (opsional) */}
-                      <input
-                        type="text"
-                        placeholder="Keterangan (opsional, misal: Sakit flu, Izin pulang)"
-                        value={current?.keterangan || ''}
-                        onChange={(e) => handleSetKeterangan(santri.id, e.target.value)}
-                        className="mt-2 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-[#435B48]"
-                      />
+                        {/* Keterangan Input */}
+                        <div className="flex-1 min-w-0">
+                          <input
+                            type="text"
+                            placeholder="Keterangan"
+                            value={current?.keterangan || ''}
+                            onChange={(e) => handleSetKeterangan(santri.id, e.target.value)}
+                            className="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#435B48]/20 focus:border-[#435B48]"
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
