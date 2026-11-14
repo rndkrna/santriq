@@ -12,7 +12,6 @@ const STATUS_CONFIG: Record<
   {
     label: string;
     badgeVariant: 'success' | 'warning' | 'info' | 'danger';
-    emoji: string;
     calColor: string;
     summaryBg: string;
     summaryText: string;
@@ -21,7 +20,6 @@ const STATUS_CONFIG: Record<
   Hadir: {
     label: 'Hadir',
     badgeVariant: 'success',
-    emoji: '✅',
     calColor: 'bg-emerald-100 text-emerald-700',
     summaryBg: 'bg-emerald-50',
     summaryText: 'text-emerald-700',
@@ -29,7 +27,6 @@ const STATUS_CONFIG: Record<
   Sakit: {
     label: 'Sakit',
     badgeVariant: 'warning',
-    emoji: '🤒',
     calColor: 'bg-amber-100 text-amber-700',
     summaryBg: 'bg-amber-50',
     summaryText: 'text-amber-700',
@@ -37,7 +34,6 @@ const STATUS_CONFIG: Record<
   Izin: {
     label: 'Izin',
     badgeVariant: 'info',
-    emoji: '📝',
     calColor: 'bg-sky-100 text-sky-700',
     summaryBg: 'bg-sky-50',
     summaryText: 'text-sky-700',
@@ -45,7 +41,6 @@ const STATUS_CONFIG: Record<
   Alpha: {
     label: 'Alpha',
     badgeVariant: 'danger',
-    emoji: '❌',
     calColor: 'bg-rose-100 text-rose-700',
     summaryBg: 'bg-rose-50',
     summaryText: 'text-rose-700',
@@ -173,7 +168,7 @@ export const WaliAbsensiPage: React.FC = () => {
                 <div key={s} className={`${cfg.summaryBg} rounded-2xl p-4`}>
                   <p className={`text-2xl font-bold ${cfg.summaryText}`}>{summary[s]}</p>
                   <p className={`text-xs font-semibold mt-0.5 ${cfg.summaryText} opacity-80`}>
-                    {cfg.emoji} {cfg.label}
+                    {cfg.label}
                   </p>
                 </div>
               );
@@ -323,21 +318,18 @@ export const WaliAbsensiPage: React.FC = () => {
                                   className="flex items-center justify-between p-2.5 bg-slate-50/70 rounded-xl border border-slate-100 hover:bg-slate-50 transition-colors"
                                 >
                                   <div className="min-w-0 pr-2">
-                                    <div className="flex items-center gap-1.5">
-                                      <BookOpen className="h-3.5 w-3.5 text-[#435B48] shrink-0" />
-                                      <span className="text-xs font-bold text-slate-800 truncate">
-                                        Mata Pelajaran {mapelName}
-                                      </span>
-                                    </div>
+                                    <span className="text-xs font-bold text-slate-800 truncate block">
+                                      Mata Pelajaran {mapelName}
+                                    </span>
                                     {cleanKet && (
-                                      <p className="text-[11px] text-slate-400 mt-0.5 truncate pl-5">
+                                      <p className="text-[11px] text-slate-400 mt-0.5 truncate">
                                         {cleanKet}
                                       </p>
                                     )}
                                   </div>
 
                                   <Badge variant={cfg?.badgeVariant || 'neutral'}>
-                                    {cfg?.emoji} {a.status}
+                                    {a.status}
                                   </Badge>
                                 </div>
                               );

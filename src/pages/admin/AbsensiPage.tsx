@@ -36,11 +36,11 @@ import { TabDropdown } from '../../components/common/TabDropdown';
 type TabType = 'harian' | 'rekap' | 'riwayat';
 type StatusAbsensi = 'Hadir' | 'Sakit' | 'Izin' | 'Alpha';
 
-const STATUS_CONFIG: Record<StatusAbsensi, { label: string; badgeVariant: 'success' | 'warning' | 'info' | 'danger'; emoji: string; bg: string; activeBg: string }> = {
-  Hadir: { label: 'Hadir', badgeVariant: 'success', emoji: '✅', bg: 'bg-emerald-50 text-emerald-700 border border-emerald-200', activeBg: 'bg-emerald-500 text-white border-emerald-500' },
-  Sakit: { label: 'Sakit', badgeVariant: 'warning', emoji: '🤒', bg: 'bg-amber-50 text-amber-700 border border-amber-200', activeBg: 'bg-amber-500 text-white border-amber-500' },
-  Izin: { label: 'Izin', badgeVariant: 'info', emoji: '📝', bg: 'bg-sky-50 text-sky-700 border border-sky-200', activeBg: 'bg-sky-500 text-white border-sky-500' },
-  Alpha: { label: 'Alpha', badgeVariant: 'danger', emoji: '❌', bg: 'bg-rose-50 text-rose-700 border border-rose-200', activeBg: 'bg-rose-500 text-white border-rose-500' },
+const STATUS_CONFIG: Record<StatusAbsensi, { label: string; badgeVariant: 'success' | 'warning' | 'info' | 'danger'; bg: string; activeBg: string }> = {
+  Hadir: { label: 'Hadir', badgeVariant: 'success', bg: 'bg-emerald-50 text-emerald-700 border border-emerald-200', activeBg: 'bg-emerald-500 text-white border-emerald-500' },
+  Sakit: { label: 'Sakit', badgeVariant: 'warning', bg: 'bg-amber-50 text-amber-700 border border-amber-200', activeBg: 'bg-amber-500 text-white border-amber-500' },
+  Izin: { label: 'Izin', badgeVariant: 'info', bg: 'bg-sky-50 text-sky-700 border border-sky-200', activeBg: 'bg-sky-500 text-white border-sky-500' },
+  Alpha: { label: 'Alpha', badgeVariant: 'danger', bg: 'bg-rose-50 text-rose-700 border border-rose-200', activeBg: 'bg-rose-500 text-white border-rose-500' },
 };
 
 function getTodayString(): string {
@@ -313,7 +313,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
                       : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
-                  ☀️ Sekolah (Pagi)
+                  Sekolah (Pagi)
                 </button>
                 <button
                   type="button"
@@ -324,7 +324,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
                       : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
-                  🌙 Pondok (Siang)
+                  Pondok (Siang)
                 </button>
               </div>
             </div>
@@ -362,7 +362,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
               onClick={() => setAllStatus(s)}
               className={`text-xs px-3 py-1.5 rounded-full font-semibold border transition-all ${STATUS_CONFIG[s].bg}`}
             >
-              {STATUS_CONFIG[s].emoji} {STATUS_CONFIG[s].label}
+              {STATUS_CONFIG[s].label}
             </button>
           ))}
         </div>
@@ -397,12 +397,12 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
                         <p className="font-semibold text-slate-800 text-sm">{santri.nama}</p>
                         {santri.kelas?.nama && (
                           <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-medium border border-emerald-100">
-                            🏫 {santri.kelas.nama}
+                            Kelas {santri.kelas.nama}
                           </span>
                         )}
                         {santri.asrama && (
                           <span className="text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-medium border border-blue-100">
-                            🏠 {santri.asrama}
+                            {santri.asrama}
                           </span>
                         )}
                       </div>
@@ -420,7 +420,7 @@ const AbsensiHarianTab: React.FC<AbsensiHarianTabProps> = ({ kelasList, asramaLi
                                 isActive ? STATUS_CONFIG[s].activeBg : STATUS_CONFIG[s].bg
                               }`}
                             >
-                              {STATUS_CONFIG[s].emoji} {STATUS_CONFIG[s].label}
+                              {STATUS_CONFIG[s].label}
                             </button>
                           );
                         })}
@@ -631,7 +631,7 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
               onChange={(e) => setSelectedMapel(e.target.value)}
               className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435B48]/30 focus:border-[#435B48]"
             >
-              <option value="Semua">📊 Semua Mapel (Akumulasi)</option>
+              <option value="Semua">Semua Mapel (Akumulasi)</option>
               <optgroup label="KBM Pagi (Sekolah)">
                 {mapelPagiList.map((m: string) => (
                   <option key={`pagi-${m}`} value={m}>{m}</option>
@@ -780,8 +780,8 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
                         </Badge>
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        🏫 {santri.kelas_nama}
-                        {santri.asrama && santri.asrama !== '-' ? ` • 🏠 ${santri.asrama}` : ''}
+                        {santri.kelas_nama}
+                        {santri.asrama && santri.asrama !== '-' ? ` • ${santri.asrama}` : ''}
                       </p>
                     </div>
                   </div>
@@ -843,21 +843,18 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
                                   className="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs hover:border-[#435B48]/40 transition-all"
                                 >
                                   <div className="min-w-0 pr-2">
-                                    <div className="flex items-center gap-1.5">
-                                      <BookOpen className="h-3.5 w-3.5 text-[#435B48] shrink-0" />
-                                      <span className="text-xs font-bold text-slate-800 truncate">
-                                        Mata Pelajaran {mapelItem.mata_pelajaran}
-                                      </span>
-                                    </div>
+                                    <span className="text-xs font-bold text-slate-800 truncate block">
+                                      Mata Pelajaran {mapelItem.mata_pelajaran}
+                                    </span>
                                     {mapelItem.keterangan && (
-                                      <p className="text-[11px] text-slate-500 mt-0.5 truncate pl-5">
+                                      <p className="text-[11px] text-slate-500 mt-0.5 truncate">
                                         {mapelItem.keterangan}
                                       </p>
                                     )}
                                   </div>
 
                                   <Badge variant={cfg?.badgeVariant || 'neutral'}>
-                                    {cfg?.emoji} {mapelItem.status}
+                                    {mapelItem.status}
                                   </Badge>
                                 </div>
                               );
@@ -912,9 +909,9 @@ const RekapTab: React.FC<RekapTabProps> = ({ kelasList, asramaList }) => {
                       <p className="font-semibold text-slate-800 text-sm">{r.nama}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-xs font-medium text-slate-600">🏫 {r.kelas_nama}</p>
+                      <p className="text-xs font-medium text-slate-600">{r.kelas_nama}</p>
                       {r.asrama && r.asrama !== '-' && (
-                        <p className="text-xs text-slate-400">🏠 {r.asrama}</p>
+                        <p className="text-xs text-slate-400">{r.asrama}</p>
                       )}
                     </td>
                     <td className="text-center px-3 py-3">
@@ -1178,7 +1175,7 @@ const RiwayatTab: React.FC<RiwayatTabProps> = ({ allSantri, kelasList, asramaLis
                         {a.keterangan && <p className="text-xs text-slate-400 mt-0.5">{a.keterangan}</p>}
                       </div>
                       <Badge variant={cfg?.badgeVariant || 'neutral'}>
-                        {cfg?.emoji} {a.status}
+                        {a.status}
                       </Badge>
                     </div>
                   );
